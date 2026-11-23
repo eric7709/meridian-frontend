@@ -1,0 +1,802 @@
+===== dto\MenuItemRequestDTO.java =====
+package com.app.palate.menuItem.dto;
+
+import com.app.palate.menuItem.enums.MenuItemStatus;
+
+public record MenuItemRequestDTO(String name, Long categoryId, Double price, MenuItemStatus status, String imageUrl, String description) {
+
+}
+
+===== dto\MenuItemResponseDTO.java =====
+package com.app.palate.menuItem.dto;
+
+import com.app.palate.menuItem.enums.MenuItemStatus;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class MenuItemResponseDTO {
+    private Long id;
+    private String name;
+    private Double price;
+    private String description;
+    private MenuItemStatus status;
+    private String imageUrl;
+    private Long categoryId;
+    private String categoryName;
+}
+
+===== dto\MenuItemSearchCriteria.java =====
+package com.app.palate.menuItem.dto;
+
+import com.app.palate.menuItem.enums.MenuItemStatus;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+/** Query parameters for listing menu items: what to look for, which filters, which page, and how to sort. */
+@Getter
+@Setter
+@NoArgsConstructor
+public class MenuItemSearchCriteria {
+    private String search;
+    private Long categoryId;
+    private MenuItemStatus status;
+    private Boolean isAvailable;
+    private Double minPrice;
+    private Double maxPrice;
+    private int page = 0;
+    private int size = 100;
+    private String sortBy = "id";
+    private String sortDirection = "desc";
+}
+
+===== dto\TopMenuItemDTO.java =====
+package com.app.palate.menuItem.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class TopMenuItemDTO {
+    private Long menuItemId;
+    private String name;
+    private Double totalSales;
+}
+
+===== enums\MenuItemStatus.java =====
+package com.app.palate.menuItem.enums;
+
+public enum MenuItemStatus {
+    AVAILABLE,
+    UNAVAILABLE,
+}
+
+===== MenuItem.java =====
+package com.app.palate.menuItem;
+
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+import com.app.palate.category.Category;
+import com.app.palate.menuItem.enums.MenuItemStatus;
+import com.app.palate.utils.BaseEntity;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+
+@Getter
+@Setter
+@Entity
+@NoArgsConstructor
+public class MenuItem extends BaseEntity {
+
+    @NotBlank
+    @Column(nullable = false)
+    private String name;
+
+    @NotBlank
+    @Column(nullable = false)
+    private String description;
+
+    @NotNull
+    @Column(nullable = false)
+    private Double price;
+
+    @Column(nullable = false)
+    private MenuItemStatus status;
+
+    private String imageUrl;
+
+    @ManyToOne
+    @JoinColumn(name = "category_id", foreignKey = @ForeignKey(name = "fk_menuitem_category"))
+    @OnDelete(action = OnDeleteAction.SET_NULL)
+    private Category category;
+}
+
+===== MenuItemController.java =====
+package com.app.palate.menuItem;
+
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import com.app.palate.menuItem.dto.MenuItemRequestDTO;
+import com.app.palate.menuItem.dto.MenuItemResponseDTO;
+import com.app.palate.menuItem.dto.MenuItemSearchCriteria;
+import com.app.palate.menuItem.services.CreateMenuItem;
+import com.app.palate.menuItem.services.CreateMenuItemsBulk;
+import com.app.palate.menuItem.services.DeleteMenuItem;
+import com.app.palate.menuItem.services.GetAvailableMenuItems;
+import com.app.palate.menuItem.services.GetMenuItemById;
+import com.app.palate.menuItem.services.GetUnavailableMenuItems;
+import com.app.palate.menuItem.services.SearchMenuItems;
+import com.app.palate.menuItem.services.UpdateMenuItem;
+import com.app.palate.menuItem.utils.MenuItemMapper;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/palate/menu-items")
+public class MenuItemController {
+    private final CreateMenuItem createMenuItem;
+    private final CreateMenuItemsBulk createMenuItemsBulk;
+    private final UpdateMenuItem updateMenuItem;
+    private final SearchMenuItems searchMenuItems;
+    private final GetMenuItemById getMenuItemById;
+    private final GetUnavailableMenuItems getUnavailableMenuItems;
+    private final GetAvailableMenuItems getAvailableMenuItems;
+    private final DeleteMenuItem deleteMenuItem;
+    private final MenuItemEvents menuItemEvents;
+    private final MenuItemMapper menuItemMapper;
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public MenuItemResponseDTO create(@RequestBody MenuItemRequestDTO request) {
+        MenuItemResponseDTO response = menuItemMapper.toResponse(createMenuItem.create(request));
+
+        menuItemEvents.broadcastCreated(response);
+        return response;
+    }
+
+    @PostMapping("/bulk")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<MenuItem> createBulk(@RequestBody List<MenuItemRequestDTO> requests) {
+        return createMenuItemsBulk.create(requests);
+    }
+
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    public Page<MenuItemResponseDTO> search(MenuItemSearchCriteria criteria) {
+        return searchMenuItems.search(criteria).map(menuItemMapper::toResponse);
+    }
+
+    @PostMapping("/unavailable")
+    @ResponseStatus(HttpStatus.OK)
+    public List<Long> getUnavailable(@RequestBody List<Long> menuItemIds) {
+        return getUnavailableMenuItems.get(menuItemIds);
+    }
+
+    @GetMapping("/available")
+    @ResponseStatus(HttpStatus.OK)
+    public List<Long> getAvailable(@RequestBody List<Long> menuItemIds) {
+        return getAvailableMenuItems.get(menuItemIds);
+    }
+
+    @PutMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public MenuItemResponseDTO update(@PathVariable Long id, @RequestBody MenuItemRequestDTO request) {
+        MenuItemResponseDTO response = menuItemMapper.toResponse(updateMenuItem.update(id, request));
+
+        menuItemEvents.broadcastUpdated(response);
+        return response;
+    }
+
+    @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public MenuItemResponseDTO get(@PathVariable Long id) {
+        return menuItemMapper.toResponse(getMenuItemById.get(id));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        deleteMenuItem.delete(id);
+        menuItemEvents.broadcastDeleted(id);
+    }
+}
+
+===== MenuItemEvents.java =====
+package com.app.palate.menuItem;
+
+import com.app.palate.menuItem.dto.MenuItemResponseDTO;
+
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Component;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class MenuItemEvents {
+
+    private final SimpMessagingTemplate messagingTemplate;
+
+    public void broadcastCreated(MenuItemResponseDTO menuItem) {
+        if (menuItem == null) {
+            return;
+        }
+        messagingTemplate.convertAndSend("/topic/menuItems/created", menuItem);
+    }
+
+    public void broadcastUpdated(MenuItemResponseDTO menuItem) {
+        if (menuItem == null) {
+            return;
+        }
+        messagingTemplate.convertAndSend("/topic/menuItems/updated", menuItem);
+    }
+
+    public void broadcastDeleted(Long id) {
+        if (id == null) {
+            return;
+        }
+        messagingTemplate.convertAndSend("/topic/menuItems/deleted", id);
+    }
+}
+
+===== MenuItemRepository.java =====
+package com.app.palate.menuItem;
+
+import com.app.palate.menuItem.dto.TopMenuItemDTO;
+import com.app.palate.menuItem.enums.MenuItemStatus;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface MenuItemRepository extends JpaRepository<MenuItem, Long>, JpaSpecificationExecutor<MenuItem> {
+    boolean existsByNameIgnoreCase(String name);
+
+    long countByStatus(MenuItemStatus status);
+
+    boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
+
+    @Query("""
+                SELECT new com.app.palate.menuItem.dto.TopMenuItemDTO(
+                    oi.menuItem.id,
+                    oi.menuItem.name,
+                    SUM(oi.price * oi.quantity)
+                )
+                FROM OrderItem oi
+                WHERE oi.order.createdAt BETWEEN :startDate AND :endDate
+                GROUP BY oi.menuItem.id, oi.menuItem.name
+                ORDER BY SUM(oi.price * oi.quantity) DESC
+            """)
+    List<TopMenuItemDTO> findTopMenuItems(
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT LOWER(m.name) FROM MenuItem m WHERE LOWER(m.name) IN :names")
+    List<String> findExistingNames(@Param("names") List<String> names);
+
+}
+
+===== services\CreateMenuItem.java =====
+package com.app.palate.menuItem.services;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.app.palate.category.Category;
+import com.app.palate.exceptions.BadRequestException;
+import com.app.palate.menuItem.MenuItem;
+import com.app.palate.menuItem.MenuItemEvents;
+import com.app.palate.menuItem.MenuItemRepository;
+import com.app.palate.menuItem.dto.MenuItemRequestDTO;
+import com.app.palate.menuItem.dto.MenuItemResponseDTO;
+import com.app.palate.menuItem.enums.MenuItemStatus;
+import com.app.palate.menuItem.utils.MenuItemMapper;
+import com.app.palate.utils.EntityResolver;
+import com.app.palate.utils.ValidationUtils;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class CreateMenuItem {
+    private final EntityResolver entityResolver;
+    private final MenuItemRepository menuItemRepository;
+    private final MenuItemEvents menuItemEvents;
+    private final MenuItemMapper menuItemMapper;
+
+    @Transactional
+    public MenuItem create(MenuItemRequestDTO request) {
+        ValidationUtils.requireNonNull(request, "Request body");
+
+        ValidationUtils.requireNonBlank(request.name(), "Menu item name");
+        ValidationUtils.requireNonBlank(request.description(), "Description");
+        ValidationUtils.requireNonNull(request.categoryId(), "Category ID");
+        ValidationUtils.requireGreaterThanZero(request.price(), "Price");
+
+        ensureNameNotTaken(request.name());
+
+        Category category = entityResolver.resolveCategory(request.categoryId());
+
+        MenuItemStatus status = request.status() == null ? MenuItemStatus.AVAILABLE : request.status();
+        String imageUrl = (request.imageUrl() != null && !request.imageUrl().isBlank())
+                ? request.imageUrl().trim()
+                : null;
+
+        MenuItem menuItem = new MenuItem();
+        menuItem.setName(request.name().trim());
+        menuItem.setDescription(request.description().trim());
+        menuItem.setCategory(category);
+        menuItem.setPrice(request.price());
+        menuItem.setStatus(status);
+        menuItem.setImageUrl(imageUrl);
+
+        MenuItemResponseDTO response = menuItemMapper.toResponse(menuItem);
+        menuItemEvents.broadcastCreated(response);
+        return menuItemRepository.save(menuItem);
+    }
+
+    private void ensureNameNotTaken(String name) {
+        if (menuItemRepository.existsByNameIgnoreCase(name.trim())) {
+            throw new BadRequestException("Menu item with this name already exists");
+        }
+    }
+}
+
+===== services\CreateMenuItemsBulk.java =====
+package com.app.palate.menuItem.services;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.app.palate.category.Category;
+import com.app.palate.category.CategoryRepository;
+import com.app.palate.exceptions.BadRequestException;
+import com.app.palate.menuItem.MenuItem;
+import com.app.palate.menuItem.MenuItemRepository;
+import com.app.palate.menuItem.dto.MenuItemRequestDTO;
+import com.app.palate.menuItem.enums.MenuItemStatus;
+import com.app.palate.utils.ValidationUtils;
+
+import lombok.RequiredArgsConstructor;
+
+/** Creates many menu items at once. If any one is invalid or already exists, none are saved. */
+@Service
+@RequiredArgsConstructor
+public class CreateMenuItemsBulk {
+    private final CategoryRepository categoryRepository;
+    private final MenuItemRepository menuItemRepository;
+
+    @Transactional
+    @SuppressWarnings("null")
+    public List<MenuItem> create(List<MenuItemRequestDTO> requests) {
+        ValidationUtils.requireNotEmpty(requests, "Bulk request list");
+
+        List<MenuItem> menuItemsToSave = new ArrayList<>();
+        Set<String> incomingNamesLower = new HashSet<>();
+        Map<Long, Category> categoryCache = new HashMap<>();
+
+        for (MenuItemRequestDTO req : requests) {
+            ValidationUtils.requireNonNull(req, "Bulk item");
+            ValidationUtils.requireNonBlank(req.name(), "Menu item name");
+            ValidationUtils.requireNonBlank(req.description(), "Description");
+            ValidationUtils.requireNonNull(req.categoryId(), "Category ID");
+            ValidationUtils.requireGreaterThanZero(req.price(), "Price");
+
+            String normalizedName = req.name().trim().toLowerCase();
+            if (!incomingNamesLower.add(normalizedName)) {
+                throw new BadRequestException("Duplicate menu item name within request: " + req.name().trim());
+            }
+        }
+
+        for (MenuItemRequestDTO req : requests) {
+            ensureNameNotTaken(req.name());
+
+            Category category = categoryCache.computeIfAbsent(req.categoryId(), id -> categoryRepository.findById(id)
+                    .orElseThrow(() -> new BadRequestException("Category ID " + id + " not found")));
+
+            MenuItemStatus status = req.status() == null ? MenuItemStatus.AVAILABLE : req.status();
+            String imageUrl = (req.imageUrl() != null && !req.imageUrl().isBlank())
+                    ? req.imageUrl().trim()
+                    : null;
+
+            MenuItem menuItem = new MenuItem();
+            menuItem.setName(req.name().trim());
+            menuItem.setDescription(req.description().trim());
+            menuItem.setCategory(category);
+            menuItem.setPrice(req.price());
+            menuItem.setStatus(status);
+            menuItem.setImageUrl(imageUrl);
+
+            menuItemsToSave.add(menuItem);
+        }
+
+        return menuItemRepository.saveAll(menuItemsToSave);
+    }
+
+    private void ensureNameNotTaken(String name) {
+        if (menuItemRepository.existsByNameIgnoreCase(name.trim())) {
+            throw new BadRequestException("Menu item with this name already exists");
+        }
+    }
+}
+
+===== services\DeleteMenuItem.java =====
+package com.app.palate.menuItem.services;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.app.palate.exceptions.BadRequestException;
+import com.app.palate.menuItem.MenuItemRepository;
+import com.app.palate.utils.ValidationUtils;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class DeleteMenuItem {
+    private final MenuItemRepository menuItemRepository;
+
+    @SuppressWarnings("null")
+    @Transactional
+    public void delete(Long id) {
+        ValidationUtils.requireNonNull(id, "Menu Item ID");
+
+        if (!menuItemRepository.existsById(id)) {
+            throw new BadRequestException("Menu item not found");
+        }
+        menuItemRepository.deleteById(id);
+    }
+}
+
+===== services\GetAvailableMenuItems.java =====
+package com.app.palate.menuItem.services;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.app.palate.exceptions.BadRequestException;
+import com.app.palate.menuItem.MenuItem;
+import com.app.palate.menuItem.MenuItemRepository;
+import com.app.palate.menuItem.enums.MenuItemStatus;
+import com.app.palate.utils.ValidationUtils;
+
+import lombok.RequiredArgsConstructor;
+
+/** Of the menu item ids given, returns the ones that are currently AVAILABLE. */
+@Service
+@RequiredArgsConstructor
+public class GetAvailableMenuItems {
+    private final MenuItemRepository menuItemRepository;
+
+    @SuppressWarnings("null")
+    @Transactional(readOnly = true)
+    public List<Long> get(List<Long> menuItemIds) {
+        ValidationUtils.requireNotEmpty(menuItemIds, "Menu item ID list");
+        List<Long> availableMenuItems = new ArrayList<>();
+
+        for (Long menuItemId : menuItemIds) {
+            ValidationUtils.requireNonNull(menuItemId, "Menu item ID element");
+            MenuItem menuItem = menuItemRepository.findById(menuItemId)
+                    .orElseThrow(() -> new BadRequestException("Menu item not found"));
+
+            if (MenuItemStatus.AVAILABLE.equals(menuItem.getStatus())) {
+                availableMenuItems.add(menuItemId);
+            }
+        }
+        return availableMenuItems;
+    }
+}
+
+===== services\GetMenuItemById.java =====
+package com.app.palate.menuItem.services;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.app.palate.exceptions.BadRequestException;
+import com.app.palate.menuItem.MenuItem;
+import com.app.palate.menuItem.MenuItemRepository;
+import com.app.palate.utils.ValidationUtils;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class GetMenuItemById {
+    private final MenuItemRepository menuItemRepository;
+
+    @SuppressWarnings("null")
+    @Transactional(readOnly = true)
+    public MenuItem get(Long id) {
+        ValidationUtils.requireNonNull(id, "Menu Item ID");
+
+        return menuItemRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("Menu item not found"));
+    }
+}
+
+===== services\GetUnavailableMenuItems.java =====
+package com.app.palate.menuItem.services;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.app.palate.exceptions.BadRequestException;
+import com.app.palate.menuItem.MenuItem;
+import com.app.palate.menuItem.MenuItemRepository;
+import com.app.palate.menuItem.enums.MenuItemStatus;
+import com.app.palate.utils.ValidationUtils;
+
+import lombok.RequiredArgsConstructor;
+
+/** Of the menu item ids given, returns the ones that are currently UNAVAILABLE. */
+@Service
+@RequiredArgsConstructor
+public class GetUnavailableMenuItems {
+    private final MenuItemRepository menuItemRepository;
+
+    @SuppressWarnings("null")
+    @Transactional(readOnly = true)
+    public List<Long> get(List<Long> menuItemIds) {
+        ValidationUtils.requireNotEmpty(menuItemIds, "Menu item ID list");
+        List<Long> unavailableMenuItems = new ArrayList<>();
+
+        for (Long menuItemId : menuItemIds) {
+            ValidationUtils.requireNonNull(menuItemId, "Menu item ID element");
+            MenuItem menuItem = menuItemRepository.findById(menuItemId)
+                    .orElseThrow(() -> new BadRequestException("Menu item not found"));
+
+            if (MenuItemStatus.UNAVAILABLE.equals(menuItem.getStatus())) {
+                unavailableMenuItems.add(menuItemId);
+            }
+        }
+        return unavailableMenuItems;
+    }
+}
+
+===== services\SearchMenuItems.java =====
+package com.app.palate.menuItem.services;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.app.palate.menuItem.MenuItem;
+import com.app.palate.menuItem.MenuItemRepository;
+import com.app.palate.menuItem.dto.MenuItemSearchCriteria;
+import com.app.palate.menuItem.enums.MenuItemStatus;
+
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
+import lombok.RequiredArgsConstructor;
+
+/**
+ * Lists menu items one page at a time. The search text is matched against the item and its
+ * category; category, status, availability and price range narrow the results further.
+ * Sorted newest first unless the caller asks for ascending.
+ */
+@Service
+@RequiredArgsConstructor
+public class SearchMenuItems {
+    private final MenuItemRepository menuItemRepository;
+
+    @Transactional(readOnly = true)
+    @SuppressWarnings("null")
+    public Page<MenuItem> search(MenuItemSearchCriteria criteria) {
+        String sortByField = (criteria.getSortBy() != null && !criteria.getSortBy().isEmpty())
+                ? criteria.getSortBy() : "createdAt";
+        String direction = (criteria.getSortDirection() != null
+                && criteria.getSortDirection().equalsIgnoreCase("ASC"))
+                ? "ASC"
+                : "DESC";
+
+        Sort sort = direction.equalsIgnoreCase(Sort.Direction.DESC.name())
+                ? Sort.by(sortByField).descending()
+                : Sort.by(sortByField).ascending();
+
+        Pageable pageable = PageRequest.of(criteria.getPage(), criteria.getSize(), sort);
+
+        return menuItemRepository.findAll(matching(criteria), pageable);
+    }
+
+    private Specification<MenuItem> matching(MenuItemSearchCriteria criteria) {
+        return (root, query, criteriaBuilder) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            if (criteria.getSearch() != null && !criteria.getSearch().trim().isEmpty()) {
+                String cleanSearch = "%" + criteria.getSearch().trim().toLowerCase() + "%";
+                Predicate nameMatch = criteriaBuilder.like(criteriaBuilder.lower(root.get("name")), cleanSearch);
+                Predicate descMatch = criteriaBuilder.like(criteriaBuilder.lower(root.get("description")), cleanSearch);
+                Predicate imageMatch = criteriaBuilder.like(
+                        criteriaBuilder.lower(root.get("imageUrl")), cleanSearch);
+                Predicate statusMatch = criteriaBuilder.like(
+                        criteriaBuilder.lower(root.get("status").as(String.class)), cleanSearch);
+                Predicate priceMatch = criteriaBuilder.like(
+                        root.get("price").as(String.class), cleanSearch);
+                Predicate idMatch = criteriaBuilder.like(root.get("id").as(String.class), cleanSearch);
+                Predicate createdAtMatch = criteriaBuilder.like(
+                        root.get("createdAt").as(String.class), cleanSearch);
+                Predicate updatedAtMatch = criteriaBuilder.like(
+                        root.get("updatedAt").as(String.class), cleanSearch);
+                var categoryJoin = root.join("category", JoinType.LEFT);
+                Predicate categoryNameMatch = criteriaBuilder.like(
+                        criteriaBuilder.lower(categoryJoin.get("name")), cleanSearch);
+                Predicate categoryDescriptionMatch = criteriaBuilder.like(
+                        criteriaBuilder.lower(categoryJoin.get("description")), cleanSearch);
+                predicates.add(criteriaBuilder.or(nameMatch, descMatch, imageMatch, statusMatch,
+                        priceMatch, idMatch, createdAtMatch, updatedAtMatch,
+                        categoryNameMatch, categoryDescriptionMatch));
+                query.distinct(true);
+            }
+
+            if (criteria.getCategoryId() != null) {
+                predicates.add(criteriaBuilder.equal(root.get("category").get("id"), criteria.getCategoryId()));
+            }
+
+            if (criteria.getStatus() != null) {
+                predicates.add(criteriaBuilder.equal(root.get("status"), criteria.getStatus()));
+            }
+            if (criteria.getIsAvailable() != null) {
+                predicates.add(criteriaBuilder.equal(root.get("status"),
+                        criteria.getIsAvailable() ? MenuItemStatus.AVAILABLE : MenuItemStatus.UNAVAILABLE));
+            }
+            if (criteria.getMinPrice() != null) {
+                predicates.add(criteriaBuilder.greaterThanOrEqualTo(
+                        root.get("price"), criteria.getMinPrice()));
+            }
+            if (criteria.getMaxPrice() != null) {
+                predicates.add(criteriaBuilder.lessThanOrEqualTo(
+                        root.get("price"), criteria.getMaxPrice()));
+            }
+
+            return predicates.isEmpty()
+                    ? criteriaBuilder.conjunction()
+                    : criteriaBuilder.and(predicates.toArray(new Predicate[0]));
+        };
+    }
+}
+
+===== services\UpdateMenuItem.java =====
+package com.app.palate.menuItem.services;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.app.palate.category.Category;
+import com.app.palate.category.CategoryRepository;
+import com.app.palate.exceptions.BadRequestException;
+import com.app.palate.menuItem.MenuItem;
+import com.app.palate.menuItem.MenuItemEvents;
+import com.app.palate.menuItem.MenuItemRepository;
+import com.app.palate.menuItem.dto.MenuItemRequestDTO;
+import com.app.palate.menuItem.dto.MenuItemResponseDTO;
+import com.app.palate.menuItem.utils.MenuItemMapper;
+import com.app.palate.utils.ValidationUtils;
+
+import lombok.RequiredArgsConstructor;
+
+/** Changes only the fields that are present in the request; anything left out stays as it was. */
+@Service
+@RequiredArgsConstructor
+public class UpdateMenuItem {
+    private final CategoryRepository categoryRepository;
+    private final MenuItemRepository menuItemRepository;
+    private final MenuItemEvents menuItemEvents;
+    private final MenuItemMapper menuItemMapper;
+
+    @Transactional
+    @SuppressWarnings("null")
+    public MenuItem update(Long id, MenuItemRequestDTO request) {
+        ValidationUtils.requireNonNull(id, "Menu Item ID");
+
+        MenuItem menuItem = menuItemRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("Menu Item not found"));
+
+        if (request.categoryId() != null) {
+            Category category = categoryRepository.findById(request.categoryId())
+                    .orElseThrow(() -> new BadRequestException("Category not found"));
+            menuItem.setCategory(category);
+        }
+
+        if (request.name() != null && !request.name().isBlank()) {
+            ensureNameNotTakenByAnother(request.name(), id);
+            menuItem.setName(request.name().trim());
+        }
+
+        if (request.description() != null && !request.description().isBlank()) {
+            menuItem.setDescription(request.description().trim());
+        }
+
+        if (request.price() != null) {
+            ValidationUtils.requireGreaterThanZero(request.price(), "Price");
+            menuItem.setPrice(request.price());
+        }
+
+        if (request.imageUrl() != null) {
+            menuItem.setImageUrl(request.imageUrl());
+        }
+
+        if (request.status() != null) {
+            menuItem.setStatus(request.status());
+        }
+
+        MenuItemResponseDTO response = menuItemMapper.toResponse(menuItem);
+        menuItemEvents.broadcastCreated(response);
+        return menuItemRepository.save(menuItem);
+    }
+
+    private void ensureNameNotTakenByAnother(String name, Long id) {
+        if (menuItemRepository.existsByNameIgnoreCaseAndIdNot(name.trim(), id)) {
+            throw new BadRequestException("Another menu item with this name already exists");
+        }
+    }
+}
+
+===== utils\MenuItemMapper.java =====
+package com.app.palate.menuItem.utils;
+
+import java.util.List;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import com.app.palate.menuItem.MenuItem;
+import com.app.palate.menuItem.dto.MenuItemResponseDTO;
+
+@Mapper(componentModel = "spring")
+public interface MenuItemMapper {
+
+    @Mapping(target = "categoryId", source = "category.id")
+    @Mapping(target = "categoryName", source = "category.name")
+    MenuItemResponseDTO toResponse(MenuItem item);
+
+    List<MenuItemResponseDTO> mapAllToResponse(List<MenuItem> menuItems);
+}
+
