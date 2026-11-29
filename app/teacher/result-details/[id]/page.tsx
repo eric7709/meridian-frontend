@@ -1,5 +1,5 @@
-import TeacherUploadDetailScreen from '@/screens/teacherUploadDetailsScreen/ui/TeacherUploadDetailScreen'
+import UploadDetailScreen from '@/screens/Teacher/UploadDetailsScreen/ui/UploadDetailScreen'
 
 export default function Page() {
-  return <TeacherUploadDetailScreen />
+  return <UploadDetailScreen />
 }

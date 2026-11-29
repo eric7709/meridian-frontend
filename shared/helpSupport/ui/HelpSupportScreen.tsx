@@ -1,9 +1,10 @@
 import HelpHeader from './HelpHeader';
 import HelpFAQ from './HelpFAQ';
 import HelpContact from './HelpContact';
+import { Role } from '@/features';
 
 interface HelpSupportScreenProps {
-  role: 'student' | 'teacher' | 'admin';
+  role: Role;
 }
 
 export default function HelpSupportScreen({ role }: HelpSupportScreenProps) {

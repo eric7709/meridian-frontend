@@ -1,10 +1,10 @@
-import AdminStudentDirectoryScreen from '@/screens/adminStudentDirectoryScreen/ui/AdminStudentDirectoryScreen';
+import StudentDirectoryScreen from '@/screens/Admin/StudentDirectoryScreen/ui/StudentDirectoryScreen';
 import { Suspense } from 'react';
 
 export default function Page() {
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <AdminStudentDirectoryScreen />
+      <StudentDirectoryScreen />
     </Suspense>
   );
 }

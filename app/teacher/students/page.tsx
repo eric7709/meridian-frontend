@@ -1,5 +1,5 @@
-import TeacherStudentsScreen from '@/screens/teacherStudentsScreen/ui/TeacherStudentsScreen'
+import StudentsScreen from '@/screens/Teacher/StudentsScreen/ui/StudentsScreen'
 
 export default function Page() {
-  return <TeacherStudentsScreen />
+  return <StudentsScreen />
 }

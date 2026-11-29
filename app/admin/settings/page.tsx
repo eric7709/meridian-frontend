@@ -1,5 +1,5 @@
-import AdminSystemSettingsScreen from '@/screens/adminSystemSettingsScreen/ui/AdminSystemSettingsScreen'
+import SystemSettingsScreen from '@/screens/Admin/SystemSettingsScreen/ui/SystemSettingsScreen'
 
 export default function Page() {
-  return <AdminSystemSettingsScreen />
+  return <SystemSettingsScreen />
 }

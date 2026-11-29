@@ -1,6 +1,7 @@
+// app/(dashboard)/admin/layout.tsx
 import type { ReactNode } from 'react';
-import DashboardShell from '@/shared/layout/ui/DashboardShell';
+import AuthGate from '@/shared/layout/ui/AuthGate';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return <DashboardShell role="admin">{children}</DashboardShell>;
+  return <AuthGate allowedRole="ADMIN">{children}</AuthGate>;
 }

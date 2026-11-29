@@ -11,9 +11,10 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: { default: 'Meridian', template: '%s | Meridian' },
+  title: { default: 'Meridian International Schools', template: '%s | Meridian' },
   description: 'Results and records, in one place.',
 };
+
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

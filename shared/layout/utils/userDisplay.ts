@@ -1,10 +1,11 @@
-import type { UserRole } from '@/screens/authScreens/utils/authTypes';
+import { Role } from "@/features";
 
 
-export const ROLE_LABEL: Record<UserRole, string> = {
-  teacher: 'Teacher',
-  student: 'Student',
-  admin: 'Administrator', // <-- Add this line
+export const ROLE_LABEL: Record<Role, string> = {
+  TEACHER: 'Teacher',
+  STUDENT: 'Student',
+  ADMIN: 'Administrator', // <-- Add this line
+  IT_SUPPORT: 'IT Support', // <-- Add this line
 };
 
 // ... rest of your file (getInitials, etc.)

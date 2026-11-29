@@ -1,5 +1,5 @@
-import AdminPendingResultsScreen from '@/screens/adminPendingResultsScreen/ui/AdminPendingResultsScreen'
+import PendingResultsScreen from '@/screens/Admin/PendingResultsScreen/ui/PendingResultsScreen'
 
 export default function Page() {
-  return <AdminPendingResultsScreen />
+  return <PendingResultsScreen />
 }

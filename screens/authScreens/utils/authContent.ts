@@ -1,27 +1,31 @@
-import type { UserRole } from './authTypes';
+import { Role } from "@/features";
 
-export const SCHOOL_NAME = 'Meridian';
+export const SCHOOL_NAME = 'Bopton International College';
 
-export const ROLE_COPY: Record<
-  UserRole,
-  { identifierLabel: string; identifierPlaceholder: string }
-> = {
-  student: {
-    identifierLabel: 'Student ID or email',
-    identifierPlaceholder: 'STU/2026/014',
-  },
-  teacher: {
-    identifierLabel: 'Staff ID or email',
-    identifierPlaceholder: 'TCH/2026/007',
-  },
-  admin: {
-    identifierLabel: 'Admin ID or email',
-    identifierPlaceholder: 'ADM/2026/001',
-  },
+export const HOME_ROUTE: Record<Role, string> = {
+  STUDENT: '/student/dashboard',
+  TEACHER: '/teacher/dashboard',
+  ADMIN: '/admin/dashboard',
+  IT_SUPPORT: '/it-support/dashboard',
 };
 
-export const HOME_ROUTE: Record<UserRole, string> = {
-  student: '/student/results',
-  teacher: '/teacher/subjects',
-  admin: '/admin/dashboard',
+export const ROLE_LABEL: Record<Role, string> = {
+  STUDENT: 'Student',
+  TEACHER: 'Teacher',
+  ADMIN: 'Administrator',
+  IT_SUPPORT: 'IT Support',
+};
+
+export const PORTAL_LABEL: Record<Role, string> = {
+  STUDENT: 'Student Portal',
+  TEACHER: 'Teacher Portal',
+  ADMIN: 'Admin Portal',
+  IT_SUPPORT: 'IT Support Portal',
+};
+
+export const HELP_ROUTE: Record<Role, string> = {
+  STUDENT: '/student/help',
+  TEACHER: '/teacher/help',
+  ADMIN: '/admin/help',
+  IT_SUPPORT: '/it-support/help',
 };

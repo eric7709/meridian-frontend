@@ -2,9 +2,15 @@
 
 import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { Role } from './HelpHeader'; // Or import from your shared types file
 
-const FAQ_DATA = {
-  student: [
+interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+const FAQ_DATA: Record<Role, FAQItem[]> = {
+  STUDENT: [
     {
       question: 'How do I check my results?',
       answer: 'Navigate to the "Results" tab on your sidebar. Your most recent term results will be displayed. You can use the tabs at the top to switch between First, Second, and Third term results.',
@@ -26,7 +32,7 @@ const FAQ_DATA = {
       answer: 'Please contact the school IT department or your form teacher. For security reasons, passwords can only be reset by the administration.',
     },
   ],
-  teacher: [
+  TEACHER: [
     {
       question: 'How do I submit results for my students?',
       answer: 'Go to "My subjects" on the sidebar. Select the subject and class you want to grade, then click the "Submit results" button on the card. You will be able to enter CA and Exam scores for each student.',
@@ -48,7 +54,7 @@ const FAQ_DATA = {
       answer: 'Yes. When viewing the results for a specific subject, click the "Download PDF" button in the top right corner to get a printable summary of the class results.',
     },
   ],
-  admin: [
+  ADMIN: [
     {
       question: 'How do I approve pending results?',
       answer: 'Go to "Pending Approvals" on the sidebar. You will see a list of all results submitted by teachers. Click "View" to review the scores, then click "Approve & Publish" to make them visible to students.',
@@ -70,15 +76,29 @@ const FAQ_DATA = {
       answer: 'Go to the "All Results" page, find the specific result, and click "View". If the submission is still pending, you can reject it (sending it back to the teacher) or manually edit the score if you have the correct data.',
     },
   ],
+  IT_SUPPORT: [
+    {
+      question: 'How do I reset a user password?',
+      answer: 'Navigate to "User Management", search for the student or staff account, click the action menu, and select "Reset Password" to generate a temporary login credential.',
+    },
+    {
+      question: 'A user is locked out of their account. How do I unlock it?',
+      answer: 'Go to "Security Logs" or "User Management", locate the flagged user, and click "Unlock Account" to clear failed login attempt restrictions.',
+    },
+    {
+      question: 'Where can I view system error logs and audit trails?',
+      answer: 'Open "System Settings" and select the "Audit & Error Logs" tab to inspect recent API errors, failed submissions, and administrative changes.',
+    },
+  ],
 };
 
 interface HelpFAQProps {
-  role: 'student' | 'teacher' | 'admin';
+  role: Role;
 }
 
 export default function HelpFAQ({ role }: HelpFAQProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const faqs = FAQ_DATA[role];
+  const faqs = FAQ_DATA[role] || [];
 
   return (
     <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">

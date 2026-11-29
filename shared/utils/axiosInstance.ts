@@ -1,75 +1,98 @@
-import axios from 'axios';
+// shared/utils/axiosInstance.ts
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import { apiPath } from '@/features/common/utils';
+import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
 
-// 1. Create the instance
+const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080/api';
+
 const axiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080/api',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  timeout: 10000, // 10 seconds timeout
+  baseURL,
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 10000,
 });
 
-// 2. Request Interceptor: Automatically attach the JWT token
-axiosInstance.interceptors.request.use(
-  (config) => {
-    // Only run on the client side (where localStorage is available)
-    if (typeof window !== 'undefined') {
-      // Assuming you store your token in localStorage under 'token'
-      // If you use Zustand persist, adjust this to match your store
-      const token = localStorage.getItem('token');
-      
-      if (token && config.headers) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
+// Bare client with no interceptors, so a failing refresh can't recurse.
+const refreshClient = axios.create({
+  baseURL,
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 10000,
+});
 
-// 3. Response Interceptor: Handle common errors globally
+// Never try to refresh for these (a 401 here means bad credentials/token, not expiry).
+const SKIP_REFRESH = /\/auth\/(login|refresh|logout|forgot-password|reset-password)/;
+
+type RetryableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+
+let refreshPromise: Promise<string> | null = null;
+
+const refreshAccessToken = (): Promise<string> => {
+  if (!refreshPromise) {
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (!refreshToken) return Promise.reject(new Error('No refresh token'));
+
+    refreshPromise = refreshClient
+      .post(apiPath('/auth/refresh'), { refreshToken })
+      .then(({ data }) => {
+        localStorage.setItem('token', data.accessToken);
+        localStorage.setItem('refreshToken', data.refreshToken); // rotated
+        return data.accessToken as string;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
+
+const endSession = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('refreshToken');
+  useAuthStore.getState().clearUser();
+  if (window.location.pathname !== '/login') {
+    window.location.href = '/login';
+  }
+};
+
+axiosInstance.interceptors.request.use((config) => {
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('token');
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  }
+  return config;
+});
+
 axiosInstance.interceptors.response.use(
-  (response) => {
-    // Any status code that lies within the range of 2xx causes this function to trigger
-    return response;
-  },
-  (error) => {
-    // Any status codes that falls outside the range of 2xx causes this function to trigger
-    if (error.response) {
-      const { status } = error.response;
+  (response) => response,
+  async (error: AxiosError) => {
+    const original = error.config as RetryableConfig | undefined;
+    const status = error.response?.status;
 
-      // Handle Unauthorized (Token expired or invalid)
-      if (status === 401) {
-        if (typeof window !== 'undefined') {
-          // Clear local storage and redirect to login
-          localStorage.removeItem('token');
-          // You can also trigger your Zustand clearUser() here if you import it
-          
-          // Prevent redirect loop if already on login page
-          if (window.location.pathname !== '/login') {
-            window.location.href = '/login';
-          }
-        }
+    if (
+      typeof window !== 'undefined' &&
+      status === 401 &&
+      original &&
+      !original._retry &&
+      !SKIP_REFRESH.test(original.url ?? '')
+    ) {
+      original._retry = true;
+      try {
+        const token = await refreshAccessToken();
+        original.headers.Authorization = `Bearer ${token}`;
+        return axiosInstance(original);
+      } catch (refreshError) {
+        endSession();
+        return Promise.reject(refreshError);
       }
-
-      // Handle Forbidden (User doesn't have permission)
-      if (status === 403) {
-        console.error('Forbidden: You do not have permission to access this resource.');
-      }
-
-      // Handle Server Errors (500+)
-      if (status >= 500) {
-        console.error('Server Error: Something went wrong on the backend.');
-      }
-    } else if (error.request) {
-      // The request was made but no response was received (Network Error)
-      console.error('Network Error: No response received from server.');
     }
 
+    if (status === 403) console.error('Forbidden: no permission for this resource.');
+    if (status && status >= 500) console.error('Server error.');
+    if (!error.response && error.request) console.error('Network error: no response.');
+
     return Promise.reject(error);
-  }
+  },
 );
 
 export default axiosInstance;

@@ -1,10 +1,10 @@
-import TeacherUploadsScreen from '@/screens/teacherUploadScreen/ui/TeacherUploadsScreen';
+import UploadsScreen from '@/screens/Teacher/UploadScreen/ui/UploadsScreen';
 import { Suspense } from 'react';
 
 export default function Page() {
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <TeacherUploadsScreen />
+      <UploadsScreen />
     </Suspense>
   );
 }

@@ -4,23 +4,22 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLogin } from '../utils/useLogin';
-import { useAuthStore } from '../utils/useAuthStore';
+import { useAuthStore } from '../../../features/auth/hooks/useAuthStore';
 import { loginSchema, type LoginFormValues } from '../utils/authSchema';
-import { HOME_ROUTE, ROLE_COPY } from '../utils/authContent';
-import type { UserRole } from '../utils/authTypes';
 import Input from '@/shared/ui/Input';
 import Button from '@/shared/ui/Button';
 import PasswordField from './PasswordField';
+import { useAuthLogin, type Role } from '@/features';
+import { HOME_ROUTE } from '../utils/authContent';
 
 interface LoginFormProps {
-  role: UserRole;
+  role: Role;
 }
 
 export default function LoginForm({ role }: LoginFormProps) {
   const router = useRouter();
   const setUser = useAuthStore((state) => state.setUser);
-  const { mutate, isPending, error } = useLogin();
+  const { mutate, isPending, error } = useAuthLogin();
 
   const {
     register,
@@ -31,15 +30,13 @@ export default function LoginForm({ role }: LoginFormProps) {
     defaultValues: { identifier: '', password: '', rememberMe: false },
   });
 
-  const copy = ROLE_COPY[role];
-
   const onSubmit = (values: LoginFormValues) => {
     mutate(
-      { identifier: values.identifier, password: values.password, role },
+      { identifier: values.identifier, password: values.password },
       {
         onSuccess: (user) => {
           setUser(user);
-          router.push(HOME_ROUTE[user.role]);
+          router.push(HOME_ROUTE[user.role as Role]);
         },
       },
     );
@@ -62,8 +59,8 @@ export default function LoginForm({ role }: LoginFormProps) {
 
       <Input
         id="identifier"
-        label={copy.identifierLabel}
-        placeholder={copy.identifierPlaceholder}
+        label="ID or Email"
+        placeholder="Enter your ID or email"
         autoComplete="username"
         error={errors.identifier?.message}
         {...register('identifier')}

@@ -1,5 +1,5 @@
-import AdminResultReviewScreen from '@/screens/adminResultReviewScreen/ui/AdminResultReviewScreen'
+import ResultReviewScreen from '@/screens/Admin/ResultReviewScreen/ui/ResultReviewScreen'
 
 export default function Page() {
-  return <AdminResultReviewScreen />
+  return <ResultReviewScreen />
 }

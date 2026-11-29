@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import DashboardShell from '@/shared/layout/ui/DashboardShell';
+import AuthGate from '@/shared/layout/ui/AuthGate';
 
 export default function StudentLayout({ children }: { children: ReactNode }) {
-  return <DashboardShell role="student">{children}</DashboardShell>;
+    return <AuthGate allowedRole="STUDENT">{children}</AuthGate>;
+  
 }

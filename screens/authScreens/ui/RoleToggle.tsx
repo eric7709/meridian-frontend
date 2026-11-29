@@ -1,23 +1,35 @@
-import type { UserRole } from '../utils/authTypes';
+import { Role } from "@/features";
 
-const OPTIONS: { value: UserRole; label: string }[] = [
-  { value: 'student', label: 'Student' },
-  { value: 'teacher', label: 'Teacher' },
+const BASE_OPTIONS: { value: Role; label: string }[] = [
+  { value: 'STUDENT', label: 'Student' },
+  { value: 'TEACHER', label: 'Teacher' },
 ];
 
+const ADMIN_OPTION: { value: Role; label: string } = {
+  value: 'ADMIN',
+  label: 'Admin',
+};
+
 interface RoleToggleProps {
-  value: UserRole;
-  onChange: (role: UserRole) => void;
+  value: Role;
+  onChange: (role: Role) => void;
+  includeAdmin?: boolean;
 }
 
-export default function RoleToggle({ value, onChange }: RoleToggleProps) {
+export default function RoleToggle({ 
+  value, 
+  onChange, 
+  includeAdmin = false 
+}: RoleToggleProps) {
+  const options = includeAdmin ? [...BASE_OPTIONS, ADMIN_OPTION] : BASE_OPTIONS;
+
   return (
     <div
       role="radiogroup"
       aria-label="Sign in as"
       className="flex gap-1 rounded-xl bg-[#EEF0F4] p-1"
     >
-      {OPTIONS.map((option) => {
+      {options.map((option) => {
         const active = option.value === value;
 
         return (

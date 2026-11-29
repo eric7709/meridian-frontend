@@ -1,14 +1,16 @@
+// shared/layout/ui/AppSidebar.tsx
 'use client';
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LogOut, HelpCircle } from 'lucide-react';
-import type { UserRole } from '@/screens/authScreens/utils/authTypes';
-import { useAuthStore } from '@/screens/authScreens/utils/useAuthStore';
+import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
 import { NAV_ITEMS } from '../utils/navItems';
+import { PORTAL_LABEL, HELP_ROUTE } from '@/screens/AuthScreens/utils/authContent';
+import { Role } from '@/features';
 
 interface AppSidebarProps {
-  role: UserRole;
+  role: Role;
   onNavigate?: () => void;
 }
 
@@ -26,33 +28,21 @@ export default function AppSidebar({ role, onNavigate }: AppSidebarProps) {
     router.push('/login');
   };
 
-  // Dynamic portal label based on role
-  const portalLabel = 
-    role === 'teacher' ? 'Teacher Portal' : 
-    role === 'admin' ? 'Admin Portal' : 
-    'Student Portal';
-
-  // Dynamic help link based on role
-  const helpHref = 
-    role === 'teacher' ? '/teacher/help' : 
-    role === 'admin' ? '/admin/help' : 
-    '/student/help';
-
   return (
     <div className="flex h-full flex-col bg-[#0A101D] border-r border-white/5">
       
-      {/* 1. Header / Branding (Minimalist) */}
+      {/* 1. Header / Branding */}
       <div className="flex h-[65px] shrink-0 items-center px-6 border-b border-white/5">
         <div className="flex items-center gap-2.5">
           <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[#2F5BEA] text-[10px] font-black text-white shadow-sm">
-            M
+            B
           </div>
           <div className="flex flex-col">
             <span className="text-[13px] font-bold text-white tracking-wide leading-none">
-              Meridian
+              BOPTON
             </span>
             <span className="text-[9px] font-medium text-[#5B6B8A] mt-0.5">
-              {portalLabel}
+              {PORTAL_LABEL[role]}
             </span>
           </div>
         </div>
@@ -82,7 +72,6 @@ export default function AppSidebar({ role, onNavigate }: AppSidebarProps) {
                     : 'font-medium text-[#8E9BB3] hover:bg-white/5 hover:text-white'
                 }`}
               >
-                {/* Active Indicator Line */}
                 {active && (
                   <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-r-full bg-[#2F5BEA]" />
                 )}
@@ -102,24 +91,12 @@ export default function AppSidebar({ role, onNavigate }: AppSidebarProps) {
           System
         </div>
         
-        {/* Dynamic Help Link */}
         <Link
-          href={helpHref}
+          href={HELP_ROUTE[role]}
           onClick={onNavigate}
-          className={`${ITEM_CLASS} ${
-            pathname === helpHref
-              ? 'bg-white/10 font-semibold text-white'
-              : 'font-medium text-[#8E9BB3] hover:bg-white/5 hover:text-white'
-          }`}
+          className={`${ITEM_CLASS} font-medium text-[#8E9BB3] hover:bg-white/5 hover:text-white`}
         >
-          {pathname === helpHref && (
-            <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-r-full bg-[#2F5BEA]" />
-          )}
-          <HelpCircle 
-            size={16} 
-            aria-hidden="true" 
-            className={`${pathname === helpHref ? 'text-[#2F5BEA]' : 'text-[#5B6B8A] group-hover:text-white transition-colors'}`} 
-          />
+          <HelpCircle size={16} aria-hidden="true" className="text-[#5B6B8A] group-hover:text-white transition-colors" />
           Help & Support
         </Link>
       </nav>

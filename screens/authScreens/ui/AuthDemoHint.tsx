@@ -1,7 +1,7 @@
+import { Role } from '@/features';
 import { DUMMY_USERS } from '../utils/dummyUsers';
-import type { UserRole } from '../utils/authTypes';
 
-export default function AuthDemoHint({ role }: { role: UserRole }) {
+export default function AuthDemoHint({ role }: { role: Role }) {
   if (process.env.NODE_ENV === 'production') return null;
 
   const user = DUMMY_USERS.find((item) => item.role === role);

@@ -1,5 +1,5 @@
-import AdminDashboardScreen from '@/screens/adminDashboardScreen/ui/AdminDashboardScreen'
+import DashboardScreen from '@/screens/Admin/DashboardScreen/ui/DashboardScreen'
 
 export default function Page() {
-  return <AdminDashboardScreen />
+  return <DashboardScreen />
 }

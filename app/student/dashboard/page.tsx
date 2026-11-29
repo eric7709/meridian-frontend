@@ -1,5 +1,5 @@
-import StudentDashboardScreen from '@/screens/studentDashboardScreen/ui/StudentDashboardScreen'
+import DashboardScreen from '@/screens/Student/DashboardScreen/ui/DashboardScreen'
 
 export default function Page() {
-  return <StudentDashboardScreen />
+  return <DashboardScreen />
 }

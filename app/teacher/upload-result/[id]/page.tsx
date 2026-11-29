@@ -1,4 +1,4 @@
-import ResultEntryScreen from '@/screens/resultEntryScreen/ui/ResultEntryScreen'
+import ResultEntryScreen from '@/screens/Teacher/ResultEntryScreen/ui/ResultEntryScreen'
 
 export default function Page() {
   return <ResultEntryScreen />

@@ -1,5 +1,5 @@
-import TeacherTimetableScreen from '@/screens/teacherTimetableScreen/ui/TeacherTimetableScreen'
+import TimetableScreen from '@/screens/Teacher/TimetableScreen/ui/TimetableScreen'
 
 export default function Page() {
-  return <TeacherTimetableScreen />
+  return <TimetableScreen />
 }

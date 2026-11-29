@@ -1,17 +1,18 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import type { UserRole } from '@/screens/authScreens/utils/authTypes';
 import AppSidebar from './AppSidebar';
 import TopNav from './TopNav';
+import { Role } from '@/features';
 
 interface DashboardShellProps {
-  role: UserRole;
+  role: Role;
   children: ReactNode;
 }
 
 export default function DashboardShell({ role, children }: DashboardShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+
   useEffect(() => {
     if (!menuOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -20,11 +21,13 @@ export default function DashboardShell({ role, children }: DashboardShellProps) 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [menuOpen]);
+
   return (
-    <div className="flex min-h-screen  bg-[#EDF0F6] text-[#14213D]">
+    <div className="flex min-h-screen bg-[#EDF0F6] text-[#14213D]">
       <aside className="sticky top-0 hidden h-screen w-65 shrink-0 lg:block">
         <AppSidebar role={role} />
       </aside>
+
       {menuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div
@@ -37,11 +40,10 @@ export default function DashboardShell({ role, children }: DashboardShellProps) 
           </aside>
         </div>
       )}
+
       <div className="flex min-w-0 flex-1 flex-col">
         <TopNav role={role} onMenuClick={() => setMenuOpen(true)} />
-        <main className="flex-1 px-4 py-4">
-          {children}
-        </main>
+        <main className="flex-1 px-4 py-4">{children}</main>
       </div>
     </div>
   );

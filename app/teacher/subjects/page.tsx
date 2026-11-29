@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import TeacherSubjectsScreen from '@/screens/teacherSubjectsScreen/ui/TeacherSubjectsScreen';
+import SubjectsScreen from '@/screens/Teacher/SubjectsScreen/ui/SubjectsScreen';
 
 export const metadata: Metadata = { title: 'My subjects' };
 
 export default function TeacherSubjectsPage() {
-  return <TeacherSubjectsScreen />;
+  return <SubjectsScreen />;
 }

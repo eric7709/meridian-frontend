@@ -1,5 +1,5 @@
-import StudentResultsScreen from '@/screens/studentResultScreen/ui/StudentResultsScreen'
+import ResultsScreen from '@/screens/Student/ResultsScreen/ui/ResultsScreen'
 
 export default function page() {
-  return <StudentResultsScreen />
+  return <ResultsScreen />
 }

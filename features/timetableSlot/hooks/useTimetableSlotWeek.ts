@@ -1,0 +1,16 @@
+import { useQuery } from "@tanstack/react-query";
+import axiosInstance from "@/shared/utils/axiosInstance";
+import { apiPath, toQueryParams } from "@/features/common/utils";
+import type { TimetableSlotResponse } from "../types";
+import { timetableSlotKeys } from "../utils";
+
+export const useTimetableSlotWeek = () =>
+  useQuery({
+    queryKey: timetableSlotKeys.all,
+    queryFn: async (): Promise<TimetableSlotResponse[]> => {
+      const { data } = await axiosInstance.get<TimetableSlotResponse[]>(
+        apiPath(`/timetable/me/week`),
+      );
+      return data;
+    },
+  });
