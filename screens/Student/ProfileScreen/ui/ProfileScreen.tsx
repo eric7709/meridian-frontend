@@ -19,7 +19,6 @@ export default function ProfileScreen() {
   const student = profile.data;
   const terms = results.data?.terms ?? [];
   const latest = terms.find((t) => t.term === results.data?.term) ?? terms[terms.length - 1];
-
   if (profile.isLoading) {
     return (
       <div className="space-y-4">
