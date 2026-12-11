@@ -1,4 +1,4 @@
-# Meridian
+# Meridian International Schools
 
 npm install
 npm run dev   ->  http://localhost:3000  (redirects to /login)

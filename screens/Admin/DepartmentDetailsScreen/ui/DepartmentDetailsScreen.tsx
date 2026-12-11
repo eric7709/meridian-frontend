@@ -1,80 +1,72 @@
-﻿// screens/Admin/DepartmentDetailsScreen/ui/DepartmentDetailsScreen.tsx
 'use client';
 
 import Link from 'next/link';
-import { ChevronLeft } from 'lucide-react';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { ChevronLeft, Loader2 } from 'lucide-react';
 import DepartmentDetailsHeader from './DepartmentDetailsHeader';
 import DepartmentDetailsSummary from './DepartmentDetailsSummary';
-import DepartmentDetailsPerformanceChart from './DepartmentDetailsPerformanceChart';
 import DepartmentDetailsSubjects from './DepartmentDetailsSubjects';
 import DepartmentDetailsTeachers from './DepartmentDetailsTeachers';
+import { useGetDepartment } from '@/features/department';
+import { useSearchStaff } from '@/features/staff';
+import { useSearchSubjects } from '@/features/subject';
 
-// ───────────────────────────────────────────────────────────
-// Session options — swap for API later
-// ───────────────────────────────────────────────────────────
-const SESSIONS = [
-  { value: 'all', label: 'All sessions' },
-  { value: 's1',  label: '2026/2027' },
-  { value: 's2',  label: '2025/2026' },
-  { value: 's3',  label: '2024/2025' },
-];
+export default function DepartmentDetailsScreen({ departmentId }: { departmentId: number }) {
+  const department = useGetDepartment(departmentId);
+  const staff = useSearchStaff({ departmentId, page: 1, limit: 100, sortBy: 'staffNo', sortDirection: 'asc' });
+  // The subjects endpoint has no department filter, so fetch a generous page and filter here.
+  const allSubjects = useSearchSubjects({ page: 1, limit: 200, sortBy: 'name', sortDirection: 'asc' });
+  const subjects = (allSubjects.data?.data ?? []).filter((s) => s.departmentId === departmentId);
 
-interface DepartmentDetailsScreenProps {
-  department: {
-    id: number;
-    name: string;
-    code: string;
-    headTeacher: string;
-  };
-}
+  const back = (
+    <Link
+      href="/admin/departments"
+      className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#5B6475] hover:text-[#2F5BEA]"
+    >
+      <ChevronLeft size={14} /> Back to departments
+    </Link>
+  );
 
-export default function DepartmentDetailsScreen({
-  department,
-}: DepartmentDetailsScreenProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  if (department.isPending) {
+    return (
+      <div className="flex items-center justify-center gap-2 p-16 text-[13px] text-[#8A94A6]">
+        <Loader2 size={16} className="animate-spin" /> Loading department...
+      </div>
+    );
+  }
 
-  // ── Session filter — URL-backed ──────────────────────────
-  const selectedSessionId = searchParams.get('session') || 'all';
+  if (department.isError || !department.data) {
+    return (
+      <div className="space-y-3 p-8 text-center">
+        <p className="text-[14px] font-semibold text-[#C62828]">Department not found</p>
+        {back}
+      </div>
+    );
+  }
 
-  const updateQueryParams = (key: string, value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value === '' || value === 'all') {
-      params.delete(key);
-    } else {
-      params.set(key, value);
-    }
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  };
+  const teachers = staff.data?.data ?? [];
 
   return (
     <div className="min-h-full font-sans text-slate-800">
       <div className="space-y-4">
-        {/* Header card */}
+        {back}
+
         <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
           <DepartmentDetailsHeader
-            departmentName={department.name}
-            departmentCode={department.code}
-            headTeacher={department.headTeacher}
-            sessions={SESSIONS}
-            selectedSessionId={selectedSessionId}
-            onSessionChange={(v) => updateQueryParams('session', v)}
+            departmentName={department.data.name ?? 'Department'}
+            headTeacher={department.data.headStaffName}
           />
         </div>
 
-        {/* Summary strip */}
-        <DepartmentDetailsSummary />
+        <DepartmentDetailsSummary
+          staffCount={staff.data?.total ?? teachers.length}
+          subjectCount={subjects.length}
+          headName={department.data.headStaffName}
+        />
 
-        {/* Chart + subjects */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <DepartmentDetailsPerformanceChart />
-          <DepartmentDetailsSubjects />
+          <DepartmentDetailsSubjects subjects={subjects} isLoading={allSubjects.isPending} />
+          <DepartmentDetailsTeachers teachers={teachers} isLoading={staff.isPending} />
         </div>
-
-        {/* Teachers table */}
-        <DepartmentDetailsTeachers />
       </div>
     </div>
   );

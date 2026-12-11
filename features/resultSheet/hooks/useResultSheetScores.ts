@@ -8,7 +8,7 @@ import { scoreKeys } from "@/features/score/utils";
 
 export const useResultSheetScores = (id?: number, params?: { search?: string; marked?: string }) =>
   useQuery({
-    queryKey: resultSheetKeys.detail(id ?? 0),
+    queryKey: resultSheetKeys.scores(id ?? 0, toQueryParams(params)),
     queryFn: async (): Promise<ScoreRoster> => {
       const { data } = await axiosInstance.get<ScoreRoster>(
         apiPath(`/result-sheets/${id}/scores`),

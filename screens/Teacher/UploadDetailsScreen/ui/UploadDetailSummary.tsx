@@ -1,20 +1,28 @@
-export default function UploadDetailSummary() {
-  const stats = [
-    { title: "Students Uploaded", value: "38 / 38", sub: "100% completion" },
-    { title: "Class Average", value: "74.2%", sub: "B2 Grade" },
-    { title: "Highest Score", value: "93", sub: "Amina Yusuf" },
-    { title: "Lowest Score", value: "42", sub: "John Doe" },
-  ];
+import { CheckCircle2, TrendingDown, TrendingUp, Users } from 'lucide-react';
+import type { ScoreRoster } from '@/features/resultSheet/types';
+import StatCard from '../../shared/ui/StatCard';
 
+export default function UploadDetailSummary({ scores, loading }: { scores?: ScoreRoster; loading: boolean }) {
+  const average = scores?.average == null ? '—' : Number(scores.average).toFixed(1);
   return (
-    <div className="grid grid-cols-1 divide-y divide-[#E6E9F0] rounded-xl border border-[#E6E9F0] bg-white shadow-sm md:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-      {stats.map((stat, index) => (
-        <div key={index} className="p-4">
-          <p className="text-[11px] font-medium text-[#5B6475]">{stat.title}</p>
-          <p className="mt-1 text-xl font-bold text-[#14213D]">{stat.value}</p>
-          <p className="mt-0.5 text-[11px] text-[#8A94A6]">{stat.sub}</p>
-        </div>
-      ))}
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StatCard loading={loading} title="Students" value={scores?.total ?? '—'} icon={Users} tone="blue" />
+      <StatCard
+        loading={loading}
+        title="Marked"
+        value={scores?.marked ?? '—'}
+        hint={scores?.notMarked ? `${scores.notMarked} not marked` : 'All students marked'}
+        icon={CheckCircle2}
+        tone="emerald"
+      />
+      <StatCard loading={loading} title="Class average" value={average} hint="Out of 100" icon={TrendingUp} tone="purple" />
+      <StatCard
+        loading={loading}
+        title="Highest / lowest"
+        value={`${scores?.highest ?? '—'} / ${scores?.lowest ?? '—'}`}
+        icon={TrendingDown}
+        tone="amber"
+      />
     </div>
   );
 }

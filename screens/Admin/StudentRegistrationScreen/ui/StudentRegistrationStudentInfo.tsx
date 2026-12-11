@@ -1,10 +1,11 @@
-﻿'use client';
+'use client';
 
 import { User } from 'lucide-react';
 import SearchableSelect from '@/shared/ui/SearchableSelect';
 import { GENDERS } from '../utils/constants';
 
 interface StudentRegistrationStudentInfoProps {
+  email: string; password: string;
   firstName: string; lastName: string; middleName: string;
   gender: string; dateOfBirth: string; admissionNo: string;
   onChange: (field: string, value: string) => void;
@@ -12,7 +13,7 @@ interface StudentRegistrationStudentInfoProps {
 }
 
 export default function StudentRegistrationStudentInfo({
-  firstName, lastName, middleName, gender, dateOfBirth, admissionNo, onChange, errors,
+  email, password, firstName, lastName, middleName, gender, dateOfBirth, admissionNo, onChange, errors,
 }: StudentRegistrationStudentInfoProps) {
   return (
     <div className="rounded-xl border border-[#E6E9F0] bg-white shadow-sm">
@@ -26,11 +27,48 @@ export default function StudentRegistrationStudentInfo({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
+        <div>
+          <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">Student login email *</label>
+          <input
+            type="email"
+            name="student-registration-email"
+            autoComplete="off"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            spellCheck={false}
+            value={email}
+            onChange={(e) => onChange('email', e.target.value)}
+            required
+            placeholder="student@example.com"
+            className="h-10 w-full rounded-lg border border-[#E6E9F0] px-3 text-[13px] outline-none focus:border-[#2F5BEA]" />
+          {errors.email && <p className="mt-1 text-[11px] text-[#C62828]">{errors.email}</p>}
+        </div>
+        <div>
+          <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">Initial password *</label>
+          <input
+            type="password"
+            name="new-student-initial-password"
+            autoComplete="new-password"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            value={password}
+            onChange={(e) => onChange('password', e.target.value)}
+            required
+            minLength={8}
+            placeholder="At least 8 characters"
+            className="h-10 w-full rounded-lg border border-[#E6E9F0] px-3 text-[13px] outline-none focus:border-[#2F5BEA]" />
+          {errors.password && <p className="mt-1 text-[11px] text-[#C62828]">{errors.password}</p>}
+        </div>
         <div>
           <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">First Name <span className="text-[#C62828]">*</span></label>
           <input type="text" value={firstName} onChange={(e) => onChange('firstName', e.target.value)} placeholder="e.g. Adaeze" className={`h-10 w-full rounded-lg border bg-white px-3 text-[13px] text-[#14213D] outline-none transition placeholder:text-[#8A94A6] focus:ring-2 focus:ring-[#2F5BEA]/20 ${errors.firstName ? 'border-[#C62828]' : 'border-[#E6E9F0] hover:border-[#C9D1E3] focus:border-[#2F5BEA]'}`} />
           {errors.firstName && <p className="mt-1 text-[11px] text-[#C62828]">{errors.firstName}</p>}
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">Middle Name</label>
+          <input type="text" value={middleName} onChange={(e) => onChange('middleName', e.target.value)} placeholder="Optional" className="h-10 w-full rounded-lg border border-[#E6E9F0] bg-white px-3 text-[13px] text-[#14213D] outline-none transition placeholder:text-[#8A94A6] hover:border-[#C9D1E3] focus:border-[#2F5BEA] focus:ring-2 focus:ring-[#2F5BEA]/20" />
         </div>
 
         <div>
@@ -39,10 +77,7 @@ export default function StudentRegistrationStudentInfo({
           {errors.lastName && <p className="mt-1 text-[11px] text-[#C62828]">{errors.lastName}</p>}
         </div>
 
-        <div>
-          <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">Middle Name</label>
-          <input type="text" value={middleName} onChange={(e) => onChange('middleName', e.target.value)} placeholder="Optional" className="h-10 w-full rounded-lg border border-[#E6E9F0] bg-white px-3 text-[13px] text-[#14213D] outline-none transition placeholder:text-[#8A94A6] hover:border-[#C9D1E3] focus:border-[#2F5BEA] focus:ring-2 focus:ring-[#2F5BEA]/20" />
-        </div>
+
 
         <div>
           <SearchableSelect label="Gender" options={GENDERS} value={gender} onChange={(v) => onChange('gender', v)} placeholder="Select gender..." searchPlaceholder="Search..." required error={errors.gender} />

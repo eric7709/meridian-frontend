@@ -1,79 +1,23 @@
-﻿'use client';
+'use client';
 
-import { ChevronDown, Download, Building2 } from 'lucide-react';
-
-interface SessionOption {
-  value: string;
-  label: string;
-}
+import { Building2 } from 'lucide-react';
 
 interface DepartmentDetailsHeaderProps {
   departmentName: string;
-  departmentCode: string;
-  headTeacher: string;
-  sessions: SessionOption[];
-  selectedSessionId: string;
-  onSessionChange: (id: string) => void;
-  onExport?: () => void;
+  headTeacher?: string;
 }
 
-export default function DepartmentDetailsHeader({
-  departmentName,
-  departmentCode,
-  headTeacher,
-  sessions,
-  selectedSessionId,
-  onSessionChange,
-  onExport,
-}: DepartmentDetailsHeaderProps) {
+export default function DepartmentDetailsHeader({ departmentName, headTeacher }: DepartmentDetailsHeaderProps) {
   return (
-    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-      <div className="flex items-center gap-3.5">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-[#2F5BEA] to-[#1E3FA8] shadow-sm">
-          <Building2 size={22} className="text-white" />
-        </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-[26px] font-bold tracking-tight text-[#14213D]">
-              {departmentName}
-            </h1>
-            <span className="rounded-md bg-[#F0F4FF] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#2F5BEA]">
-              {departmentCode}
-            </span>
-          </div>
-          <p className="mt-1 text-[13px] text-[#5B6475]">
-            Head of Department: {headTeacher}
-          </p>
-        </div>
+    <div className="flex items-center gap-3.5">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-[#2F5BEA] to-[#1E3FA8] shadow-sm">
+        <Building2 size={22} className="text-white" />
       </div>
-
-      <div className="flex items-center gap-2.5">
-        {/* Session dropdown */}
-        <div className="relative">
-          <select
-            value={selectedSessionId}
-            onChange={(e) => onSessionChange(e.target.value)}
-            className="h-8 appearance-none rounded-lg border border-[#E6E9F0] bg-white pl-3 pr-8 text-[12px] font-semibold text-[#14213D] shadow-sm outline-none cursor-pointer hover:bg-slate-50"
-          >
-            {sessions.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            size={14}
-            className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A94A6]"
-          />
-        </div>
-
-        <button
-          onClick={onExport}
-          className="flex items-center gap-1.5 rounded-lg bg-[#2F5BEA] px-3.5 py-1.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#2348c5]"
-        >
-          <Download size={14} />
-          Export Report
-        </button>
+      <div>
+        <h1 className="text-[26px] font-bold tracking-tight text-[#14213D]">{departmentName}</h1>
+        <p className="mt-1 text-[13px] text-[#5B6475]">
+          Head of Department: {headTeacher ?? 'Not assigned'}
+        </p>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import axiosInstance from "@/shared/utils/axiosInstance";
-import { apiPath, toQueryParams } from "@/features/common/utils";
+import { apiPath } from "@/features/common/utils";
 import type { FeePaymentResponse } from "../types";
 import { feePaymentKeys } from "../utils";
 

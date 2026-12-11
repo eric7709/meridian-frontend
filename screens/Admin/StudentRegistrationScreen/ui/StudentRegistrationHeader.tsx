@@ -16,7 +16,7 @@ export default function StudentRegistrationHeader() {
         </div>
         <div>
           <h1 className="text-[26px] font-bold tracking-tight text-[#14213D]">Register New Student</h1>
-          <p className="mt-1 text-[13px] text-[#5B6475]">Add a new student to the school register. Class placement is done separately.</p>
+          <p className="mt-1 text-[13px] text-[#5B6475]">Fill in the form below. The admission number is generated automatically and the login password is emailed to the student. Class placement is done separately.</p>
         </div>
       </div>
     </div>

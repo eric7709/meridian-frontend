@@ -1,24 +1,14 @@
-﻿// screens/Admin/SubjectScreen/ui/SubjectFormModal.tsx
 'use client';
 
-import { useState, useEffect } from 'react';
-import { X, Save, BookOpen, Hash, Layers, Building2, PlusCircle, Pencil } from 'lucide-react';
+import { useState } from 'react';
+import { X, Save, BookOpen, Hash, Layers, Building2, PlusCircle, Pencil, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import SearchableSelect from '@/shared/ui/SearchableSelect';
+import { getErrorMessage } from '@/shared/utils/apiError';
+import { useCreateSubject, useUpdateSubject } from '@/features/subject';
+import { useSearchDepartments } from '@/features/department';
 import type { SubjectResponse, SubjectLevel } from '../utils/types';
-
-const LEVELS = [
-  { value: 'JSS', label: 'JSS' },
-  { value: 'SS',  label: 'SS' },
-  { value: 'ALL', label: 'All Levels' },
-];
-
-const DEPARTMENTS = [
-  { value: '1', label: 'Science Department' },
-  { value: '2', label: 'Arts & Humanities' },
-  { value: '3', label: 'Commercial Studies' },
-  { value: '4', label: 'Languages' },
-  { value: '5', label: 'Vocational Studies' },
-];
+import { LEVELS } from '../utils/constants';
 
 interface SubjectFormModalProps {
   subject?: SubjectResponse | null;
@@ -28,30 +18,32 @@ interface SubjectFormModalProps {
 export default function SubjectFormModal({ subject, onClose }: SubjectFormModalProps) {
   const isEditMode = Boolean(subject);
 
-  const [name, setName] = useState('');
-  const [code, setCode] = useState('');
-  const [level, setLevel] = useState<SubjectLevel>('SS');
-  const [departmentId, setDepartmentId] = useState('');
+  // Initialised from props; the parent mounts this modal fresh each time it opens.
+  const [name, setName] = useState(subject?.name ?? '');
+  const [code, setCode] = useState(subject?.code ?? '');
+  const [level, setLevel] = useState<SubjectLevel>((subject?.level as SubjectLevel) ?? 'SS');
+  const [departmentId, setDepartmentId] = useState(subject?.departmentId ? String(subject.departmentId) : '');
+  const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (subject) {
-      setName(subject.name);
-      setCode(subject.code);
-      setLevel(subject.level);
-      setDepartmentId(subject.departmentId ? String(subject.departmentId) : '');
-    } else {
-      setName(''); setCode(''); setLevel('SS'); setDepartmentId('');
-    }
-  }, [subject]);
+  const createSubject = useCreateSubject();
+  const updateSubject = useUpdateSubject();
+  const isSaving = createSubject.isPending || updateSubject.isPending;
 
-  const handleSave = (e: React.FormEvent) => {
+  const departments = useSearchDepartments({ page: 1, limit: 100, sortBy: 'name', sortDirection: 'asc' });
+  const departmentOptions = (departments.data?.data ?? [])
+    .filter((d) => /^(sciences?|arts?|commercial|junior)$/i.test(d.name ?? '') || String(d.id) === departmentId)
+    .map((d) => ({ value: String(d.id), label: d.name ?? `#${d.id}` }));
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
 
     // Department is intentionally NOT required — JSS subjects don't have one
     if (!name.trim() || !code.trim() || !level) {
-      alert('Please fill in all required fields.');
+      setError('Subject name, code and level are required.');
       return;
     }
+    setError('');
 
     const payload = {
       name: name.trim(),
@@ -60,20 +52,23 @@ export default function SubjectFormModal({ subject, onClose }: SubjectFormModalP
       departmentId: departmentId ? Number(departmentId) : undefined,
     };
 
-    if (isEditMode && subject) {
-      console.log('Updating subject:', { id: subject.id, ...payload });
-      alert('Subject updated! (backend integration pending)');
-    } else {
-      console.log('Creating subject:', payload);
-      alert('Subject created! (backend integration pending)');
+    try {
+      if (isEditMode && subject) {
+        await updateSubject.mutateAsync({ id: subject.id, payload });
+        toast.success('Subject updated');
+      } else {
+        await createSubject.mutateAsync(payload);
+        toast.success('Subject created');
+      }
+      onClose();
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not save this subject.'));
     }
-
-    onClose();
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-      <div className="absolute inset-0 bg-[#14213D]/40 backdrop-blur-sm transition-opacity" onClick={onClose} />
+      <div className="absolute inset-0 bg-[#14213D]/40 backdrop-blur-sm transition-opacity" onClick={() => !isSaving && onClose()} />
 
       <div className="relative w-full max-w-md overflow-visible rounded-2xl bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between rounded-t-2xl border-b border-[#E6E9F0] bg-[#F8F9FA] p-5">
@@ -91,7 +86,7 @@ export default function SubjectFormModal({ subject, onClose }: SubjectFormModalP
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-4 p-6">
+        <form id="subject-form" onSubmit={handleSave} className="space-y-4 p-6">
           <div>
             <label className="mb-1.5 flex items-center gap-1.5 text-[12px] font-bold text-[#14213D]">
               <BookOpen size={12} className="text-[#2F5BEA]" />
@@ -125,7 +120,7 @@ export default function SubjectFormModal({ subject, onClose }: SubjectFormModalP
             <SearchableSelect
               label="Department"
               icon={<Building2 size={12} className="text-[#2F5BEA]" />}
-              options={DEPARTMENTS}
+              options={[{ value: '', label: 'No department' }, ...departmentOptions]}
               value={departmentId}
               onChange={setDepartmentId}
               placeholder="No department (optional)"
@@ -135,13 +130,14 @@ export default function SubjectFormModal({ subject, onClose }: SubjectFormModalP
               Leave empty for JSS subjects — departments apply to senior classes only.
             </p>
           </div>
+          {error && <p className="text-[11px] font-medium text-[#C62828]">{error}</p>}
         </form>
 
         <div className="flex items-center justify-end gap-2 rounded-b-2xl border-t border-[#E6E9F0] bg-[#F8F9FA] p-4">
-          <button onClick={onClose} type="button" className="rounded-lg border border-[#E6E9F0] bg-white px-4 py-2 text-[12px] font-semibold text-[#5B6475] shadow-sm transition hover:bg-slate-50">Cancel</button>
-          <button onClick={handleSave} type="button" className="flex items-center gap-1.5 rounded-lg bg-[#2F5BEA] px-4 py-2 text-[12px] font-bold text-white shadow-sm transition hover:bg-[#2348c5]">
-            <Save size={14} />
-            {isEditMode ? 'Save Changes' : 'Create Subject'}
+          <button onClick={onClose} disabled={isSaving} type="button" className="rounded-lg border border-[#E6E9F0] bg-white px-4 py-2 text-[12px] font-semibold text-[#5B6475] shadow-sm transition hover:bg-slate-50">Cancel</button>
+          <button type="submit" form="subject-form" disabled={isSaving} className="flex items-center gap-1.5 rounded-lg bg-[#2F5BEA] px-4 py-2 text-[12px] font-bold text-white shadow-sm transition hover:bg-[#2348c5] disabled:opacity-60">
+            {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+            {isSaving ? 'Saving...' : isEditMode ? 'Save Changes' : 'Create Subject'}
           </button>
         </div>
       </div>

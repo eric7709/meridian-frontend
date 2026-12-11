@@ -10,7 +10,7 @@ export const usePortalStudents = (params?: {
   subjectId?: number;
 }) =>
   useQuery({
-    queryKey: portalKeys.list(params),
+    queryKey: portalKeys.teacherStudents(params),
     queryFn: async (): Promise<MyStudentRow[]> => {
       const { data } = await axiosInstance.get<MyStudentRow[]>(apiPath(`/teachers/me/students`), {
         params: toQueryParams(params),

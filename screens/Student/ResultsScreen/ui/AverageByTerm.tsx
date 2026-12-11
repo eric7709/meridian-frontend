@@ -32,7 +32,7 @@ export default function AverageByTerm() {
               <div 
                 className={`h-full rounded-full transition-all duration-500 ease-out ${
                   item.isCurrent 
-                    ? 'bg-gradient-to-r from-[#2F5BEA] to-[#5C7CFA] shadow-[0_0_8px_rgba(47,91,234,0.4)]' 
+                    ? 'bg-linear-to-r from-[#2F5BEA] to-[#5C7CFA] shadow-[0_0_8px_rgba(47,91,234,0.4)]' 
                     : 'bg-[#C9D1E3] group-hover:bg-[#8A94A6]'
                 }`}
                 style={{ width: `${item.value}%` }}

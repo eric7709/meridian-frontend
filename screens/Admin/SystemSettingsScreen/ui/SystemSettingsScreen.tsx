@@ -37,12 +37,6 @@ export default function SystemSettingsScreen() {
               {activeTab === 'general' && <SettingsGeneral />}
               {activeTab === 'academic' && <SettingsAcademic />}
               
-              {/* Placeholder for other tabs */}
-              {(activeTab === 'grading' || activeTab === 'notifications') && (
-                <div className="flex h-64 items-center justify-center p-8 text-center text-[#8A94A6]">
-                  <p>Settings for this section are coming soon.</p>
-                </div>
-              )}
 
             </div>
           </div>

@@ -42,7 +42,7 @@ export default function RecentActivity() {
     <div className="flex h-full flex-col rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-[14px] font-bold text-[#14213D]">Recent Activity</h2>
-        <button className="text-[11px] font-bold text-[#2F5BEA] hover:underline">View All</button>
+
       </div>
 
       {isLoading && <ActivitySkeleton />}

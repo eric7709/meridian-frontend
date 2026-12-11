@@ -1,24 +1,44 @@
-﻿'use client';
+'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { toast } from 'sonner';
 import SubjectHeader from './SubjectHeader';
 import SubjectFilters from './SubjectFilters';
 import SubjectTable from './SubjectTable';
 import SubjectPagination from './SubjectPagination';
 import SubjectDeleteModal from './SubjectDeleteModal';
 import SubjectFormModal from './SubjectFormModal';
-import { ALL_SUBJECTS, DEPARTMENTS, PAGE_SIZE } from '../utils/constants';
-import type { SubjectResponse } from '../utils/types';
+import { PAGE_SIZE } from '../utils/constants';
+import { isSubject, type SubjectResponse } from '../utils/types';
+import { useSearchSubjects, useDeleteSubject, SubjectLevel_VALUES } from '@/features/subject';
+import { useSearchDepartments } from '@/features/department';
+import { getErrorMessage } from '@/shared/utils/apiError';
 
 export default function SubjectScreen() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const searchQuery      = searchParams.get('q')          || '';
-  const levelFilter      = searchParams.get('level')      || '';
-  const departmentFilter = searchParams.get('department') || '';
+  const searchQuery = searchParams.get('q') || '';
+  const levelParam = searchParams.get('level') || '';
+  const levelFilter = (SubjectLevel_VALUES as readonly string[]).includes(levelParam) ? levelParam : undefined;
+  const deptParam = searchParams.get('dept') || '';
+  const page = Number(searchParams.get('page')) || 1;
+
+  const subjects = useSearchSubjects({
+    search: searchQuery || undefined,
+    level: levelFilter,
+    departmentId: Number(deptParam) || undefined,
+    page,
+    limit: PAGE_SIZE,
+    sortBy: 'name',
+    sortDirection: 'asc',
+  });
+  // The subjects API returns departmentId only, so resolve names from the departments list.
+  const departments = useSearchDepartments({ page: 1, limit: 100 });
+  const deptName = new Map((departments.data?.data ?? []).map((d) => [d.id, d.name]));
+  const deleteSubject = useDeleteSubject();
 
   const updateQueryParams = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -32,28 +52,23 @@ export default function SubjectScreen() {
   const [editingSubject, setEditingSubject] = useState<SubjectResponse | null>(null);
   const [deletingSubject, setDeletingSubject] = useState<SubjectResponse | null>(null);
 
-  const filtered = useMemo(() => {
-    return ALL_SUBJECTS.filter((s) => {
-      const matchesSearch =
-        !searchQuery ||
-        s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.code.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesLevel = !levelFilter || s.level === levelFilter;
-      const matchesDept = !departmentFilter || String(s.departmentId) === departmentFilter;
-      return matchesSearch && matchesLevel && matchesDept;
-    });
-  }, [searchQuery, levelFilter, departmentFilter]);
-
   const openCreateModal = () => { setEditingSubject(null); setIsModalOpen(true); };
   const openEditModal = (s: SubjectResponse) => { setEditingSubject(s); setIsModalOpen(true); };
   const closeModal = () => { setIsModalOpen(false); setEditingSubject(null); };
 
-  const handleView = (s: SubjectResponse) => router.push(`/admin/subjects/${s.id}`);
   const handleConfirmDelete = async (id: number) => {
-    console.log('Deleting subject:', id);
-    await new Promise((r) => setTimeout(r, 600));
-    setDeletingSubject(null);
+    try {
+      await deleteSubject.mutateAsync(id);
+      toast.success('Subject deleted');
+      setDeletingSubject(null);
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Could not delete this subject.'));
+    }
   };
+
+  const rows = (subjects.data?.data ?? [])
+    .filter(isSubject)
+    .map((s) => ({ ...s, departmentName: s.departmentId ? deptName.get(s.departmentId) : undefined }));
 
   return (
     <div className="min-h-full font-sans text-slate-800">
@@ -64,21 +79,23 @@ export default function SubjectScreen() {
           <SubjectFilters
             searchQuery={searchQuery}
             onSearchChange={(v) => updateQueryParams('q', v)}
-            levelFilter={levelFilter}
+            levelFilter={levelParam}
             onLevelChange={(v) => updateQueryParams('level', v)}
-            departmentFilter={departmentFilter}
-            onDepartmentChange={(v) => updateQueryParams('department', v)}
-            departments={DEPARTMENTS}
+            departmentFilter={deptParam}
+            departments={(departments.data?.data ?? []).filter((d) => d.type !== 'STAFF_ONLY')}
+            onDepartmentChange={(v) => updateQueryParams('dept', v)}
           />
 
           <SubjectTable
-            subjects={filtered}
-            onViewClick={handleView}
+            subjects={rows}
+            isLoading={subjects.isPending}
+            isError={subjects.isError}
+            onViewClick={(s) => router.push(`/admin/subjects/${s.id}`)}
             onEditClick={openEditModal}
             onDeleteClick={setDeletingSubject}
           />
 
-          <SubjectPagination totalItems={filtered.length} pageSize={PAGE_SIZE} />
+          <SubjectPagination totalItems={subjects.data?.total ?? 0} pageSize={PAGE_SIZE} />
         </div>
       </div>
 

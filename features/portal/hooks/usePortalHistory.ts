@@ -6,7 +6,7 @@ import { portalKeys } from "../utils";
 
 export const usePortalHistory = () =>
   useQuery({
-    queryKey: portalKeys.all,
+    queryKey: portalKeys.history(),
     queryFn: async (): Promise<SubjectHistoryRow[]> => {
       const { data } = await axiosInstance.get<SubjectHistoryRow[]>(
         apiPath(`/students/me/results/history`),

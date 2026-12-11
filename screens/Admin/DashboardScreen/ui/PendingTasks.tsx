@@ -1,48 +1,5 @@
-import { AlertCircle, ArrowRight } from 'lucide-react';
+'use client';
 import Link from 'next/link';
-
-const tasks = [
-  { title: 'Approve Pending Results', count: 12, href: '/admin/results/pending', priority: 'high' },
-  { title: 'Review New Staff Applications', count: 4, href: '/admin/staff/applications', priority: 'medium' },
-  { title: 'Update Fee Structure for 2026/27', count: null, href: '/admin/settings/fees', priority: 'low' },
-];
-
-export default function PendingTasks() {
-  return (
-    <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
-      <h2 className="mb-4 text-[14px] font-bold text-[#14213D]">Action Required</h2>
-      
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        {tasks.map((task, i) => (
-          <Link 
-            key={i} 
-            href={task.href}
-            className="group flex flex-col justify-between rounded-lg border border-[#E6E9F0] bg-[#F8F9FA] p-4 transition-colors hover:bg-white hover:shadow-sm"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-[13px] font-semibold text-[#14213D] group-hover:text-[#2F5BEA] transition-colors">{task.title}</p>
-              {task.count && (
-                <span className={`inline-flex shrink-0 items-center justify-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                  task.priority === 'high' ? 'bg-[#FFEBEE] text-[#C62828]' : 'bg-[#FFF8E1] text-[#F57F17]'
-                }`}>
-                  {task.count}
-                </span>
-              )}
-            </div>
-            <div className="mt-3 flex items-center justify-between">
-              <span className={`flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${
-                task.priority === 'high' ? 'text-[#C62828]' : 
-                task.priority === 'medium' ? 'text-[#F57F17]' : 
-                'text-[#8A94A6]'
-              }`}>
-                {task.priority === 'high' && <AlertCircle size={10} />}
-                {task.priority} Priority
-              </span>
-              <ArrowRight size={14} className="text-[#8A94A6] transition-transform group-hover:translate-x-1 group-hover:text-[#2F5BEA]" />
-            </div>
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
+import {ArrowRight,AlertCircle} from 'lucide-react';
+import {useSearchResultSheets} from '@/features/resultSheet/hooks/useSearchResultSheets';
+export default function PendingTasks(){const pending=useSearchResultSheets({status:'PENDING',page:1,limit:1});const count=pending.data?.total;return <section className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]"><h2 className="mb-4 text-sm font-bold text-[#14213D]">Action Required</h2>{pending.error?<p className="text-xs text-red-600">Pending result count could not be loaded.</p>:<Link href="/admin/results/pending" className="flex items-center justify-between gap-3 rounded-lg border border-[#E6E9F0] bg-[#F8F9FA] p-4 hover:bg-white"><div><p className="text-sm font-semibold text-[#14213D]">Review pending result sheets</p><p className="mt-1 text-xs text-[#8A94A6]">{pending.isLoading?'Loading count…':`${count??0} result sheets waiting for review`}</p></div><div className="flex items-center gap-2">{!pending.isLoading&&<span className="rounded-full bg-[#FFF8E1] px-2 py-1 text-xs font-bold text-[#F57F17]">{count??0}</span>}<AlertCircle size={15} className="text-[#F57F17]"/><ArrowRight size={15} className="text-[#8A94A6]"/></div></Link>}</section>}

@@ -1,11 +1,13 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
-import { MoreVertical, Eye, Edit2, Trash2, GraduationCap } from 'lucide-react';
+import { MoreVertical, Eye, Edit2, Trash2, GraduationCap, Loader2 } from 'lucide-react';
 import type { ClassRoom } from '../utils/types';
 
 interface ClassroomTableProps {
   classes: ClassRoom[];
+  isLoading?: boolean;
+  isError?: boolean;
   onViewClick: (cls: ClassRoom) => void;
   onEditClick: (cls: ClassRoom) => void;
   onDeleteClick: (cls: ClassRoom) => void;
@@ -13,11 +15,30 @@ interface ClassroomTableProps {
 
 export default function ClassroomTable({
   classes,
+  isLoading,
+  isError,
   onViewClick,
   onEditClick,
   onDeleteClick,
 }: ClassroomTableProps) {
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center gap-2 p-12 text-[13px] text-[#8A94A6]">
+        <Loader2 size={16} className="animate-spin" /> Loading classrooms...
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="p-12 text-center">
+        <p className="text-[14px] font-semibold text-[#C62828]">Could not load classrooms</p>
+        <p className="mt-1 text-[12px] text-[#8A94A6]">Check that the API is running, then refresh.</p>
+      </div>
+    );
+  }
 
   if (classes.length === 0) {
     return (
@@ -64,7 +85,7 @@ export default function ClassroomTable({
                   <span className="inline-flex items-center rounded-full bg-[#FFF8E1] px-2 py-0.5 text-[10px] font-bold text-[#F57F17]">Unassigned</span>
                 )}
               </td>
-              <td className="px-3 py-3 text-[12px]">{cls.sessionLabel}</td>
+              <td className="px-3 py-3 text-[12px]">{cls.sessionLabel ?? '—'}</td>
               <td className="relative px-5 py-3 text-right">
                 <div className="flex items-center justify-end">
                   <button

@@ -25,7 +25,7 @@
     onEditSlot,
   }: TimetableDayColumnsProps) {
     return (
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="overflow-x-auto"><div className="grid min-w-[850px] grid-cols-[repeat(5,minmax(0,1fr))] gap-3">
         {DAYS.map((day) => {
           // Filter + sort slots for this day
           const daySlots = slots
@@ -63,11 +63,8 @@
                       <p className="text-[11px] font-bold text-[#2F5BEA]">
                         {slot.startTime} – {slot.endTime}
                       </p>
-                      <p className="mt-1 text-[12px] font-bold text-[#14213D]">
+                      <p className="mt-1 break-words text-[12px] font-bold text-[#14213D]">
                         {slot.subjectName}
-                      </p>
-                      <p className="text-[10px] font-semibold text-[#5B6475]">
-                        {slot.teacherName}
                       </p>
                       {slot.room && (
                         <p className="mt-0.5 text-[10px] text-[#8A94A6]">
@@ -92,6 +89,6 @@
             </div>
           );
         })}
-      </div>
+      </div></div>
     );
   }

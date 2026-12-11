@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Search } from 'lucide-react';
+import Link from 'next/link';
 import { STUDENTS } from '../utils/constants';
 
 export default function ClassroomDetailsStudents() {
@@ -62,7 +63,7 @@ export default function ClassroomDetailsStudents() {
                       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F0F4FF] text-[11px] font-bold text-[#2F5BEA]">
                         {s.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
                       </div>
-                      <span className="font-semibold text-[#14213D]">{s.name}</span>
+                      <Link href={`/admin/students/${s.id}`} className="cursor-pointer font-semibold text-[#14213D] hover:text-[#2F5BEA] hover:underline">{s.name}</Link>
                     </div>
                   </td>
                   <td className="px-3 py-3 text-[12px] font-mono">{s.admissionNo}</td>

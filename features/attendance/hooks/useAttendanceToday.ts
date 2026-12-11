@@ -6,7 +6,7 @@ import { attendanceKeys } from "../utils";
 
 export const useAttendanceToday = (params: { classId: number; termId?: number; date?: string }) =>
   useQuery({
-    queryKey: attendanceKeys.list(params),
+    queryKey: attendanceKeys.today(params),
     queryFn: async (): Promise<AttendanceRegisterResponse> => {
       const { data } = await axiosInstance.get<AttendanceRegisterResponse>(
         apiPath(`/attendance/today`),

@@ -1,94 +1,70 @@
-﻿// screens/Admin/DepartmentScreen/ui/DepartmentScreen.tsx
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { toast } from 'sonner';
 import DepartmentHeader from './DepartmentHeader';
 import DepartmentFilters from './DepartmentFilters';
 import DepartmentTable from './DepartmentTable';
 import DepartmentPagination from './DepartmentPagination';
 import DepartmentDeleteModal from './DepartmentDeleteModal';
 import DepartmentFormModal from './DepartmentFormModal';
-import { ALL_DEPARTMENTS, PAGE_SIZE } from '../utils/constants';
-import type { Department } from '../utils/types';
+import { useSearchDepartments, useDeleteDepartment } from '@/features/department';
+import type { DepartmentResponse } from '@/features/department';
+import { getErrorMessage } from '@/shared/utils/apiError';
 
-// Teacher label lookup — used to compare IDs from the URL against dept.headTeacher
-const TEACHER_LABELS: Record<string, string> = {
-  t1: 'Mr. O. Adeyemi',
-  t2: 'Mrs. C. Belo',
-  t3: 'Mr. Eze',
-  t4: 'Ms. Nwosu',
-  t5: 'Mrs. Okoro',
-  t6: 'Mr. Ibrahim',
-};
+const PAGE_SIZE = 10;
 
 export default function DepartmentScreen() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const searchQuery  = searchParams.get('q')      || '';
-  const statusFilter = searchParams.get('status') || '';
-  const headFilter   = searchParams.get('head')   || '';
+  const searchQuery = searchParams.get('q') || '';
+  const page = Number(searchParams.get('page')) || 1;
+
+  const departments = useSearchDepartments({
+    search: searchQuery || undefined,
+    page,
+    limit: PAGE_SIZE,
+    sortBy: 'name',
+    sortDirection: 'asc',
+  });
+  const deleteDepartment = useDeleteDepartment();
 
   const updateQueryParams = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
-    if (value === '' || value.startsWith('All ')) {
-      params.delete(key);
-    } else {
-      params.set(key, value);
-    }
+    if (value === '') params.delete(key);
+    else params.set(key, value);
     params.set('page', '1');
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  // ── Modal state ────────────────────────────────────────
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingDepartment, setEditingDepartment] =
-    useState<Department | null>(null);
-
-  // ── Delete state ───────────────────────────────────────
-  const [deletingDepartment, setDeletingDepartment] =
-    useState<Department | null>(null);
-
-  // ── Filtered list ──────────────────────────────────────
-  const filtered = useMemo(() => {
-    const headLabel = TEACHER_LABELS[headFilter];
-
-    return ALL_DEPARTMENTS.filter((d) => {
-      const matchesSearch =
-        !searchQuery ||
-        d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        d.code.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesStatus = !statusFilter || d.status === statusFilter;
-      const matchesHead = !headLabel || d.headTeacher === headLabel;
-      return matchesSearch && matchesStatus && matchesHead;
-    });
-  }, [searchQuery, statusFilter, headFilter]);
-
-  // ── Handlers ───────────────────────────────────────────
-  const handleView = (dept: Department) =>
-    router.push(`/admin/departments/${dept.id}`);
+  const [editingDepartment, setEditingDepartment] = useState<DepartmentResponse | null>(null);
+  const [deletingDepartment, setDeletingDepartment] = useState<DepartmentResponse | null>(null);
 
   const openCreateModal = () => {
     setEditingDepartment(null);
     setIsModalOpen(true);
   };
-
-  const openEditModal = (dept: Department) => {
+  const openEditModal = (dept: DepartmentResponse) => {
     setEditingDepartment(dept);
     setIsModalOpen(true);
   };
-
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingDepartment(null);
   };
 
   const handleConfirmDelete = async (id: number) => {
-    console.log('Deleting department:', id);
-    await new Promise((r) => setTimeout(r, 600));
-    setDeletingDepartment(null);
+    try {
+      await deleteDepartment.mutateAsync(id);
+      toast.success('Department deleted');
+      setDeletingDepartment(null);
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Could not delete this department.'));
+    }
   };
 
   return (
@@ -100,35 +76,23 @@ export default function DepartmentScreen() {
           <DepartmentFilters
             searchQuery={searchQuery}
             onSearchChange={(v) => updateQueryParams('q', v)}
-            statusFilter={statusFilter}
-            onStatusChange={(v) => updateQueryParams('status', v)}
-            headFilter={headFilter}
-            onHeadChange={(v) => updateQueryParams('head', v)}
           />
 
           <DepartmentTable
-            departments={filtered}
-            onViewClick={handleView}
+            departments={departments.data?.data ?? []}
+            isLoading={departments.isPending}
+            isError={departments.isError}
+            onViewClick={(d) => router.push(`/admin/departments/${d.id}`)}
             onEditClick={openEditModal}
             onDeleteClick={setDeletingDepartment}
           />
 
-          <DepartmentPagination
-            totalItems={filtered.length}
-            pageSize={PAGE_SIZE}
-          />
+          <DepartmentPagination totalItems={departments.data?.total ?? 0} pageSize={PAGE_SIZE} />
         </div>
       </div>
 
-      {/* Create / Edit modal */}
-      {isModalOpen && (
-        <DepartmentFormModal
-          department={editingDepartment}
-          onClose={closeModal}
-        />
-      )}
+      {isModalOpen && <DepartmentFormModal department={editingDepartment} onClose={closeModal} />}
 
-      {/* Delete modal */}
       {deletingDepartment && (
         <DepartmentDeleteModal
           department={deletingDepartment}

@@ -1,10 +1,11 @@
-import { Search, ChevronDown, Filter } from 'lucide-react';
+import { Search, ChevronDown } from 'lucide-react';
 
 interface StudentDirectoryFiltersProps {
   searchQuery: string;
   onSearchChange: (val: string) => void;
   classFilter: string;
   onClassChange: (val: string) => void;
+  classes: {id?:number;name?:string}[];
   statusFilter: string;
   onStatusChange: (val: string) => void;
 }
@@ -16,6 +17,7 @@ export default function StudentDirectoryFilters({
   onClassChange,
   statusFilter,
   onStatusChange,
+  classes,
 }: StudentDirectoryFiltersProps) {
   return (
     <div className="flex flex-col gap-3 border-b border-[#E6E9F0] p-4 sm:flex-row sm:items-center sm:justify-between bg-[#F8F9FA]">
@@ -42,13 +44,8 @@ export default function StudentDirectoryFilters({
             onChange={(e) => onClassChange(e.target.value)}
             className="h-8 appearance-none rounded-lg border border-[#E6E9F0] bg-white pl-3 pr-8 text-[12px] font-semibold text-[#14213D] shadow-sm outline-none cursor-pointer hover:bg-slate-50"
           >
-            <option>All Classes</option>
-            <option>SS1 A</option>
-            <option>SS1 B</option>
-            <option>SS2 A</option>
-            <option>SS2 B</option>
-            <option>SS3 A</option>
-            <option>SS3 B</option>
+            <option value="All Classes">All Classes</option>
+            {classes.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
           </select>
           <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A94A6]" />
         </div>
@@ -68,9 +65,7 @@ export default function StudentDirectoryFilters({
           <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A94A6]" />
         </div>
 
-        <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6E9F0] bg-white text-[#5B6475] shadow-sm transition hover:bg-slate-50">
-          <Filter size={14} />
-        </button>
+
       </div>
 
     </div>

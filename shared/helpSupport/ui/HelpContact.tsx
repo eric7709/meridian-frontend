@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Send, CheckCircle2, Mail, Phone } from 'lucide-react';
 import { Role } from './HelpHeader';
+import { useCreateSupportTicket } from '@/features/supportTicket/hooks/useCreateSupportTicket';
 
 const ISSUE_OPTIONS: Record<Role, string[]> = {
   STUDENT: [
@@ -40,22 +41,29 @@ export default function HelpContact({ role }: HelpContactProps) {
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const createTicket = useCreateSupportTicket();
 
   const normalizedRole = role?.toUpperCase() as Role;
   const issueOptions = ISSUE_OPTIONS[normalizedRole] ?? [];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!issueType || !message.trim()) return;
+    if (!issueType || !subject.trim() || !message.trim() || createTicket.isPending) return;
 
-    // TODO: Connect to your support ticket API endpoint
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
+    try {
+      await createTicket.mutateAsync({
+        issueType,
+        subject: subject.trim(),
+        message: message.trim(),
+      });
+      setSubmitted(true);
       setIssueType('');
       setSubject('');
       setMessage('');
-    }, 3000);
+      window.setTimeout(() => setSubmitted(false), 3000);
+    } catch {
+      // Keep the form values so the user can retry.
+    }
   };
 
   return (
@@ -126,11 +134,17 @@ export default function HelpContact({ role }: HelpContactProps) {
 
           <button
             type="submit"
+            disabled={createTicket.isPending}
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#2F5BEA] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#244BC5]"
           >
             <Send size={15} />
-            Submit Ticket
+            {createTicket.isPending ? 'Submitting…' : 'Submit Ticket'}
           </button>
+          {createTicket.isError && (
+            <p role="alert" className="text-[12px] text-red-600">
+              We couldn’t submit your request. Please try again.
+            </p>
+          )}
         </form>
       )}
 

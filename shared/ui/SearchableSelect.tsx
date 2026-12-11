@@ -2,11 +2,13 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, Search, Check } from 'lucide-react';
 
 export interface SelectOption {
   value: string;
   label: string;
+  disabled?: boolean;
 }
 
 interface SearchableSelectProps {
@@ -17,6 +19,9 @@ interface SearchableSelectProps {
   onChange: (value: string) => void;
   placeholder?: string;
   searchPlaceholder?: string;
+  /** Server-side search: options are shown as given and typing is reported here. */
+  onSearch?: (text: string) => void;
+  selectedText?: string;
   required?: boolean;
   error?: string;
 }
@@ -29,23 +34,42 @@ export default function SearchableSelect({
   onChange,
   placeholder = 'Select...',
   searchPlaceholder = 'Search...',
+  onSearch,
+  selectedText,
   required = false,
   error,
 }: SearchableSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
 
   // Close on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
+      const target = event.target as Node;
+      if (!containerRef.current?.contains(target) && !dropdownRef.current?.contains(target)) setIsOpen(false);
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // The dropdown is fixed-positioned, so close it when the page or modal body scrolls
+  // (otherwise it floats away from its button) or the window is resized.
+  useEffect(() => {
+    if (!isOpen) return;
+    const close = (event: Event) => {
+      if (dropdownRef.current?.contains(event.target as Node)) return;
+      setIsOpen(false);
+    };
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => {
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+    };
+  }, [isOpen]);
 
   // Close on Escape
   useEffect(() => {
@@ -58,11 +82,11 @@ export default function SearchableSelect({
     }
   }, [isOpen]);
 
-  const filtered = options.filter((opt) =>
+  const filtered = onSearch ? options : options.filter((opt) =>
     opt.label.toLowerCase().includes(search.toLowerCase()),
   );
 
-  const selectedLabel = options.find((o) => o.value === value)?.label;
+  const selectedLabel = options.find((o) => o.value === value && o.value)?.label ?? (value ? selectedText : undefined);
 
   return (
     <div ref={containerRef} className="relative">
@@ -74,7 +98,17 @@ export default function SearchableSelect({
 
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={(event) => {
+          if (!isOpen) {
+            const rect = event.currentTarget.getBoundingClientRect();
+            setSearch(''); onSearch?.('');
+            const dropdownHeight = Math.min(320, Math.max(112, options.length * 36 + 58));
+            const spaceBelow = window.innerHeight - rect.bottom;
+            const top = spaceBelow >= dropdownHeight || rect.top < dropdownHeight ? rect.bottom + 4 : Math.max(8, rect.top - dropdownHeight - 4);
+            setDropdownPosition({ top, left: rect.left, width: rect.width });
+          }
+          setIsOpen(!isOpen);
+        }}
         className={`flex h-10 w-full items-center justify-between rounded-lg border bg-white px-3 text-[13px] outline-none transition ${
           error
             ? 'border-[#F4C7C3] ring-2 ring-[#F4C7C3]/30'
@@ -92,8 +126,8 @@ export default function SearchableSelect({
         />
       </button>
 
-      {isOpen && (
-        <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-lg border border-[#E6E9F0] bg-white shadow-lg">
+      {isOpen && typeof document !== 'undefined' && createPortal(
+        <div ref={dropdownRef} style={{ position: 'fixed', top: dropdownPosition.top, left: dropdownPosition.left, width: dropdownPosition.width, zIndex: 10000 }} className="overflow-hidden rounded-lg border border-[#E6E9F0] bg-white shadow-xl">
           <div className="relative border-b border-[#E6E9F0] p-2">
             <Search
               size={14}
@@ -103,13 +137,13 @@ export default function SearchableSelect({
               autoFocus
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => { setSearch(e.target.value); onSearch?.(e.target.value); }}
               placeholder={searchPlaceholder}
               className="h-8 w-full rounded-md border border-[#E6E9F0] bg-[#F8F9FA] pl-8 pr-2 text-[12px] outline-none focus:border-[#2F5BEA]"
             />
           </div>
 
-          <div className="max-h-56 overflow-y-auto py-1">
+          <div className="max-h-48 overflow-y-auto overscroll-contain py-1" style={{ maxHeight: 192, overflowY: 'auto' }}>
             {filtered.length === 0 ? (
               <div className="px-3 py-2 text-center text-[12px] text-[#8A94A6]">
                 No results found
@@ -119,15 +153,15 @@ export default function SearchableSelect({
                 <button
                   key={opt.value}
                   type="button"
+                  disabled={opt.disabled}
                   onClick={() => {
+                    if (opt.disabled) return;
                     onChange(opt.value);
                     setIsOpen(false);
-                    setSearch('');
+                    setSearch(''); onSearch?.('');
                   }}
                   className={`flex w-full items-center justify-between px-3 py-2 text-left text-[12px] font-medium transition ${
-                    value === opt.value
-                      ? 'bg-[#F0F4FF] text-[#2F5BEA]'
-                      : 'text-[#14213D] hover:bg-[#F8F9FA]'
+                    opt.disabled ? 'cursor-not-allowed bg-[#F8F9FA] text-[#AAB2C0]' : value === opt.value ? 'bg-[#F0F4FF] text-[#2F5BEA]' : 'text-[#14213D] hover:bg-[#F8F9FA]'
                   }`}
                 >
                   {opt.label}
@@ -138,7 +172,8 @@ export default function SearchableSelect({
               ))
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {error && <p className="mt-1 text-xs text-red-500">{error}</p>}

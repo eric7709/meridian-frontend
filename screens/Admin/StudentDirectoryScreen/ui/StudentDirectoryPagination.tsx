@@ -3,14 +3,13 @@
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 
-export default function StudentDirectoryPagination() {
+export default function StudentDirectoryPagination({ totalStudents }: { totalStudents: number }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const currentPage = Number(searchParams.get('page')) || 1;
   const pageSize = Number(searchParams.get('limit')) || 10;
-  const totalStudents = 1248;
   const totalPages = Math.ceil(totalStudents / pageSize);
 
   const updatePage = (newPage: number) => {
@@ -61,7 +60,7 @@ export default function StudentDirectoryPagination() {
           <ChevronLeft size={14} />
         </button>
         
-        {[1, 2, 3].map(page => (
+        {Array.from({ length: Math.min(totalPages, 3) }, (_, index) => index + 1).map(page => (
           <button 
             key={page}
             onClick={() => updatePage(page)}
@@ -75,22 +74,11 @@ export default function StudentDirectoryPagination() {
           </button>
         ))}
         
-        <span className="px-1 text-[12px] font-medium text-[#8A94A6]">...</span>
-        
-        <button 
-          onClick={() => updatePage(totalPages)}
-          className={`flex h-7 w-7 items-center justify-center rounded-md text-[12px] font-bold transition ${
-            currentPage === totalPages 
-              ? 'bg-[#2F5BEA] text-white shadow-sm' 
-              : 'text-[#5B6475] hover:bg-slate-50'
-          }`}
-        >
-          {totalPages}
-        </button>
+        {totalPages > 3 && <span className="px-1 text-[12px] font-medium text-[#8A94A6]">… {totalPages}</span>}
 
         <button 
           onClick={() => updatePage(currentPage + 1)}
-          disabled={currentPage === totalPages}
+          disabled={currentPage >= totalPages || totalPages === 0}
           className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E6E9F0] bg-white text-[#5B6475] transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <ChevronRight size={14} />

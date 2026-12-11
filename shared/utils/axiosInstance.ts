@@ -3,7 +3,7 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { apiPath } from '@/features/common/utils';
 import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
 
-const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080/api';
+const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080';
 
 const axiosInstance = axios.create({
   baseURL,
@@ -47,6 +47,7 @@ const refreshAccessToken = (): Promise<string> => {
 const endSession = () => {
   localStorage.removeItem('token');
   localStorage.removeItem('refreshToken');
+  localStorage.removeItem('branchId');
   useAuthStore.getState().clearUser();
   if (window.location.pathname !== '/login') {
     window.location.href = '/login';
@@ -59,6 +60,8 @@ axiosInstance.interceptors.request.use((config) => {
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    const branch = localStorage.getItem('branchId');
+    if (branch) config.headers['X-Branch-Id'] = branch;
   }
   return config;
 });
@@ -87,7 +90,8 @@ axiosInstance.interceptors.response.use(
       }
     }
 
-    if (status === 403) console.error('Forbidden: no permission for this resource.');
+    const isAuthCall = SKIP_REFRESH.test(original?.url ?? '');
+    if (status === 403 && !isAuthCall) console.error('Forbidden: no permission for this resource.');
     if (status && status >= 500) console.error('Server error.');
     if (!error.response && error.request) console.error('Network error: no response.');
 

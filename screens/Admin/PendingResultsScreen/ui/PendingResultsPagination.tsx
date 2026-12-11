@@ -2,6 +2,7 @@
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
+import { useSearchResultSheets } from '@/features/resultSheet/hooks/useSearchResultSheets';
 
 export default function PendingResultsPagination() {
   const router = useRouter();
@@ -10,8 +11,9 @@ export default function PendingResultsPagination() {
 
   const currentPage = Number(searchParams.get('page')) || 1;
   const pageSize = Number(searchParams.get('limit')) || 10;
-  const totalPending = 12;
-  const totalPages = Math.ceil(totalPending / pageSize);
+  const query = useSearchResultSheets({ search: searchParams.get('q') || undefined, status: 'PENDING', classId: Number(searchParams.get('classId')) || undefined, sessionId: Number(searchParams.get('sessionId')) || undefined, teacherId: Number(searchParams.get('teacherId')) || undefined, page: currentPage, limit: pageSize });
+  const totalPending = query.data?.total ?? 0;
+  const totalPages = Math.max(1, query.data?.totalPages ?? 1);
 
   const updatePage = (newPage: number) => {
     if (newPage < 1 || newPage > totalPages) return;

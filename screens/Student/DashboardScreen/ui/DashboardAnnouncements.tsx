@@ -1,29 +1,32 @@
-import { Megaphone } from 'lucide-react';
+'use client';
 
-const announcements = [
-  { title: 'Parent-Teacher Conference', date: 'Tomorrow, 9:00 AM', content: 'All parents are invited to discuss student progress. Please inform your guardians.' },
-  { title: 'Inter-House Sports', date: 'Friday, 10:00 AM', content: 'The annual sports competition will take place at the main field. Wear your house colors!' },
-];
+import { Megaphone } from 'lucide-react';
+import { useAnnouncementFeed } from '@/features/announcement/hooks/useAnnouncementFeed';
 
 export default function DashboardAnnouncements() {
+  const { data, isPending, isError } = useAnnouncementFeed();
   return (
-    <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
-      <div className="mb-4 flex items-center gap-2">
-        <Megaphone size={16} className="text-[#2F5BEA]" />
-        <h2 className="text-[14px] font-bold text-[#14213D]">School Announcements</h2>
+    <div className="rounded-2xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
+      <div className="mb-4 flex items-center gap-2.5">
+        <div className="flex items-center justify-center rounded-lg bg-[#FFF6E0] text-[#F59E0B]" style={{ width: 34, height: 34 }}><Megaphone size={16} /></div>
+        <h2 className="text-[14px] font-bold text-[#14213D]">School announcements</h2>
       </div>
-
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {announcements.map((ann, i) => (
-          <div key={i} className="rounded-lg border border-[#E6E9F0] bg-[#F8F9FA] p-4">
-            <div className="flex items-start justify-between gap-2 mb-2">
-              <p className="text-[13px] font-bold text-[#14213D]">{ann.title}</p>
-              <span className="text-[10px] font-bold text-[#2F5BEA] bg-[#F4F6FB] px-1.5 py-0.5 rounded whitespace-nowrap">{ann.date}</span>
-            </div>
-            <p className="text-[12px] leading-relaxed text-[#5B6475]">{ann.content}</p>
+      {isPending ? <p className="text-sm text-slate-500">Loading announcements…</p>
+        : isError ? <p role="alert" className="text-sm text-red-600">Announcements could not be loaded.</p>
+        : !data?.length ? <p className="text-sm text-slate-500">There are no current announcements.</p>
+        : (
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-3">
+            {data.map((ann) => (
+              <article key={ann.id} className="rounded-xl border border-[#E6E9F0] bg-[#FAFBFD] p-4" style={{ borderLeft: '4px solid #2F5BEA' }}>
+                <div className="mb-1.5 flex items-start justify-between gap-2">
+                  <p className="text-[13px] font-bold text-[#14213D]">{ann.title}</p>
+                  {ann.eventAt && <time dateTime={ann.eventAt} className="whitespace-nowrap rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-bold text-[#2F5BEA]">{new Date(ann.eventAt).toLocaleDateString()}</time>}
+                </div>
+                <p className="text-[12px] leading-relaxed text-[#5B6475]">{ann.content}</p>
+              </article>
+            ))}
           </div>
-        ))}
-      </div>
+        )}
     </div>
   );
 }

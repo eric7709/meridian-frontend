@@ -9,8 +9,11 @@ export interface ClassRoomRequest {
   name?: string;
   level?: Level;
   arm?: string;
+  departmentId?: number;
   formTeacherId?: number;
   sessionId?: number;
+  /** Create only: start the new class with another class's subject list. */
+  copySubjectsFromClassId?: number;
 }
 
 /** ClassRoomResponse: Response shape — treat fields as possibly absent */
@@ -21,6 +24,8 @@ export interface ClassRoomResponse {
   name?: string;
   level?: Level;
   arm?: string;
+  departmentId?: number;
+  departmentName?: string;
   formTeacherId?: number;
   sessionId?: number;
   sessionLabel?: string;
@@ -31,6 +36,7 @@ export interface ClassRoomResponse {
 export interface ClassRoomSearchParams {
   search?: string;
   level?: Level;
+  departmentId?: number;
   page?: number;
   limit?: number;
   sortBy?: string;

@@ -1,112 +1,114 @@
-﻿// screens/Admin/ClassroomScreen/ui/ClassroomFormModal.tsx
 'use client';
 
-import { useState, useEffect } from 'react';
-import {
-  X,
-  Save,
-  GraduationCap,
-  Users,
-  Hash,
-  PlusCircle,
-  Pencil,
-  Building2, // ✅ New icon for department
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { X, Save, GraduationCap, Users, Hash, PlusCircle, Pencil, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import SearchableSelect from '@/shared/ui/SearchableSelect';
+import { getErrorMessage } from '@/shared/utils/apiError';
+import { useCreateClassRoom, useUpdateClassRoom } from '@/features/classroom';
+import { useSearchStaff } from '@/features/staff';
+import { useSearchDepartments } from '@/features/department/hooks/useSearchDepartments';
+import { useSearchClassRooms } from '@/features/classroom';
 import type { ClassRoom, Level } from '../utils/types';
-import { LEVELS, TEACHERS } from '../utils/constants';
-
-// ───────────────────────────────────────────────────────────
-// Departments (add to your constants file later)
-// ───────────────────────────────────────────────────────────
-const DEPARTMENTS = [
-  { value: 'SCIENCES', label: 'Sciences' },
-  { value: 'ARTS', label: 'Arts' },
-  { value: 'COMMERCIAL', label: 'Commercial' },
-  { value: 'TECHNICAL', label: 'Technical' },
-];
-
-export interface AdminClassroomFormData {
-  id: number;
-  name: string;
-  level: Level;
-  arm: string;
-  department: string | null; // ✅ New optional field
-  formTeacherName: string | null;
-}
+import { LEVELS } from '../utils/constants';
 
 interface ClassroomFormModalProps {
-  classroom?: AdminClassroomFormData | null;
+  /** Provided → EDIT mode. Null/undefined → CREATE mode. */
+  classroom?: ClassRoom | null;
   onClose: () => void;
 }
 
-export default function ClassroomFormModal({
-  classroom,
-  onClose,
-}: ClassroomFormModalProps) {
+export default function ClassroomFormModal({ classroom, onClose }: ClassroomFormModalProps) {
   const isEditMode = Boolean(classroom);
 
-  const [name, setName] = useState('');
-  const [level, setLevel] = useState<Level>('SS1');
-  const [arm, setArm] = useState('');
-  const [department, setDepartment] = useState('');
-  const [formTeacherId, setFormTeacherId] = useState('');
-
+  // Initialised from props; the parent mounts this modal fresh each time it opens.
+  const [name, setName] = useState(classroom?.name ?? '');
+  const [level, setLevel] = useState<Level>(classroom?.level ?? 'SS1');
+  const [arm, setArm] = useState(classroom?.arm ?? '');
+  const [departmentId, setDepartmentId] = useState(classroom?.departmentId ? String(classroom.departmentId) : '');
+  const departments = useSearchDepartments({ page: 1, limit: 100 });
+  const departmentOptions = (departments.data?.data ?? []).filter((d) => d.id != null && (d.type ?? 'ACADEMIC') === 'ACADEMIC').map((d) => ({ value: String(d.id), label: d.name ?? 'Department' }));
+  const juniorDepartment = departmentOptions.find((option) => option.label.trim().toLowerCase() === 'junior');
   useEffect(() => {
-    if (classroom) {
-      setName(classroom.name);
-      setLevel(classroom.level);
-      setArm(classroom.arm);
-      setDepartment(classroom.department ?? '');
-      setFormTeacherId(
-        TEACHERS.find((t) => t.label === classroom.formTeacherName)?.value || '',
-      );
-    } else {
-      setName('');
-      setLevel('SS1');
-      setArm('');
-      setDepartment('');
-      setFormTeacherId('');
-    }
-  }, [classroom]);
+    if (isEditMode) return;
+    const isJuniorClass = level.startsWith('JSS');
+    setDepartmentId(isJuniorClass && juniorDepartment ? juniorDepartment.value : '');
+  }, [level, juniorDepartment?.value, isEditMode]);
+  const [formTeacherId, setFormTeacherId] = useState(classroom?.formTeacherId ? String(classroom.formTeacherId) : '');
+  const [copyFromId, setCopyFromId] = useState('');
+  const [copyTouched, setCopyTouched] = useState(false);
+  const [error, setError] = useState('');
+  const router = useRouter();
 
-  const handleSave = (e: React.FormEvent) => {
+  const createClassRoom = useCreateClassRoom();
+  const updateClassRoom = useUpdateClassRoom();
+  const isSaving = createClassRoom.isPending || updateClassRoom.isPending;
+
+  const staff = useSearchStaff({ staffRole: 'TEACHER', page: 1, limit: 100, sortBy: 'staffNo', sortDirection: 'asc' });
+  const teacherOptions = (staff.data?.data ?? []).map((s) => ({
+    value: String(s.id),
+    label: `${s.userFullName ?? s.staffNo ?? 'Teacher'}${s.staffNo ? ` (${s.staffNo})` : ''}`,
+  }));
+
+  // a new class usually offers what the other classes of its level offer, so suggest one to copy from
+  const existingClasses = useSearchClassRooms({ page: 1, limit: 100 });
+  const classList = existingClasses.data?.data ?? [];
+  const copyOptions = [...classList]
+    .filter((c) => c.id != null)
+    .sort((a, b) => Number(b.level === level) - Number(a.level === level) || (a.name ?? '').localeCompare(b.name ?? ''))
+    .map((c) => ({ value: String(c.id), label: `${c.name}${c.level === level ? ' · same level' : ''}` }));
+  useEffect(() => {
+    if (isEditMode || copyTouched) return;
+    const sameLevel = classList.find((c) => c.level === level && c.id != null);
+    setCopyFromId(sameLevel ? String(sameLevel.id) : '');
+  }, [level, classList.length, isEditMode, copyTouched]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
 
     if (!name.trim() || !level || !arm.trim()) {
-      alert('Please fill in all required fields.');
+      setError('Class name, level and arm are required.');
       return;
     }
+    setError('');
 
     const payload = {
       name: name.trim(),
       level,
       arm: arm.trim().toUpperCase(),
-      department: department || null, // ✅ Optional
-      formTeacherId: formTeacherId || null,
+      departmentId: departmentId ? Number(departmentId) : undefined,
+      formTeacherId: formTeacherId ? Number(formTeacherId) : undefined,
     };
 
-    if (isEditMode && classroom) {
-      console.log('Updating classroom:', { id: classroom.id, ...payload });
-      alert('Classroom updated! (backend integration pending)');
-    } else {
-      console.log('Creating classroom:', payload);
-      alert('Classroom created! (backend integration pending)');
+    try {
+      if (isEditMode && classroom) {
+        await updateClassRoom.mutateAsync({ id: classroom.id, payload });
+        toast.success('Classroom updated');
+      } else {
+        const created = await createClassRoom.mutateAsync({ ...payload, copySubjectsFromClassId: copyFromId ? Number(copyFromId) : undefined });
+        toast.success('Classroom created', {
+          description: copyFromId ? 'Its subject list was copied. Check it before students choose subjects.' : 'It has no subjects yet.',
+          action: { label: 'Set subjects', onClick: () => router.push(`/admin/class-subjects?classId=${created.id}`) },
+        });
+      }
+      onClose();
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not save this classroom.'));
     }
-
-    onClose();
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
       <div
         className="absolute inset-0 bg-[#14213D]/40 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
+        onClick={() => !isSaving && onClose()}
       />
 
-      <div className="relative w-full max-w-md overflow-visible rounded-2xl bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative flex h-[70vh] max-h-[70vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-200" style={{ display: 'flex', flexDirection: 'column', height: '70vh', maxHeight: '70vh', overflow: 'hidden' }}>
         {/* Header */}
-        <div className="flex items-center justify-between rounded-t-2xl border-b border-[#E6E9F0] bg-[#F8F9FA] p-5">
+        <div className="flex shrink-0 items-center justify-between rounded-t-2xl border-b border-[#E6E9F0] bg-[#F8F9FA] p-5" style={{ flexShrink: 0 }}>
           <div className="flex items-center gap-3">
             <div
               className={`flex h-9 w-9 items-center justify-center rounded-lg ${
@@ -137,7 +139,7 @@ export default function ClassroomFormModal({
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSave} className="space-y-4 p-6">
+        <form id="classroom-form" onSubmit={handleSave} className="min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden overscroll-contain p-6" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden' }}>
           {/* Class name */}
           <div>
             <label className="mb-1.5 flex items-center gap-1.5 text-[12px] font-bold text-[#14213D]">
@@ -166,6 +168,16 @@ export default function ClassroomFormModal({
             required
           />
 
+          <SearchableSelect
+            label="Department"
+            icon={<Users size={12} className="text-[#2F5BEA]" />}
+            options={departmentOptions}
+            value={departmentId}
+            onChange={setDepartmentId}
+            placeholder={departments.isPending ? 'Loading departments...' : departmentId ? 'Select a department...' : level.startsWith('JSS') ? 'Junior department not found' : 'No department'}
+            searchPlaceholder="Search departments..."
+          />
+
           {/* Arm — text input */}
           <div>
             <label className="mb-1.5 flex items-center gap-1.5 text-[12px] font-bold text-[#14213D]">
@@ -182,34 +194,35 @@ export default function ClassroomFormModal({
             />
           </div>
 
-          {/* Department — optional */}
-          <SearchableSelect
-            label="Department"
-            icon={<Building2 size={12} className="text-[#2F5BEA]" />}
-            options={[
-              { value: '', label: 'No department' },
-              ...DEPARTMENTS,
-            ]}
-            value={department}
-            onChange={setDepartment}
-            placeholder="Select department (optional)..."
-            searchPlaceholder="Search departments..."
-          />
+
+          {error && <p className="text-[11px] font-medium text-[#C62828]">{error}</p>}
 
           {/* Form Teacher */}
           <SearchableSelect
             label="Form Teacher"
             icon={<Users size={12} className="text-[#2F5BEA]" />}
-            options={[{ value: '', label: 'No form teacher' }, ...TEACHERS]}
+            options={[{ value: '', label: 'No form teacher' }, ...teacherOptions]}
             value={formTeacherId}
             onChange={setFormTeacherId}
-            placeholder="Select a teacher..."
+            placeholder={staff.isPending ? 'Loading teachers...' : 'Select a teacher...'}
             searchPlaceholder="Search by teacher name..."
           />
+
+          {!isEditMode && (
+            <SearchableSelect
+              label="Copy subjects from"
+              icon={<GraduationCap size={12} className="text-[#2F5BEA]" />}
+              options={[{ value: '', label: 'Do not copy (set subjects later)' }, ...copyOptions]}
+              value={copyFromId}
+              onChange={(v) => { setCopyFromId(v); setCopyTouched(true); }}
+              placeholder="Choose a class..."
+              searchPlaceholder="Search classes..."
+            />
+          )}
         </form>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 rounded-b-2xl border-t border-[#E6E9F0] bg-[#F8F9FA] p-4">
+        <div className="flex shrink-0 items-center justify-end gap-2 rounded-b-2xl border-t border-[#E6E9F0] bg-[#F8F9FA] p-4" style={{ flexShrink: 0 }}>
           <button
             onClick={onClose}
             type="button"
@@ -218,12 +231,13 @@ export default function ClassroomFormModal({
             Cancel
           </button>
           <button
-            onClick={handleSave}
-            type="button"
-            className="flex items-center gap-1.5 rounded-lg bg-[#2F5BEA] px-4 py-2 text-[12px] font-bold text-white shadow-sm transition hover:bg-[#2348c5]"
+            type="submit"
+            form="classroom-form"
+            disabled={isSaving}
+            className="flex items-center gap-1.5 rounded-lg bg-[#2F5BEA] px-4 py-2 text-[12px] font-bold text-white shadow-sm transition hover:bg-[#2348c5] disabled:opacity-60"
           >
-            <Save size={14} />
-            {isEditMode ? 'Save Changes' : 'Create Classroom'}
+            {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+            {isSaving ? 'Saving...' : isEditMode ? 'Save Changes' : 'Create Classroom'}
           </button>
         </div>
       </div>

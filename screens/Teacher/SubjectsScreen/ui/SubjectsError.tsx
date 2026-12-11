@@ -1,4 +1,6 @@
-import Button from '@/shared/ui/Button';
+import { RefreshCw } from 'lucide-react';
+import { PanelState } from '../../shared/ui/Panel';
+import { secondaryButton } from '../../shared/ui/PageHeader';
 
 interface SubjectsErrorProps {
   message: string;
@@ -7,17 +9,14 @@ interface SubjectsErrorProps {
 
 export default function SubjectsError({ message, onRetry }: SubjectsErrorProps) {
   return (
-    <div
-      role="alert"
-      className="flex flex-col items-start gap-4 rounded-2xl border border-[#F4C7C3] bg-[#FDECEA] p-6"
-    >
-      <div>
-        <p className="font-semibold text-[#B42318]">Could not load your subjects</p>
-        <p className="mt-1 text-sm text-[#B42318]">{message}</p>
+    <div className="rounded-xl border border-[#E6E9F0] bg-white shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
+      <PanelState kind="error" title="Could not load your subjects" message={message} />
+      <div className="flex justify-center pb-8">
+        <button type="button" onClick={onRetry} className={secondaryButton}>
+          <RefreshCw size={14} aria-hidden="true" />
+          Try again
+        </button>
       </div>
-      <Button variant="secondary" onClick={onRetry}>
-        Try again
-      </Button>
     </div>
   );
 }

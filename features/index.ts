@@ -11,6 +11,7 @@ export * from "./feePayment";
 export * from "./gradeScale";
 export * from "./leaveRequest";
 export * from "./media";
+export * from "./notification";
 export * from "./portal";
 export * from "./resultSheet";
 export * from "./schoolSettings";
@@ -24,3 +25,7 @@ export * from "./term";
 export * from "./termReport";
 export * from "./timetableSlot";
 export * from "./user";
+
+// Names exported by more than one feature: pick one explicitly so the barrel is unambiguous.
+export type { Level } from "./classroom";
+export type { LoginRequest } from "./auth";

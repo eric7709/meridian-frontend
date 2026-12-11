@@ -57,3 +57,16 @@ export interface TeachingAssignmentSearchParams {
   sortBy?: string;
   sortDirection?: string;
 }
+
+export interface BulkTeachingAssignmentRequest {
+  teacherIds: number[];
+  subjectId: number;
+  classId: number;
+  sessionId: number;
+}
+
+/** `skipped` lists teachers who already had this assignment. */
+export interface BulkTeachingAssignmentResult {
+  created: number;
+  skipped: string[];
+}

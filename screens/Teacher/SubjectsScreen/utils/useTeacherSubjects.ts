@@ -1,21 +1,17 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { DUMMY_TEACHER_SUBJECTS } from './dummySubjects';
+import { useMemo } from 'react';
+import { usePortalSubjects } from '@/features/portal/hooks/usePortalSubjects';
 import type { TeacherSubject } from './subjectTypes';
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// Dummy implementation. Replace the body with an inlined axios call
-// to the Spring Boot endpoint when it is ready.
-async function fetchTeacherSubjects(): Promise<TeacherSubject[]> {
-  await wait(600);
-  return DUMMY_TEACHER_SUBJECTS;
-}
-
 export function useTeacherSubjects() {
-  return useQuery<TeacherSubject[], Error>({
-    queryKey: ['teacher-subjects'],
-    queryFn: fetchTeacherSubjects,
-  });
+  const query = usePortalSubjects();
+  const data = useMemo<TeacherSubject[] | undefined>(() => query.data?.map((item) => ({
+    id: item.assignmentId ?? 0,
+    subject: item.subjectName ?? 'Subject',
+    className: item.className ?? 'Class',
+    studentCount: item.studentCount ?? 0,
+    term: item.sessionLabel ?? '',
+  })), [query.data]);
+  return { ...query, data };
 }

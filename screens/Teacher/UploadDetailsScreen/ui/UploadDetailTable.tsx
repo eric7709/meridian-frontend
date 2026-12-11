@@ -1,62 +1,61 @@
-const dummyScores = [
-  { name: 'Amina Yusuf', id: 'STU/2026/033', ca: 36, exam: 57, total: 93, grade: 'A1', remark: 'Excellent' },
-  { name: 'Chioma Okafor', id: 'STU/2026/014', ca: 34, exam: 52, total: 86, grade: 'A1', remark: 'Excellent' },
-  { name: 'Folake Bankole', id: 'STU/2026/047', ca: 30, exam: 46, total: 76, grade: 'A1', remark: 'Excellent' },
-  { name: 'Tunde Adebayo', id: 'STU/2026/021', ca: 28, exam: 40, total: 68, grade: 'B2', remark: 'Very good' },
-  { name: 'Ifeanyi Nwa', id: 'STU/2026/052', ca: 25, exam: 39, total: 64, grade: 'B2', remark: 'Very good' },
-  { name: 'Emeka Obi', id: 'STU/2026/040', ca: 22, exam: 30, total: 52, grade: 'C3', remark: 'Good' },
-  { name: 'John Doe', id: 'STU/2026/099', ca: 18, exam: 24, total: 42, grade: 'E5', remark: 'Fair' },
-];
+import { ClipboardList } from 'lucide-react';
+import type { ScoreRosterRow } from '@/features/resultSheet/types';
+import Avatar from '../../shared/ui/Avatar';
+import Panel, { PanelState } from '../../shared/ui/Panel';
+import GradeChip from '../../shared/ui/GradeChip';
 
-const getGradeColor = (grade: string) => {
-  switch (grade) {
-    case 'A1': return 'bg-[#E8F5E9] text-[#2E7D32]';
-    case 'B2': return 'bg-[#E3F2FD] text-[#1565C0]';
-    case 'C3': return 'bg-[#FFF8E1] text-[#F57F17]';
-    case 'E5': return 'bg-[#FFEBEE] text-[#C62828]';
-    default: return 'bg-slate-100 text-slate-600';
-  }
-};
+interface UploadDetailTableProps {
+  rows: ScoreRosterRow[];
+  loading: boolean;
+}
 
-export default function UploadDetailTable() {
+export default function UploadDetailTable({ rows, loading }: UploadDetailTableProps) {
   return (
-    <div>
-      <div className="border-b border-[#E6E9F0] p-4 bg-[#F8F9FA]">
-        <h2 className="text-[14px] font-bold text-[#14213D]">Submitted Scores</h2>
-      </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-[13px] text-[#5B6475]">
-          <thead className="border-b border-[#E6E9F0] bg-white text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">
-            <tr>
-              <th className="px-5 py-3">Student Name</th>
-              <th className="px-3 py-3">Student ID</th>
-              <th className="px-3 py-3 text-center">CA (40)</th>
-              <th className="px-3 py-3 text-center">Exam (60)</th>
-              <th className="px-3 py-3 text-center">Total</th>
-              <th className="px-3 py-3 text-center">Grade</th>
-              <th className="px-5 py-3 text-right">Remark</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#F0F2F5]">
-            {dummyScores.map((row, i) => (
-              <tr key={i} className="transition hover:bg-slate-50/50">
-                <td className="px-5 py-3 font-semibold text-[#14213D]">{row.name}</td>
-                <td className="px-3 py-3 text-[12px]">{row.id}</td>
-                <td className="px-3 py-3 text-center">{row.ca}</td>
-                <td className="px-3 py-3 text-center">{row.exam}</td>
-                <td className="px-3 py-3 text-center font-bold text-[#14213D]">{row.total}</td>
-                <td className="px-3 py-3 text-center">
-                  <span className={`inline-flex items-center justify-center rounded px-2 py-0.5 text-[11px] font-bold ${getGradeColor(row.grade)}`}>
-                    {row.grade}
-                  </span>
-                </td>
-                <td className="px-5 py-3 text-right text-[12px] font-medium">{row.remark}</td>
+    <Panel title="Submitted scores" subtitle="CA is out of 40, exam out of 60" icon={ClipboardList} flush>
+      {loading ? (
+        <PanelState kind="loading" rows={5} />
+      ) : rows.length === 0 ? (
+        <PanelState
+          kind="empty"
+          icon={ClipboardList}
+          title="No scores yet"
+          message="No scores are available for this result sheet."
+        />
+      ) : (
+        <div className="overflow-x-auto border-t border-[#E6E9F0]">
+          <table className="w-full text-left text-[13px] text-[#5B6475]">
+            <thead className="border-b border-[#E6E9F0] bg-[#F8F9FA] text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">
+              <tr>
+                <th scope="col" className="px-5 py-3">Student</th>
+                <th scope="col" className="px-3 py-3">Student no.</th>
+                <th scope="col" className="px-3 py-3 text-right">CA</th>
+                <th scope="col" className="px-3 py-3 text-right">Exam</th>
+                <th scope="col" className="px-3 py-3 text-right">Total</th>
+                <th scope="col" className="px-3 py-3">Grade</th>
+                <th scope="col" className="px-5 py-3">Remark</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+            </thead>
+            <tbody className="divide-y divide-[#F0F2F5]">
+              {rows.map((row, i) => (
+                <tr key={row.studentId ?? i} className="transition hover:bg-slate-50/50">
+                  <td className="px-5 py-3">
+                    <div className="flex items-center gap-2.5">
+                      <Avatar name={row.studentName} />
+                      <span className="font-semibold text-[#14213D]">{row.studentName || '—'}</span>
+                    </div>
+                  </td>
+                  <td className="px-3 py-3 font-mono text-[12px]">{row.studentNo || '—'}</td>
+                  <td className="px-3 py-3 text-right tabular-nums">{row.ca ?? '—'}</td>
+                  <td className="px-3 py-3 text-right tabular-nums">{row.exam ?? '—'}</td>
+                  <td className="px-3 py-3 text-right font-bold tabular-nums text-[#14213D]">{row.total ?? '—'}</td>
+                  <td className="px-3 py-3"><GradeChip grade={row.grade} /></td>
+                  <td className="px-5 py-3 text-[12px]">{row.remark || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Panel>
   );
 }

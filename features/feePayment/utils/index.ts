@@ -7,6 +7,8 @@ export const feePaymentKeys = {
   all: ["feePayment"] as const,
   lists: () => [...feePaymentKeys.all, "list"] as const,
   list: (params?: object) => [...feePaymentKeys.lists(), params ?? {}] as const,
+  summaries: () => [...feePaymentKeys.all, "summary"] as const,
+  summary: (params?: object) => [...feePaymentKeys.summaries(), params ?? {}] as const,
   details: () => [...feePaymentKeys.all, "detail"] as const,
   detail: (id: number) => [...feePaymentKeys.details(), id] as const,
 };

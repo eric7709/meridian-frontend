@@ -6,7 +6,7 @@ import { portalKeys } from "../utils";
 
 export const usePortalReports = () =>
   useQuery({
-    queryKey: portalKeys.all,
+    queryKey: portalKeys.reports(),
     queryFn: async (): Promise<TermReportResponse[]> => {
       const { data } = await axiosInstance.get<TermReportResponse[]>(
         apiPath(`/students/me/reports`),

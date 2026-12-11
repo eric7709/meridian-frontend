@@ -1,34 +1,5 @@
-import SubjectResultsBackLink from './SubjectResultsBackLink';
-import SubjectResultsHeader from './SubjectResultsHeader';
-import SubjectResultsSummary from './SubjectResultsSummary';
-import SubjectPerformanceChart from './SubjectPerformanceChart';
-import SubjectTermBreakdown from './SubjectTermBreakdown';
-import SubjectTermHistory from './SubjectTermHistory';
-
-export default function SubjectResultsScreen() {
-  return (
-    <div className="min-h-full font-sans text-slate-800">
-      <div className="space-y-4">
-        
-        {/* Back Link (Sits directly on the background) */}
-        <SubjectResultsBackLink />
-
-        {/* Header Section (Now a separate white card with shadow) */}
-        <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
-          <SubjectResultsHeader />
-        </div>
-
-        {/* Summary Cards */}
-        <SubjectResultsSummary />
-
-        {/* Middle Grid: Chart & Breakdown */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <SubjectPerformanceChart />
-          <SubjectTermBreakdown />
-        </div>
-        {/* Bottom: Term History Table */}
-        <SubjectTermHistory />
-      </div>
-    </div>
-  );
-}
+'use client';
+import Link from 'next/link';
+import {useSearchParams} from 'next/navigation';
+import {usePortalSubjectHistory} from '@/features/portal/hooks/usePortalSubjectHistory';
+export default function SubjectResultsScreen(){const params=useSearchParams();const subjectId=Number(params.get('subjectId'))||undefined;const subjectName=params.get('subjectName')||'Subject results';const history=usePortalSubjectHistory(subjectId);const rows=history.data??[];const totals=rows.map(r=>r.total).filter((v):v is number=>typeof v==='number');const average=totals.length?totals.reduce((a,b)=>a+b,0)/totals.length:null;return <div className="space-y-4 font-sans text-slate-800"><Link href="/student/results" className="text-xs font-bold text-[#2F5BEA] hover:underline">← Back to results</Link><section className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]"><h1 className="text-[24px] font-extrabold tracking-tight text-[#14213D]">{subjectName}</h1><p className="mt-1 text-[13px] text-[#5B6475]">Your recorded performance in this subject.</p><div className="mt-4 rounded-lg bg-[#F5F7FC] p-4"><p className="text-xs text-[#68758B]">Average across available terms</p><p className="mt-1 text-2xl font-extrabold text-[#14213D]">{average===null?'—':`${average.toFixed(2)}%`}</p></div></section>{!subjectId&&<p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Select a subject from your results to view its history. A subject ID is required.</p>}{history.error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-700">{(history.error as Error).message||'Unable to load subject history.'}</p>}<section className="overflow-hidden rounded-xl border border-[#E6E9F0] bg-white"><div className="border-b bg-[#F8F9FA] p-4"><h2 className="text-sm font-bold text-[#14213D]">Term history</h2></div>{history.isLoading?<p className="p-8 text-center text-sm text-slate-500">Loading subject history…</p>:!rows.length?<p className="p-8 text-center text-sm text-slate-500">No subject history is available.</p>:<div className="overflow-x-auto"><table className="w-full text-left text-xs"><thead className="text-[10px] uppercase text-[#8A94A6]"><tr><th className="px-4 py-3">Session</th><th className="px-3 py-3">Term</th><th className="px-3 py-3">CA</th><th className="px-3 py-3">Exam</th><th className="px-3 py-3">Total</th><th className="px-3 py-3">Grade</th><th className="px-4 py-3">Remark</th></tr></thead><tbody className="divide-y">{rows.map((r,i)=><tr key={`${r.sessionLabel}-${r.term}-${i}`}><td className="px-4 py-3">{r.sessionLabel||'—'}</td><td className="px-3 py-3">{r.term||'—'}</td><td className="px-3 py-3">{r.ca??'—'}</td><td className="px-3 py-3">{r.exam??'—'}</td><td className="px-3 py-3 font-bold">{r.total??'—'}</td><td className="px-3 py-3">{r.grade??'—'}</td><td className="px-4 py-3">{r.remark??'—'}</td></tr>)}</tbody></table></div>}</section></div>}

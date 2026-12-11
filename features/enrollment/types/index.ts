@@ -29,6 +29,8 @@ export interface EnrollmentSearchParams {
   search?: string;
   minEnrolledOn?: string;
   maxEnrolledOn?: string;
+  classId?: number;
+  sessionId?: number;
   page?: number;
   limit?: number;
   sortBy?: string;

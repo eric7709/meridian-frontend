@@ -9,7 +9,7 @@ export const usePortalHistoryFor = (
   params?: { sessionId?: number; term?: string },
 ) =>
   useQuery({
-    queryKey: portalKeys.detail(studentId ?? 0),
+    queryKey: portalKeys.historyFor(studentId ?? 0, params),
     queryFn: async (): Promise<StudentResults> => {
       const { data } = await axiosInstance.get<StudentResults>(
         apiPath(`/students/${studentId}/results/history`),

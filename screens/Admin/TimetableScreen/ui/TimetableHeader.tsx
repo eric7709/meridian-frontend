@@ -3,7 +3,6 @@
 
 import { ClassRoom } from '@/features';
 import {
-  Download,
   GraduationCap,
   Calendar,
   Users,
@@ -82,10 +81,7 @@ export default function TimetableHeader({
             {activeSession?.label ?? '—'} · {activeTerm?.label ?? '—'}
           </div>
 
-          <button className="flex items-center gap-1.5 rounded-lg border border-[#E6E9F0] bg-white px-3 py-2 text-[12px] font-semibold text-[#14213D] shadow-sm transition hover:border-[#C9D1E3] hover:bg-slate-50">
-            <Download size={14} className="text-[#5B6475]" />
-            Export
-          </button>
+
         </div>
       </div>
 

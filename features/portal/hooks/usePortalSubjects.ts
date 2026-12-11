@@ -6,7 +6,7 @@ import { portalKeys } from "../utils";
 
 export const usePortalSubjects = (params?: { session?: string }) =>
   useQuery({
-    queryKey: portalKeys.list(params),
+    queryKey: portalKeys.teacherSubjects(params),
     queryFn: async (): Promise<MySubject[]> => {
       const { data } = await axiosInstance.get<MySubject[]>(apiPath(`/teachers/me/subjects`), {
         params: toQueryParams(params),

@@ -6,7 +6,7 @@ import { attendanceKeys } from "../utils";
 
 export const useAttendanceSummary = (params: { classId: number; termId?: number }) =>
   useQuery({
-    queryKey: attendanceKeys.list(params),
+    queryKey: attendanceKeys.summary(params),
     queryFn: async (): Promise<AttendanceSummary> => {
       const { data } = await axiosInstance.get<AttendanceSummary>(apiPath(`/attendance/summary`), {
         params: toQueryParams(params),

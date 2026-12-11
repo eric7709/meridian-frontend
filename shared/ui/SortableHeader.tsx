@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react';
-import type { SortOrder } from '@/shared/utils/sort';
+import type { SortOrder } from '@/shared/layout/utils/sort';
 
 interface SortableHeaderProps {
   label: string;

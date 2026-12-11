@@ -1,41 +1,79 @@
+'use client';
+
 import Link from 'next/link';
-import { ArrowRight, AlertCircle } from 'lucide-react';
+import { ArrowRight, ClipboardEdit } from 'lucide-react';
+import type { ResultSheetResponse } from '@/features/resultSheet/types';
+import Panel, { PanelState } from '../../shared/ui/Panel';
+import StatusBadge from '../../shared/ui/StatusBadge';
+import { termLabel } from '../../shared/utils/format';
 
-const pendingTasks = [
-  { id: 1, subject: 'Mathematics', class: 'SS2 A', progress: '5 / 38 marked', href: '/teacher/upload-result/1' },
-  { id: 2, subject: 'Further Mathematics', class: 'SS2 A', progress: '0 / 12 marked', href: '/teacher/upload-result/2' },
-];
+interface DashboardPendingProps {
+  sheets: ResultSheetResponse[];
+  isLoading: boolean;
+  isError: boolean;
+}
 
-export default function DashboardPending() {
+/** Drafts continue in the entry screen; returned sheets open the review page. */
+const hrefFor = (sheet: ResultSheetResponse) =>
+  sheet.status === 'DRAFT' && sheet.assignmentId
+    ? `/teacher/upload-result/${sheet.assignmentId}`
+    : `/teacher/result-details/${sheet.id}`;
+
+export default function DashboardPending({ sheets, isLoading, isError }: DashboardPendingProps) {
   return (
-    <div className="h-full rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <AlertCircle size={16} className="text-[#F57F17]" />
-          <h2 className="text-[14px] font-bold text-[#14213D]">Action Required</h2>
-        </div>
-        <Link href="/teacher/subjects" className="text-[11px] font-bold text-[#2F5BEA] hover:underline">
-          View All Subjects
-        </Link>
-      </div>
-
-      <div className="space-y-3">
-        {pendingTasks.map((task) => (
-          <div key={task.id} className="flex items-center justify-between rounded-lg border border-[#E6E9F0] bg-[#F8F9FA] p-4">
-            <div>
-              <p className="text-[13px] font-bold text-[#14213D]">{task.subject}</p>
-              <p className="text-[11px] text-[#8A94A6]">{task.class} · {task.progress}</p>
-            </div>
-            <Link 
-              href={task.href}
-              className="flex items-center gap-1 rounded-md bg-white px-3 py-1.5 text-[11px] font-bold text-[#2F5BEA] shadow-sm border border-[#E6E9F0] transition hover:bg-slate-50"
-            >
-              Complete
-              <ArrowRight size={12} />
-            </Link>
-          </div>
-        ))}
-      </div>
-    </div>
+    <Panel
+      title="Needs your attention"
+      subtitle="Drafts to finish and sheets sent back for changes"
+      icon={ClipboardEdit}
+      action={{ href: '/teacher/results', label: 'All results' }}
+      flush
+    >
+      {isLoading ? (
+        <PanelState kind="loading" rows={3} />
+      ) : isError ? (
+        <PanelState kind="error" title="Could not load your result sheets" />
+      ) : sheets.length === 0 ? (
+        <PanelState
+          kind="empty"
+          icon={ClipboardEdit}
+          title="You're all caught up"
+          message="No drafts or returned result sheets right now."
+        />
+      ) : (
+        <ul className="divide-y divide-[#F0F2F5]">
+          {sheets.map((sheet) => (
+            <li key={sheet.id}>
+              <Link
+                href={hrefFor(sheet)}
+                style={{ padding: '16px 24px' }}
+                className="group flex items-center justify-between gap-3 transition hover:bg-slate-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2F5BEA]/40"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-[13px] font-semibold text-[#14213D] group-hover:text-[#2F5BEA]">
+                    {sheet.subjectName || 'Subject'} · {sheet.className || 'Class'}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] text-[#8A94A6]">
+                    {termLabel(sheet.termName)} · {sheet.sessionLabel || 'Session'}
+                  </p>
+                  {sheet.status === 'REJECTED' && sheet.rejectionReason && (
+                    <p className="mt-1 line-clamp-1 text-[11px] font-medium text-[#C62828]">
+                      {sheet.rejectionReason}
+                    </p>
+                  )}
+                </div>
+                <div className="flex shrink-0 items-center gap-3">
+                  <StatusBadge status={sheet.status} />
+                  <ArrowRight
+                    size={14}
+                    aria-hidden="true"
+                    className="text-[#8A94A6] transition group-hover:translate-x-0.5 group-hover:text-[#2F5BEA]"
+                  />
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }

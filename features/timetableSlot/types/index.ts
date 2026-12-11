@@ -12,6 +12,8 @@ export interface SlotRequest {
   startTime?: string;
   endTime?: string;
   room?: string;
+  /** The admin confirmed removing the teacher's other lesson at this time. */
+  replaceConflict?: boolean;
 }
 
 /** TimetableSlotRequest: Request body — @NotNull / @NotBlank fields are required */
@@ -89,4 +91,22 @@ export interface CreateTimetableSlotRequest {
   room?: string;
   assignmentId: number;
   termId: number;
+}
+/** Server-validated availability for a proposed slot. */
+export interface TeacherConflict {
+  slotId: number;
+  teacherName: string;
+  className: string;
+  subjectName: string;
+  dayOfWeek: DayOfWeek;
+  startTime: string;
+  endTime: string;
+}
+
+export interface SlotAvailabilityResponse {
+  /** False only when the class or room is taken. A busy teacher does not make it false. */
+  available: boolean;
+  reason: string | null;
+  /** The teacher's other lessons at this time; saving can replace them after confirmation. */
+  teacherConflicts: TeacherConflict[];
 }

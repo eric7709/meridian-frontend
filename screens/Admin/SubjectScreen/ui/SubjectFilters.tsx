@@ -1,7 +1,6 @@
-﻿'use client';
+'use client';
 
 import { Search, ChevronDown } from 'lucide-react';
-import SearchableSelect, { type SelectOption } from '@/shared/ui/SearchableSelect';
 
 interface SubjectFiltersProps {
   searchQuery: string;
@@ -9,8 +8,8 @@ interface SubjectFiltersProps {
   levelFilter: string;
   onLevelChange: (val: string) => void;
   departmentFilter: string;
+  departments: { id?: number; name?: string }[];
   onDepartmentChange: (val: string) => void;
-  departments: SelectOption[];
 }
 
 export default function SubjectFilters({
@@ -19,8 +18,8 @@ export default function SubjectFilters({
   levelFilter,
   onLevelChange,
   departmentFilter,
-  onDepartmentChange,
   departments,
+  onDepartmentChange,
 }: SubjectFiltersProps) {
   return (
     <div className="flex flex-col gap-3 border-b border-[#E6E9F0] bg-[#F8F9FA] p-4 lg:flex-row lg:items-end lg:justify-between">
@@ -39,6 +38,13 @@ export default function SubjectFilters({
       </div>
 
       <div className="flex flex-wrap items-end gap-2">
+        <label className="min-w-[160px] text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">
+          Department
+          <select value={departmentFilter} onChange={(e) => onDepartmentChange(e.target.value)} className="mt-1 block h-9 w-full cursor-pointer rounded-lg border border-[#E6E9F0] bg-white px-3 text-[12px] font-semibold normal-case text-[#14213D] shadow-sm outline-none">
+            <option value="">All Departments</option>
+            {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select>
+        </label>
         <div className="min-w-[140px]">
           <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">Level</label>
           <div className="relative">
@@ -56,16 +62,6 @@ export default function SubjectFilters({
           </div>
         </div>
 
-        <div className="w-full sm:w-60">
-          <SearchableSelect
-            label="Department"
-            options={departments}
-            value={departmentFilter}
-            onChange={onDepartmentChange}
-            placeholder="All departments..."
-            searchPlaceholder="Search departments..."
-          />
-        </div>
       </div>
     </div>
   );

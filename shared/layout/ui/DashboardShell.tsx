@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import AppSidebar from './AppSidebar';
 import TopNav from './TopNav';
 import { Role } from '@/features';
+import { useRealtimeEvents } from '@/shared/realtime/useRealtimeEvents';
 
 interface DashboardShellProps {
   role: Role;
@@ -12,6 +13,7 @@ interface DashboardShellProps {
 
 export default function DashboardShell({ role, children }: DashboardShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  useRealtimeEvents(); // live notifications, payments and term changes
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -23,8 +25,8 @@ export default function DashboardShell({ role, children }: DashboardShellProps) 
   }, [menuOpen]);
 
   return (
-    <div className="flex min-h-screen bg-[#EDF0F6] text-[#14213D]">
-      <aside className="sticky top-0 hidden h-screen w-65 shrink-0 lg:block">
+    <div className="flex h-screen overflow-hidden bg-[#EDF0F6] text-[#14213D]">
+      <aside className="hidden w-65 shrink-0 lg:block">
         <AppSidebar role={role} />
       </aside>
 
@@ -41,9 +43,9 @@ export default function DashboardShell({ role, children }: DashboardShellProps) 
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <TopNav role={role} onMenuClick={() => setMenuOpen(true)} />
-        <main className="flex-1 px-4 py-4">{children}</main>
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ import { timetableSlotKeys } from "../utils";
 
 export const useTimetableSlotDay = (params?: { day?: string }) =>
   useQuery({
-    queryKey: timetableSlotKeys.list(params),
+    queryKey: timetableSlotKeys.myDay(params),
     queryFn: async (): Promise<TimetableSlotResponse[]> => {
       const { data } = await axiosInstance.get<TimetableSlotResponse[]>(apiPath(`/timetable/me`), {
         params: toQueryParams(params),

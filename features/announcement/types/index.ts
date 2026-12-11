@@ -1,8 +1,23 @@
 // Announcement: every type this feature exposes, plus the enums it owns.
 
 /** AnnouncementAudience */
-export type AnnouncementAudience = "ALL" | "STUDENT" | "TEACHER";
-export const AnnouncementAudience_VALUES = ["ALL", "STUDENT", "TEACHER"] as const;
+export type AnnouncementAudience = "ALL" | "STUDENT" | "TEACHER" | "SPECIFIC";
+export const AnnouncementAudience_VALUES = ["ALL", "STUDENT", "TEACHER", "SPECIFIC"] as const;
+
+/** A person an announcement is addressed to (audience SPECIFIC). */
+export interface AnnouncementRecipient {
+  id: number;
+  fullName?: string;
+  role?: "STUDENT" | "TEACHER" | "ADMIN" | "IT_SUPPORT";
+}
+
+/** A ready-made set of people: a class, a subject's teachers, ... */
+export interface AnnouncementGroup {
+  key: string;
+  label: string;
+  kind: "CLASS_STUDENTS" | "CLASS_TEACHERS" | "SUBJECT_TEACHERS" | "DEPARTMENT_TEACHERS";
+  members: AnnouncementRecipient[];
+}
 
 /** AnnouncementRequest: Request body — @NotNull / @NotBlank fields are required */
 export interface AnnouncementRequest {
@@ -11,6 +26,8 @@ export interface AnnouncementRequest {
   audience?: AnnouncementAudience;
   eventAt?: string;
   createdById?: number;
+  /** Required when audience is SPECIFIC. */
+  recipientIds?: number[];
 }
 
 /** AnnouncementResponse: Response shape — treat fields as possibly absent */
@@ -24,6 +41,7 @@ export interface AnnouncementResponse {
   eventAt?: string;
   createdById?: number;
   createdByName?: string;
+  recipients?: AnnouncementRecipient[];
 }
 
 /** AnnouncementSearchParams: Search filters — everything optional */

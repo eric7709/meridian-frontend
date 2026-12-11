@@ -6,7 +6,7 @@ import { portalKeys } from "../utils";
 
 export const usePortalAttendance = (params?: { termId?: number }) =>
   useQuery({
-    queryKey: portalKeys.list(params),
+    queryKey: portalKeys.attendance(params),
     queryFn: async (): Promise<AttendanceSummary> => {
       const { data } = await axiosInstance.get<AttendanceSummary>(
         apiPath(`/students/me/attendance/summary`),

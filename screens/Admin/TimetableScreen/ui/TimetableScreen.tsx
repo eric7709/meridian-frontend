@@ -1,158 +1,27 @@
-// screens/Admin/TimetableScreen/ui/TimetableScreen.tsx
 'use client';
-
-import { useMemo, useState } from 'react';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import {useMemo,useState} from 'react';
+import {useRouter,usePathname,useSearchParams} from 'next/navigation';
 import TimetableHeader from './TimetableHeader';
 import TimetableSlotFormModal from './TimetableSlotFormModal';
 import TimetableDayColumns from './TimetableDayColumns';
-import { ClassRoom, DayOfWeek, TimetableSlotResponse } from '@/features';
-
-// ───────────────────────────────────────────────────────────
-// Dummy data — replace with API calls
-// ───────────────────────────────────────────────────────────
-const base = {
-  createdAt: '2026-09-01T08:00:00',
-  updatedAt: '2026-09-10T10:30:00',
-  sessionId: 1,
-  sessionLabel: '2026/2027',
-};
-
-const CLASSES: ClassRoom[] = [
-  { ...base, id: 1, name: 'SS1 A', level: 'SS1', arm: 'A', formTeacherId: 11, formTeacherName: 'Mr. Eze' },
-  { ...base, id: 2, name: 'SS1 B', level: 'SS1', arm: 'B', formTeacherId: 12, formTeacherName: 'Mrs. Okoro' },
-  { ...base, id: 3, name: 'SS2 A', level: 'SS2', arm: 'A', formTeacherId: 13, formTeacherName: 'Mr. O. Adeyemi' },
-  { ...base, id: 4, name: 'SS2 B', level: 'SS2', arm: 'B', formTeacherId: null, formTeacherName: null },
-  { ...base, id: 5, name: 'SS3 A', level: 'SS3', arm: 'A', formTeacherId: 14, formTeacherName: 'Mrs. C. Belo' },
-];
-
-const SESSIONS = [
-  { value: 's1', label: '2026/2027' },
-  { value: 's2', label: '2025/2026' },
-];
-
-const TERMS = [
-  { value: '1', label: 'First Term' },
-  { value: '2', label: 'Second Term' },
-  { value: '3', label: 'Third Term' },
-];
-
-const TEACHERS = [
-  { value: 't1', label: 'Mr. O. Adeyemi' },
-  { value: 't2', label: 'Mrs. C. Belo' },
-  { value: 't3', label: 'Mr. Eze' },
-  { value: 't4', label: 'Ms. Nwosu' },
-  { value: 't5', label: 'Mrs. Okoro' },
-  { value: 't6', label: 'Mr. Ibrahim' },
-];
-
-const ALL_SLOTS: TimetableSlotResponse[] = [
-  { id: 1, dayOfWeek: 'MONDAY',    startTime: '08:00', endTime: '09:30', room: 'Room 12', assignmentId: 1, termId: 1, teacherName: 'Mr. O. Adeyemi', subjectName: 'Mathematics',   className: 'SS2 A' },
-  { id: 2, dayOfWeek: 'MONDAY',    startTime: '10:00', endTime: '11:30', room: 'Room 12', assignmentId: 2, termId: 1, teacherName: 'Mr. O. Adeyemi', subjectName: 'Further Maths', className: 'SS2 A' },
-  { id: 3, dayOfWeek: 'TUESDAY',   startTime: '08:00', endTime: '09:30', room: 'Room 12', assignmentId: 3, termId: 1, teacherName: 'Mrs. C. Belo',   subjectName: 'English',       className: 'SS2 A' },
-  { id: 4, dayOfWeek: 'WEDNESDAY', startTime: '10:00', endTime: '11:30', room: 'Lab 2',   assignmentId: 4, termId: 1, teacherName: 'Mr. Eze',        subjectName: 'Physics',       className: 'SS2 B' },
-  { id: 5, dayOfWeek: 'THURSDAY',  startTime: '08:00', endTime: '09:30', room: 'Room 07', assignmentId: 5, termId: 1, teacherName: 'Ms. Nwosu',      subjectName: 'Chemistry',     className: 'SS2 A' },
-];
-
-// ───────────────────────────────────────────────────────────
-// Screen
-// ───────────────────────────────────────────────────────────
-export default function TimetableScreen() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  // ── Read filters from URL (IDs only) ─────────────────────
-  const selectedClassId   = Number(searchParams.get('class'))   || 3;
-  const selectedSessionId = searchParams.get('session')         || 's1';
-  const selectedTermId    = searchParams.get('term')            || '1';
-  const selectedTeacherId = searchParams.get('teacher')         || '';
-
-  // ── Write filters to URL ─────────────────────────────────
-  const updateQueryParams = (key: string, value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value === '') {
-      params.delete(key);
-    } else {
-      params.set(key, value);
-    }
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  };
-
-  // ── Modal state (local, not URL) ─────────────────────────
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingSlot, setEditingSlot] = useState<TimetableSlotResponse | null>(null);
-  const [preselectedDay, setPreselectedDay] = useState<DayOfWeek | null>(null);
-
-  const selectedClass = CLASSES.find((c) => c.id === selectedClassId)!;
-  const selectedTeacher = TEACHERS.find((t) => t.value === selectedTeacherId);
-
-  // ── Filter slots by class + term + (optional) teacher ───
-  const slotsForClass = useMemo(() => {
-    return ALL_SLOTS.filter((s) => {
-      const matchesClass = s.className === selectedClass.name;
-      const matchesTerm = String(s.termId) === selectedTermId;
-      const matchesTeacher = !selectedTeacher || s.teacherName === selectedTeacher.label;
-      // TODO: filter by session once TimetableSlotResponse carries sessionId
-      return matchesClass && matchesTerm && matchesTeacher;
-    });
-  }, [selectedClass.name, selectedTermId, selectedTeacher]);
-
-  // ── Modal handlers ──────────────────────────────────────
-  const openCreateForDay = (day: DayOfWeek) => {
-    setEditingSlot(null);
-    setPreselectedDay(day);
-    setIsModalOpen(true);
-  };
-
-  const openEdit = (slot: TimetableSlotResponse) => {
-    setEditingSlot(slot);
-    setPreselectedDay(null);
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setEditingSlot(null);
-    setPreselectedDay(null);
-  };
-
-  return (
-    <div className="min-h-full font-sans text-slate-800">
-      <div className="space-y-4">
-        <TimetableHeader
-          classes={CLASSES}
-          selectedClassId={selectedClassId}
-          onClassChange={(id) => updateQueryParams('class', String(id))}
-          sessions={SESSIONS}
-          selectedSessionId={selectedSessionId}
-          onSessionChange={(val) => updateQueryParams('session', val)}
-          terms={TERMS}
-          selectedTermId={selectedTermId}
-          onTermChange={(val) => updateQueryParams('term', val)}
-          teachers={TEACHERS}
-          selectedTeacherId={selectedTeacherId}
-          onTeacherChange={(val) => updateQueryParams('teacher', val)}
-        />
-
-        <div className="rounded-xl border border-[#E6E9F0] bg-white p-4 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
-          <TimetableDayColumns
-            slots={slotsForClass}
-            onAddSlot={openCreateForDay}
-            onEditSlot={openEdit}
-          />
-        </div>
-      </div>
-
-      {isModalOpen && (
-        <TimetableSlotFormModal
-          slot={editingSlot}
-          preselectedDay={preselectedDay}
-          termId={Number(selectedTermId)}
-          selectedClassName={selectedClass.name}
-          onClose={closeModal}
-        />
-      )}
-    </div>
-  );
+import {useSearchClassRooms} from '@/features/classroom/hooks';
+import {useSearchAcademicSessions} from '@/features/academicSession/hooks';
+import {useSearchTerms} from '@/features/term/hooks';
+import {useSearchStaff} from '@/features/staff/hooks';
+import {useSearchTeachingAssignments} from '@/features/teachingAssignment/hooks';
+import {useTimetableSlotForClass,useCreateTimetableSlot,useUpdateTimetableSlot} from '@/features/timetableSlot/hooks';
+import type {DayOfWeek,TimetableSlotResponse,ClassRoom} from '@/features/timetableSlot/types';
+import type {ClassRoomResponse} from '@/features/classroom/types';
+export default function TimetableScreen(){
+ const router=useRouter(),pathname=usePathname(),params=useSearchParams();
+ const classQuery=useSearchClassRooms({page:1,limit:100});const sessionQuery=useSearchAcademicSessions({page:1,limit:100});const teacherQuery=useSearchStaff({staffRole:'TEACHER',page:1,limit:100});const termQuery=useSearchTerms({page:1,limit:100});
+ const classes=classQuery.data?.data??[];const sessions=sessionQuery.data?.data??[];const selectedClassId=Number(params.get('class'))||classes[0]?.id||0;const selectedSessionId=Number(params.get('sessionId'))||sessions.find(s=>s.isCurrent)?.id||sessions[0]?.id||0;const terms=(termQuery.data?.data??[]).filter(t=>t.sessionId===selectedSessionId);const selectedTermId=Number(params.get('termId'))||terms.find(t=>t.isActive)?.id||terms[0]?.id||0;const selectedTeacherId=params.get('teacherId')||'';
+ const slotsQuery=useTimetableSlotForClass(selectedClassId||undefined,{termId:selectedTermId||undefined});const assignmentQuery=useSearchTeachingAssignments({classRoomId:selectedClassId||undefined,sessionId:selectedSessionId||undefined,page:1,limit:100});const create=useCreateTimetableSlot();const update=useUpdateTimetableSlot();
+ const [isModalOpen,setIsModalOpen]=useState(false);const [editingSlot,setEditingSlot]=useState<TimetableSlotResponse|null>(null);const [preselectedDay,setPreselectedDay]=useState<DayOfWeek|null>(null);
+ const updateParam=(key:string,value:string)=>{const next=new URLSearchParams(params.toString());if(value)next.set(key,value);else next.delete(key);router.replace(`${pathname}?${next.toString()}`,{scroll:false});};
+ const mappedClasses:ClassRoom[] = classes.filter((c):c is ClassRoomResponse&{id:number;name:string;level:ClassRoom['level']}=>Boolean(c.id&&c.name&&c.level)).map(c=>({id:c.id,createdAt:c.createdAt||'',updatedAt:c.updatedAt||'',name:c.name,level:c.level,arm:c.arm||'',formTeacherId:c.formTeacherId??null,sessionId:c.sessionId??selectedSessionId,sessionLabel:c.sessionLabel||'',formTeacherName:c.formTeacherName??null}));
+ const sessionOptions=sessions.filter(s=>s.id).map(s=>({value:String(s.id),label:s.label||`Session ${s.id}`}));const termOptions=terms.filter(t=>t.id).map(t=>({value:String(t.id),label:t.name==='FIRST'?'First Term':t.name==='SECOND'?'Second Term':'Third Term'}));const teachers=(teacherQuery.data?.data??[]).filter(t=>t.id).map(t=>({value:String(t.id),label:t.userFullName||t.staffNo||`Teacher ${t.id}`}));
+ const selectedClass=mappedClasses.find(c=>c.id===selectedClassId);const slots=useMemo(()=>{const list=slotsQuery.data??[];const selectedTeacher=teachers.find(t=>t.value===selectedTeacherId);return selectedTeacher?list.filter(s=>s.teacherName===selectedTeacher.label):list;},[slotsQuery.data,selectedTeacherId,teachers]);
+ const save=async(payload:{assignmentId:number;termId:number;dayOfWeek:DayOfWeek;startTime:string;endTime:string;room?:string;replaceConflict?:boolean})=>{if(editingSlot?.id)await update.mutateAsync({id:editingSlot.id,payload});else await create.mutateAsync(payload);setIsModalOpen(false);setEditingSlot(null);};
+ return <div className="min-h-full space-y-4 font-sans text-slate-800"><TimetableHeader classes={mappedClasses} selectedClassId={selectedClassId} onClassChange={id=>updateParam('class',String(id))} sessions={sessionOptions} selectedSessionId={String(selectedSessionId||'')} onSessionChange={v=>updateParam('sessionId',v)} terms={termOptions} selectedTermId={String(selectedTermId||'')} onTermChange={v=>updateParam('termId',v)} teachers={teachers} selectedTeacherId={selectedTeacherId} onTeacherChange={v=>updateParam('teacherId',v)}/>{(slotsQuery.error||assignmentQuery.error)&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-700">{((slotsQuery.error||assignmentQuery.error) as Error).message||'Unable to load timetable data.'}</p>}<div className="rounded-xl border border-[#E6E9F0] bg-white p-4 shadow-sm">{slotsQuery.isLoading?<p className="p-8 text-center text-sm text-slate-500">Loading timetable…</p>:!selectedClassId||!selectedTermId?<p className="p-8 text-center text-sm text-slate-500">Select a class, session and term to view its timetable.</p>:<TimetableDayColumns slots={slots} onAddSlot={day=>{setEditingSlot(null);setPreselectedDay(day);setIsModalOpen(true)}} onEditSlot={slot=>{setEditingSlot(slot);setPreselectedDay(null);setIsModalOpen(true)}}/>}</div>{isModalOpen&&<TimetableSlotFormModal slot={editingSlot} preselectedDay={preselectedDay} termId={selectedTermId} selectedClassName={selectedClass?.name||'Selected class'} assignments={assignmentQuery.data?.data??[]} busy={create.isPending||update.isPending} onSave={save} onClose={()=>{setIsModalOpen(false);setEditingSlot(null)}}/>}</div>;
 }

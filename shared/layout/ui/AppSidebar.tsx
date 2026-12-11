@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LogOut, HelpCircle } from 'lucide-react';
 import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
+import { Building2, ShieldCheck } from 'lucide-react';
 import { NAV_ITEMS } from '../utils/navItems';
-import { PORTAL_LABEL, HELP_ROUTE } from '@/screens/AuthScreens/utils/authContent';
+import { SCHOOL_NAME, SCHOOL_SHORT_NAME, PORTAL_LABEL, HELP_ROUTE } from '@/screens/AuthScreens/utils/authContent';
 import { Role } from '@/features';
 
 interface AppSidebarProps {
@@ -19,6 +20,7 @@ const ITEM_CLASS =
 
 export default function AppSidebar({ role, onNavigate }: AppSidebarProps) {
   const pathname = usePathname();
+  const isSuper = useAuthStore((s) => (s.user as { superAdmin?: boolean } | null)?.superAdmin);
   const router = useRouter();
   const clearUser = useAuthStore((state) => state.clearUser);
 
@@ -35,11 +37,11 @@ export default function AppSidebar({ role, onNavigate }: AppSidebarProps) {
       <div className="flex h-[65px] shrink-0 items-center px-6 border-b border-white/5">
         <div className="flex items-center gap-2.5">
           <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[#2F5BEA] text-[10px] font-black text-white shadow-sm">
-            B
+            MIS
           </div>
           <div className="flex flex-col">
-            <span className="text-[13px] font-bold text-white tracking-wide leading-none">
-              BOPTON
+            <span className="text-[12px] font-bold text-white tracking-wide leading-tight" title={SCHOOL_NAME}>
+              {SCHOOL_SHORT_NAME}
             </span>
             <span className="text-[9px] font-medium text-[#5B6B8A] mt-0.5">
               {PORTAL_LABEL[role]}
@@ -56,7 +58,10 @@ export default function AppSidebar({ role, onNavigate }: AppSidebarProps) {
         </div>
 
         <div className="space-y-0.5">
-          {NAV_ITEMS[role].map((item) => {
+          {[...(isSuper ? [
+            { label: 'Branches', href: '/superadmin', icon: Building2 },
+            { label: 'Administrators', href: '/superadmin/administrators', icon: ShieldCheck },
+          ] : []), ...NAV_ITEMS[role]].map((item) => {
             const active = pathname === item.href;
             const Icon = item.icon;
 

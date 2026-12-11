@@ -1,6 +1,6 @@
 // screens/authPages/utils/mapUser.ts
 import type { UserResponse } from '@/features/user/types';
-import { AuthUser } from '@/screens/AuthScreens/utils/authTypes';
+import type { AuthUser } from '@/features/user';
 
 export function toAuthUser(response: UserResponse): AuthUser {
   // ✅ Fail loudly if the backend sends bad data
@@ -21,6 +21,7 @@ export function toAuthUser(response: UserResponse): AuthUser {
     id: String(response.id),
     fullName: response.fullName,
     email: response.email,
-    role: response.role,
+    role: (response.role as string) === 'SUPERADMIN' ? 'ADMIN' : response.role,
+    ...((response.role as string) === 'SUPERADMIN' && { superAdmin: true }),
   };
 }

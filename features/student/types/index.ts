@@ -8,6 +8,21 @@ export const Gender_VALUES = ["MALE", "FEMALE"] as const;
 export type StudentStatus = "ACTIVE" | "SUSPENDED" | "GRADUATED";
 export const StudentStatus_VALUES = ["ACTIVE", "SUSPENDED", "GRADUATED"] as const;
 
+/** GuardianTitle */
+export type GuardianTitle = "FATHER" | "MOTHER" | "GUARDIAN";
+export const GuardianTitle_VALUES = ["FATHER", "MOTHER", "GUARDIAN"] as const;
+
+/** One parent or guardian of a student. */
+export interface Guardian {
+  id?: number;
+  title?: GuardianTitle;
+  fullName?: string;
+  phone?: string;
+  email?: string;
+  occupation?: string;
+  address?: string;
+}
+
 /** StudentRequest: Request body — @NotNull / @NotBlank fields are required */
 export interface StudentRequest {
   studentNo?: string;
@@ -39,6 +54,20 @@ export interface StudentResponse {
   currentClassName?: string;
   userEmail?: string;
   imageUrl?: string;
+  admissionYear?: number;
+  departmentId?: number;
+  departmentName?: string;
+  departmentCode?: string;
+  nationality?: string;
+  stateOfOrigin?: string;
+  lgaOfOrigin?: string;
+  religion?: string;
+  homeAddress?: string;
+  bloodGroup?: string;
+  genotype?: string;
+  medicalNotes?: string;
+  previousSchool?: string;
+  guardians?: Guardian[];
 }
 
 /** StudentResults: Response shape — treat fields as possibly absent */
@@ -64,6 +93,7 @@ export interface StudentSearchParams {
 
 /** StudentSubjectScore: Response shape — treat fields as possibly absent */
 export interface StudentSubjectScore {
+  subjectId?: number;
   subjectName?: string;
   subjectCode?: string;
   ca?: number;

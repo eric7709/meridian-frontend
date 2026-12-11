@@ -1,56 +1,8 @@
-export default function SettingsAcademic() {
-  return (
-    <div className="p-6">
-      <div className="mb-6 border-b border-[#E6E9F0] pb-4">
-        <h2 className="text-[16px] font-bold text-[#14213D]">Academic Configuration</h2>
-        <p className="text-[12px] text-[#8A94A6]">Manage the active session and term settings for the entire school.</p>
-      </div>
-
-      <form className="space-y-5 max-w-2xl">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div>
-            <label className="mb-1.5 block text-[12px] font-bold text-[#14213D]">Current Academic Session</label>
-            <select className="h-9 w-full rounded-lg border border-[#E6E9F0] bg-white px-3 text-[13px] text-[#14213D] outline-none transition-all focus:border-[#2F5BEA] focus:ring-2 focus:ring-[#2F5BEA]/20">
-              <option>2026/2027</option>
-              <option>2025/2026</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1.5 block text-[12px] font-bold text-[#14213D]">Current Active Term</label>
-            <select className="h-9 w-full rounded-lg border border-[#E6E9F0] bg-white px-3 text-[13px] text-[#14213D] outline-none transition-all focus:border-[#2F5BEA] focus:ring-2 focus:ring-[#2F5BEA]/20">
-              <option>First Term</option>
-              <option>Second Term</option>
-              <option>Third Term</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="space-y-3 pt-2">
-          <label className="flex items-center gap-2.5 cursor-pointer">
-            <input type="checkbox" defaultChecked className="h-4 w-4 rounded border-[#C9D1E3] text-[#2F5BEA] focus:ring-[#2F5BEA]" />
-            <span className="text-[13px] font-medium text-[#14213D]">Allow Teachers to submit results</span>
-          </label>
-          
-          <label className="flex items-center gap-2.5 cursor-pointer">
-            <input type="checkbox" defaultChecked className="h-4 w-4 rounded border-[#C9D1E3] text-[#2F5BEA] focus:ring-[#2F5BEA]" />
-            <span className="text-[13px] font-medium text-[#14213D]">Allow Students to view published results</span>
-          </label>
-          
-          <label className="flex items-center gap-2.5 cursor-pointer">
-            <input type="checkbox" className="h-4 w-4 rounded border-[#C9D1E3] text-[#2F5BEA] focus:ring-[#2F5BEA]" />
-            <span className="text-[13px] font-medium text-[#14213D]">Lock all historical results (Read-only mode)</span>
-          </label>
-        </div>
-
-        <div className="flex items-center justify-end gap-3 border-t border-[#E6E9F0] pt-5 mt-6">
-          <button type="button" className="rounded-lg border border-[#E6E9F0] bg-white px-4 py-2 text-[12px] font-semibold text-[#5B6475] shadow-sm hover:bg-slate-50">
-            Cancel
-          </button>
-          <button type="submit" className="rounded-lg bg-[#2F5BEA] px-4 py-2 text-[12px] font-bold text-white shadow-sm hover:bg-[#2348c5]">
-            Update Academic Settings
-          </button>
-        </div>
-      </form>
-    </div>
-  );
-}
+'use client';
+import {useEffect,useMemo,useState} from 'react';
+import {useSearchAcademicSessions} from '@/features/academicSession/hooks/useSearchAcademicSessions';
+import {useUpdateAcademicSession} from '@/features/academicSession/hooks/useUpdateAcademicSession';
+import {useSearchTerms} from '@/features/term/hooks/useSearchTerms';
+import {useUpdateTerm} from '@/features/term/hooks/useUpdateTerm';
+import StartNextTermCard from './StartNextTermCard';
+export default function SettingsAcademic(){const sessionsQuery=useSearchAcademicSessions({page:1,limit:100});const sessions=sessionsQuery.data?.data??[];const [sessionId,setSessionId]=useState('');const [termId,setTermId]=useState('');const [allowTeacher,setAllowTeacher]=useState(true);const [allowStudent,setAllowStudent]=useState(false);const [locked,setLocked]=useState(false);const [message,setMessage]=useState('');const [error,setError]=useState('');const termsQuery=useSearchTerms({page:1,limit:100});const terms=useMemo(()=>termsQuery.data?.data.filter(t=>t.sessionId===Number(sessionId))??[],[termsQuery.data,sessionId]);const updateSession=useUpdateAcademicSession();const updateTerm=useUpdateTerm();useEffect(()=>{if(!sessionId&&sessions.length){const current=sessions.find(s=>s.isCurrent)||sessions[0];setSessionId(String(current.id));}},[sessions,sessionId]);useEffect(()=>{if(terms.length){const active=terms.find(t=>t.isActive)||terms[0];setTermId(String(active.id));setAllowTeacher(active.allowTeacherSubmission??true);setAllowStudent(active.allowStudentView??false);setLocked(active.isLocked??false);}else setTermId('');},[terms]);const save=async(e:React.FormEvent)=>{e.preventDefault();const session=sessions.find(s=>s.id===Number(sessionId));const term=terms.find(t=>t.id===Number(termId));if(!session?.id||!term?.id){setError('Select a valid session and term.');return;}setError('');setMessage('');try{await Promise.all(sessions.filter(s=>s.id).map(s=>updateSession.mutateAsync({id:s.id!,payload:{label:s.label,startDate:s.startDate,endDate:s.endDate,isCurrent:s.id===session.id}})));await Promise.all(terms.filter(t=>t.id).map(t=>updateTerm.mutateAsync({id:t.id!,payload:{name:t.name,isActive:t.id===term.id,allowTeacherSubmission:t.id===term.id?allowTeacher:false,allowStudentView:t.id===term.id?allowStudent:false,isLocked:t.id===term.id?locked:true,sessionId:t.sessionId}})));setMessage('Academic session and active-term settings saved.');}catch(err){setError((err as Error).message||'Unable to update academic settings.');}};const busy=updateSession.isPending||updateTerm.isPending;return <div className="space-y-6 p-6"><div className="border-b border-[#E6E9F0] pb-4"><h2 className="text-base font-bold text-[#14213D]">Academic Configuration</h2><p className="text-xs text-[#8A94A6]">Set the current academic session and active term using saved school records.</p></div><StartNextTermCard/><form onSubmit={save} className="space-y-5 rounded-xl border border-[#E6E9F0] p-5"><div className="grid gap-4 sm:grid-cols-2"><label className="text-xs font-bold text-[#14213D]">Current academic session<select value={sessionId} onChange={e=>setSessionId(e.target.value)} disabled={sessionsQuery.isLoading} className="mt-1.5 h-10 w-full rounded-lg border border-[#E6E9F0] bg-white px-3 text-xs">{sessions.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label><label className="text-xs font-bold text-[#14213D]">Current active term<select value={termId} onChange={e=>setTermId(e.target.value)} disabled={termsQuery.isLoading||!terms.length} className="mt-1.5 h-10 w-full rounded-lg border border-[#E6E9F0] bg-white px-3 text-xs">{terms.map(t=><option key={t.id} value={t.id}>{t.name==='FIRST'?'First Term':t.name==='SECOND'?'Second Term':'Third Term'}</option>)}</select></label></div><div className="space-y-3 border-t border-[#E6E9F0] pt-4"><label className="flex items-center gap-2.5 text-xs"><input type="checkbox" checked={allowTeacher} onChange={e=>setAllowTeacher(e.target.checked)} className="h-4 w-4"/>Allow teachers to submit results for the active term</label><label className="flex items-center gap-2.5 text-xs"><input type="checkbox" checked={allowStudent} onChange={e=>setAllowStudent(e.target.checked)} className="h-4 w-4"/>Allow students to view published results for the active term</label><label className="flex items-center gap-2.5 text-xs"><input type="checkbox" checked={locked} onChange={e=>setLocked(e.target.checked)} className="h-4 w-4"/>Lock the active term</label></div>{(sessionsQuery.error||termsQuery.error)&&<p role="alert" className="text-xs text-red-600">Unable to load academic configuration.</p>}{error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-700">{error}</p>}{message&&<p className="rounded-lg bg-green-50 p-3 text-xs text-green-700">{message}</p>}<div className="flex justify-end border-t border-[#E6E9F0] pt-4"><button disabled={busy||!sessions.length||!terms.length} className="rounded-lg bg-[#2F5BEA] px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{busy?'Saving…':'Save academic settings'}</button></div></form></div>}

@@ -1,11 +1,11 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Loader2, Trash2, X } from 'lucide-react';
-import type { Department } from '../utils/types';
+import type { DepartmentResponse } from '@/features/department';
 
 interface DepartmentDeleteModalProps {
-  department: Department;
+  department: DepartmentResponse;
   onClose: () => void;
   onConfirm: (id: number) => Promise<void> | void;
 }
@@ -36,7 +36,7 @@ export default function DepartmentDeleteModal({
     if (isDeleting) return;
     setIsDeleting(true);
     try {
-      await onConfirm(department.id);
+      await onConfirm(department.id as number);
     } finally {
       setIsDeleting(false);
     }
@@ -74,12 +74,12 @@ export default function DepartmentDeleteModal({
 
           <div className="flex items-center gap-3 rounded-lg border border-[#E6E9F0] bg-[#F8F9FA] p-3.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F0F4FF] text-[11px] font-bold text-[#2F5BEA]">
-              {department.code}
+              {(department.name ?? '?').slice(0, 3).toUpperCase()}
             </div>
             <div className="min-w-0">
               <p className="truncate text-[13px] font-semibold text-[#14213D]">{department.name}</p>
               <p className="mt-0.5 truncate text-[11px] text-[#8A94A6]">
-                {department.teacherCount} teachers · {department.subjectCount} subjects · {department.studentCount} students
+                {department.headStaffName ? `Head: ${department.headStaffName}` : 'No head assigned'}
               </p>
             </div>
           </div>

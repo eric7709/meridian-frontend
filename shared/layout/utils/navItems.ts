@@ -16,6 +16,8 @@ import {
   School,
   Building2,
   UserPlus,
+  Wallet,
+  Megaphone,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -29,6 +31,7 @@ export const NAV_ITEMS: Record<Role, NavItem[]> = {
     { label: 'Dashboard',    href: '/teacher/dashboard', icon: LayoutDashboard },
     { label: 'My subjects',  href: '/teacher/subjects',  icon: FileText },
     { label: 'My students',  href: '/teacher/students',  icon: Users },
+    { label: 'Attendance',   href: '/teacher/attendance', icon: Users },
     { label: 'Timetable',    href: '/teacher/timetable', icon: Calendar },
     { label: 'Results',      href: '/teacher/results',   icon: BarChart3 },
   ],
@@ -36,7 +39,9 @@ export const NAV_ITEMS: Record<Role, NavItem[]> = {
   STUDENT: [
     { label: 'Dashboard', href: '/student/dashboard', icon: LayoutDashboard },
     { label: 'Results',   href: '/student/results',   icon: BarChart3 },
+    { label: 'Subject registration', href: '/student/subject-selection', icon: BookOpen },
     { label: 'Profile',   href: '/student/profile',   icon: User },
+    { label: 'School fees', href: '/student/fees', icon: Wallet },
   ],
 
   ADMIN: [
@@ -47,18 +52,25 @@ export const NAV_ITEMS: Record<Role, NavItem[]> = {
     { label: 'Enrollment',         href: '/admin/enrollment',    icon: UserPlus },
     { label: 'Student Directory',  href: '/admin/students',      icon: Users },
     { label: 'Staff Directory',    href: '/admin/staff',         icon: Shield },
+    { label: 'Prefects',           href: '/admin/prefects',      icon: Users },
+    { label: 'Fee Management',     href: '/admin/fees',          icon: Wallet },
 
     // Academic setup
     { label: 'Classrooms',         href: '/admin/classrooms',    icon: School },
     { label: 'Departments',        href: '/admin/departments',   icon: Building2 },
     { label: 'Subjects',           href: '/admin/subjects',      icon: BookOpen },
+    { label: 'Class Subject Setup', href: '/admin/class-subjects', icon: BookOpen },
     { label: 'Assign Staffs',      href: '/admin/assign-staffs', icon: FileText },
     { label: 'Timetable',          href: '/admin/timetable',     icon: Calendar },
 
     // Results
     { label: 'Results Portal',     href: '/admin/results',       icon: Database },
 
+    // Communication
+    { label: 'Announcements',      href: '/admin/announcements', icon: Megaphone },
+
     // System
+    { label: 'My Profile',         href: '/admin/profile',       icon: User },
     { label: 'System Settings',    href: '/admin/settings',      icon: Settings },
   ],
 

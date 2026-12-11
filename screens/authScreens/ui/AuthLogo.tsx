@@ -14,7 +14,7 @@ export default function AuthLogo({ tone = 'dark' }: AuthLogoProps) {
           isLight ? 'bg-white text-[#14213D] shadow-lg shadow-black/10' : 'bg-[#14213D] text-white'
         }`}
       >
-        BI
+        MIS
       </div>
       <div className="flex flex-col">
         <span
@@ -22,7 +22,7 @@ export default function AuthLogo({ tone = 'dark' }: AuthLogoProps) {
             isLight ? 'text-white' : 'text-[#14213D]'
           }`}
         >
-          Meridian Internal
+          {SCHOOL_NAME}
         </span>
         <span
           className={`text-[11px] font-medium uppercase tracking-wider ${

@@ -1,42 +1,59 @@
-export default function TermBreakdown() {
+import { FileText } from 'lucide-react';
+import type { StudentTermResult } from '@/features/student/types';
+import GradeChip from '../../shared/ui/GradeChip';
+import Panel from '../../shared/ui/Panel';
+import { termLabel } from '../../shared/utils/format';
+
+export default function TermBreakdown({ term }: { term: StudentTermResult }) {
+  const subjects = term.subjects ?? [];
   return (
-    <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
-      <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-[14px] font-bold text-[#14213D]">First Term · 2026/27</h2>
-      </div>
+    <Panel
+      title={termLabel(term.term)}
+      subtitle={
+        term.average != null
+          ? `Average ${Number(term.average).toFixed(1)}%${term.classPosition ? ` · Position ${term.classPosition}${term.classSize ? ` of ${term.classSize}` : ''}` : ''}`
+          : undefined
+      }
+      icon={FileText}
+      flush
+    >
+      {subjects.length === 0 ? (
+        <p className="px-5 pb-6 text-center text-[12px] text-[#8A94A6]">No subject scores recorded for this term.</p>
+      ) : (
+        <div className="overflow-x-auto border-t border-[#E6E9F0]">
+          <table className="w-full text-left text-[13px] text-[#5B6475]">
+            <thead className="border-b border-[#E6E9F0] bg-[#F8F9FA] text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">
+              <tr>
+                <th scope="col" className="px-5 py-3">Subject</th>
+                <th scope="col" className="px-3 py-3 text-right">CA</th>
+                <th scope="col" className="px-3 py-3 text-right">Exam</th>
+                <th scope="col" className="px-3 py-3 text-right">Total</th>
+                <th scope="col" className="px-3 py-3">Grade</th>
+                <th scope="col" className="px-5 py-3">Remark</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F0F2F5]">
+              {subjects.map((s, i) => (
+                <tr key={`${s.subjectCode ?? s.subjectName}-${i}`} className="transition hover:bg-slate-50/50">
+                  <td className="px-5 py-3 font-semibold text-[#14213D]">{s.subjectName || '—'}</td>
+                  <td className="px-3 py-3 text-right tabular-nums">{s.ca ?? '—'}</td>
+                  <td className="px-3 py-3 text-right tabular-nums">{s.exam ?? '—'}</td>
+                  <td className="px-3 py-3 text-right font-bold tabular-nums text-[#14213D]">{s.total ?? '—'}</td>
+                  <td className="px-3 py-3"><GradeChip grade={s.grade} /></td>
+                  <td className="px-5 py-3 text-[12px]">{s.remark || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
-      <div className="space-y-5">
-        <div>
-          <div className="mb-1.5 flex items-center justify-between text-[12px]">
-            <span className="font-medium text-[#5B6475]">Continuous assessment</span>
-            <span className="font-bold text-[#14213D]">34 / 40</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F0F2F5]">
-            <div className="h-full rounded-full bg-[#2F5BEA]" style={{ width: `${(34/40)*100}%` }}></div>
-          </div>
+      {term.formTeacherRemark && (
+        <div className="border-t border-[#E6E9F0] bg-[#F8F9FA] px-5 py-4">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">Form teacher remark</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-[#5B6475]">{term.formTeacherRemark}</p>
         </div>
-
-        <div>
-          <div className="mb-1.5 flex items-center justify-between text-[12px]">
-            <span className="font-medium text-[#5B6475]">Exam</span>
-            <span className="font-bold text-[#14213D]">52 / 60</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F0F2F5]">
-            <div className="h-full rounded-full bg-[#2F5BEA]" style={{ width: `${(52/60)*100}%` }}></div>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-6 flex items-center justify-between rounded-lg bg-[#F8F9FA] p-4 border border-[#E6E9F0]">
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">Total</p>
-          <p className="text-xl font-extrabold text-[#14213D]">86 <span className="text-[12px] font-medium text-[#8A94A6]">/ 100</span></p>
-        </div>
-        <div className="text-right">
-          <p className="inline-flex items-center justify-center rounded bg-[#E8F5E9] px-2 py-0.5 text-[11px] font-bold text-[#2E7D32]">A1</p>
-          <p className="mt-1 text-[11px] font-medium text-[#8A94A6]">Excellent</p>
-        </div>
-      </div>
-    </div>
+      )}
+    </Panel>
   );
 }

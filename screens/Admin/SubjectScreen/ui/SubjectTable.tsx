@@ -1,11 +1,13 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
-import { MoreVertical, Eye, Edit2, Trash2, BookOpen } from 'lucide-react';
+import { MoreVertical, Eye, Edit2, Trash2, BookOpen, Loader2 } from 'lucide-react';
 import type { SubjectResponse } from '../utils/types';
 
 interface SubjectTableProps {
   subjects: SubjectResponse[];
+  isLoading?: boolean;
+  isError?: boolean;
   onViewClick: (s: SubjectResponse) => void;
   onEditClick: (s: SubjectResponse) => void;
   onDeleteClick: (s: SubjectResponse) => void;
@@ -13,11 +15,30 @@ interface SubjectTableProps {
 
 export default function SubjectTable({
   subjects,
+  isLoading,
+  isError,
   onViewClick,
   onEditClick,
   onDeleteClick,
 }: SubjectTableProps) {
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center gap-2 p-12 text-[13px] text-[#8A94A6]">
+        <Loader2 size={16} className="animate-spin" /> Loading subjects...
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="p-12 text-center">
+        <p className="text-[14px] font-semibold text-[#C62828]">Could not load subjects</p>
+        <p className="mt-1 text-[12px] text-[#8A94A6]">Check that the API is running, then refresh.</p>
+      </div>
+    );
+  }
 
   if (subjects.length === 0) {
     return (
@@ -26,7 +47,7 @@ export default function SubjectTable({
           <BookOpen size={22} className="text-[#2F5BEA]" />
         </div>
         <p className="mt-3 text-[14px] font-semibold text-[#14213D]">No subjects found</p>
-        <p className="mt-1 text-[12px] text-[#8A94A6]">Try adjusting your filters, or create a new subject.</p>
+        <p className="mt-1 text-[12px] text-[#8A94A6]">Try a different search or level, or create a new subject.</p>
       </div>
     );
   }
@@ -66,7 +87,7 @@ export default function SubjectTable({
                   {s.level}
                 </span>
               </td>
-              <td className="px-3 py-3 text-[12px]">{s.departmentName ?? `#${s.departmentId}`}</td>
+              <td className="px-3 py-3 text-[12px]">{s.departmentName ?? (s.departmentId ? `#${s.departmentId}` : '—')}</td>
               <td className="relative px-5 py-3 text-right">
                 <div className="flex items-center justify-end">
                   <button

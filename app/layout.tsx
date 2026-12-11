@@ -11,7 +11,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: { default: 'Meridian International Schools', template: '%s | Meridian' },
+  title: { default: 'Meridian International Schools', template: '%s | Meridian International Schools' },
   description: 'Results and records, in one place.',
 };
 

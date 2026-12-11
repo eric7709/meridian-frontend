@@ -1,29 +1,46 @@
+'use client';
+
 import { Megaphone } from 'lucide-react';
+import type { AnnouncementResponse } from '@/features/announcement/types';
+import Panel, { PanelState } from '../../shared/ui/Panel';
+import { formatDate } from '../../shared/utils/format';
 
-const announcements = [
-  { title: 'First Term Results Deadline', date: 'Today, 2:00 PM', content: 'All teachers must submit their scores by Friday. Late submissions will not be accepted.' },
-  { title: 'Staff Meeting', date: 'Friday, 3:00 PM', content: 'There will be a brief staff meeting in the main hall to discuss the upcoming parent-teacher conference.' },
-];
+interface DashboardAnnouncementsProps {
+  items: AnnouncementResponse[];
+  isLoading: boolean;
+  isError: boolean;
+}
 
-export default function DashboardAnnouncements() {
+export default function DashboardAnnouncements({
+  items,
+  isLoading,
+  isError,
+}: DashboardAnnouncementsProps) {
   return (
-    <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
-      <div className="mb-4 flex items-center gap-2">
-        <Megaphone size={16} className="text-[#2F5BEA]" />
-        <h2 className="text-[14px] font-bold text-[#14213D]">Announcements</h2>
-      </div>
-
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {announcements.map((ann, i) => (
-          <div key={i} className="rounded-lg border border-[#E6E9F0] bg-[#F8F9FA] p-4">
-            <div className="flex items-start justify-between gap-2 mb-2">
-              <p className="text-[13px] font-bold text-[#14213D]">{ann.title}</p>
-              <span className="text-[10px] font-bold text-[#F57F17] bg-[#FFF8E1] px-1.5 py-0.5 rounded">{ann.date}</span>
-            </div>
-            <p className="text-[12px] leading-relaxed text-[#5B6475]">{ann.content}</p>
-          </div>
-        ))}
-      </div>
-    </div>
+    <Panel title="Announcements" subtitle="From the school office" icon={Megaphone} flush>
+      {isLoading ? (
+        <PanelState kind="loading" rows={3} />
+      ) : isError ? (
+        <PanelState kind="error" title="Could not load announcements" />
+      ) : items.length === 0 ? (
+        <PanelState kind="empty" icon={Megaphone} title="No announcements" message="New notices will appear here." />
+      ) : (
+        <ul className="space-y-3" style={{ padding: '0 24px 24px' }}>
+          {items.map((item) => (
+            <li key={item.id} className="rounded-lg border border-[#E6E9F0] bg-[#F8F9FA] p-4">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="text-[13px] font-bold text-[#14213D]">{item.title}</h3>
+                {(item.eventAt || item.createdAt) && (
+                  <span className="shrink-0 rounded bg-[#FFF8E1] px-1.5 py-0.5 text-[10px] font-bold text-[#F57F17]">
+                    {formatDate(item.eventAt ?? item.createdAt)}
+                  </span>
+                )}
+              </div>
+              <p className="mt-1.5 line-clamp-3 text-[12px] leading-relaxed text-[#5B6475]">{item.content}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }

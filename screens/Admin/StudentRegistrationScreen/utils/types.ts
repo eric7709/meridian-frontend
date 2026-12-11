@@ -1,13 +1,34 @@
-﻿export interface StudentRegistrationForm {
+export type GuardianTitleValue = 'FATHER' | 'MOTHER' | 'GUARDIAN';
+
+export interface GuardianForm {
+  /** Local key only, so React can track rows while they are added and removed. */
+  key: string;
+  title: GuardianTitleValue;
+  fullName: string;
+  phone: string;
+  email: string;
+}
+
+export interface StudentRegistrationForm {
+  email: string;
   firstName: string;
-  lastName: string;
   middleName: string;
+  lastName: string;
   gender: 'male' | 'female' | '';
   dateOfBirth: string;
-  admissionNo: string;
-  guardianName: string;
-  guardianPhone: string;
-  guardianEmail: string;
-  guardianRelationship: string;
-  guardianAddress: string;
+  phone: string;
+  departmentId: string;
+  nationality: string;
+  stateOfOrigin: string;
+  lgaOfOrigin: string;
+  religion: string;
+  homeAddress: string;
+  bloodGroup: string;
+  genotype: string;
+  medicalNotes: string;
+  previousSchool: string;
+  guardians: GuardianForm[];
 }
+
+export type FormErrors = Record<string, string>;
+export type FieldChange = (field: keyof Omit<StudentRegistrationForm, 'guardians'>, value: string) => void;

@@ -91,9 +91,6 @@ export default function TimetableGrid({
                         <p className="text-[12px] font-bold text-[#14213D]">
                           {slot.subjectName}
                         </p>
-                        <p className="mt-0.5 text-[10px] font-semibold text-[#2F5BEA]">
-                          {slot.teacherName}
-                        </p>
                         {slot.room && (
                           <p className="mt-1 text-[10px] text-[#8A94A6]">
                             {slot.room}

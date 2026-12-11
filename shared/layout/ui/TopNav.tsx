@@ -1,13 +1,14 @@
 // shared/layout/ui/TopNav.tsx
 'use client';
 
-import { CalendarDays, Menu, Bell } from 'lucide-react';
+import { CalendarDays, Menu } from 'lucide-react';
+import NotificationBell from './NotificationBell';
+import BranchSwitcher from './BranchSwitcher';
+import { useActiveTerm } from '@/features/term/hooks/useStartTerm';
 import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
 import { PORTAL_LABEL, ROLE_LABEL } from '@/screens/AuthScreens/utils/authContent';
 import { Role } from '@/features';
 import { getInitials } from '../utils/userDisplay';
-
-const CURRENT_SESSION_LABEL = 'First Term · 2026/27';
 
 interface TopNavProps {
   role: Role;
@@ -16,6 +17,9 @@ interface TopNavProps {
 
 export default function TopNav({ role, onMenuClick }: TopNavProps) {
   const user = useAuthStore((state) => state.user);
+  const activeTerm = useActiveTerm().data;
+  const termName = activeTerm?.name ? `${activeTerm.name.charAt(0)}${activeTerm.name.slice(1).toLowerCase()} Term` : null;
+  const termLabel = termName ? `${termName} · ${activeTerm?.sessionLabel ?? ''}`.trim() : 'No active term';
 
   const firstName = user?.fullName.split(' ')[0] ?? 'User';
   const displayRole = ROLE_LABEL[role];
@@ -53,17 +57,13 @@ export default function TopNav({ role, onMenuClick }: TopNavProps) {
         
         <div className="hidden items-center gap-1.5 rounded-md bg-[#F4F6FB] px-2.5 py-1.5 text-[11px] font-semibold text-[#2F5BEA] md:flex">
           <CalendarDays size={13} aria-hidden="true" />
-          {CURRENT_SESSION_LABEL}
+          {termLabel}
         </div>
 
         <div className="hidden h-5 w-px bg-[#E6E9F0] md:block" />
 
-        {(role === 'TEACHER' || role === 'ADMIN' || role === 'IT_SUPPORT') && (
-          <button className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#5B6475] transition-colors hover:bg-[#F4F5F7]">
-            <Bell size={18} />
-            <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#FF4D4D] ring-2 ring-white"></span>
-          </button>
-        )}
+        {(user as { superAdmin?: boolean } | null)?.superAdmin && <BranchSwitcher />}
+        <NotificationBell />
 
         <button className="flex items-center gap-2.5 rounded-full pl-1 pr-1 sm:pr-2 transition-colors hover:bg-[#F8F9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]">
           <div className="hidden text-right text-[12px] leading-tight sm:block">

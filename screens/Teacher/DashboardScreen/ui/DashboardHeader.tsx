@@ -1,31 +1,34 @@
+'use client';
+
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
+import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
+import PageHeader, { primaryButton } from '../../shared/ui/PageHeader';
+import { greeting } from '../../shared/utils/format';
 
 export default function DashboardHeader() {
+  const user = useAuthStore((state) => state.user);
+  // Date-dependent text is set after mount so server and client markup agree.
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => setNow(new Date()), []);
+
+  const firstName = user?.fullName?.split(' ')[0];
+  const title = now ? `${greeting(now)}${firstName ? `, ${firstName}` : ''}` : 'Teacher Dashboard';
+  const dateLine = now
+    ? now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+    : 'Your classes, result sheets and announcements.';
+
   return (
-    <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        
-        <div>
-          <h1 className="text-[24px] font-extrabold tracking-tight text-[#14213D]">
-            Teacher Dashboard
-          </h1>
-          <p className="mt-1 text-[13px] text-[#5B6475]">
-            Here is an overview of your classes and pending tasks for this term.
-          </p>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2.5">
-          <Link 
-            href="/teacher/subjects"
-            className="flex items-center gap-1.5 rounded-lg bg-[#2F5BEA] px-3.5 py-1.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#2348c5]"
-          >
-            <Plus size={14} />
-            Submit New Results
-          </Link>
-        </div>
-
-      </div>
-    </div>
+    <PageHeader
+      title={title}
+      description={dateLine}
+      actions={
+        <Link href="/teacher/subjects" className={primaryButton}>
+          <Plus size={14} aria-hidden="true" />
+          Enter results
+        </Link>
+      }
+    />
   );
 }

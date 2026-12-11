@@ -1,4 +1,4 @@
-import { Settings, BookOpen, Calculator, Bell } from 'lucide-react';
+import { Settings, BookOpen } from 'lucide-react';
 
 interface SettingsNavProps {
   activeTab: string;
@@ -8,8 +8,6 @@ interface SettingsNavProps {
 const navItems = [
   { id: 'general', label: 'General Settings', icon: Settings },
   { id: 'academic', label: 'Academic Sessions', icon: BookOpen },
-  { id: 'grading', label: 'Grading System', icon: Calculator },
-  { id: 'notifications', label: 'Notifications', icon: Bell },
 ];
 
 export default function SettingsNav({ activeTab, setActiveTab }: SettingsNavProps) {

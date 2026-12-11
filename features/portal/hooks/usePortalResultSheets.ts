@@ -7,7 +7,7 @@ import { portalKeys } from "../utils";
 
 export const usePortalResultSheets = (params?: ResultSheetSearchParams) =>
   useQuery({
-    queryKey: portalKeys.list(params),
+    queryKey: portalKeys.teacherResultSheets(params),
     queryFn: async (): Promise<PageResponse<ResultSheetResponse>> => {
       const { data } = await axiosInstance.get<PageResponse<ResultSheetResponse>>(
         apiPath(`/teachers/me/result-sheets`),

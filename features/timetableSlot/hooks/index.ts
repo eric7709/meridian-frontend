@@ -6,3 +6,4 @@ export * from "./useTimetableSlotForClass";
 export * from "./useTimetableSlotToday";
 export * from "./useTimetableSlotWeek";
 export * from "./useUpdateTimetableSlot";
+export * from "./useTimetableSlotAvailability";

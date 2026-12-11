@@ -1,5 +1,5 @@
 export interface TeacherSubject {
-  id: string;
+  id: number;
   subject: string;
   className: string;
   studentCount: number;

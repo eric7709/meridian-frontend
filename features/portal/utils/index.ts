@@ -1,22 +1,17 @@
-// Portal: query keys, request params and the small helpers its screens share.
-
-/** Every cache key this feature uses; mutations invalidate `portalKeys.all`. */
+// Portal query keys are split by resource to prevent unrelated portal endpoints
+// from sharing cached responses when their filters happen to match.
 export const portalKeys = {
   all: ["portal"] as const,
-  lists: () => [...portalKeys.all, "list"] as const,
-  list: (params?: object) => [...portalKeys.lists(), params ?? {}] as const,
-  details: () => [...portalKeys.all, "detail"] as const,
-  detail: (id: number) => [...portalKeys.details(), id] as const,
-};
-
-/** Drops empty filters so the query key stays stable and the URL stays clean. */
-export const toPortalParams = (
-  params?: Record<string, unknown>,
-): Partial<Record<string, unknown>> => {
-  const out: Record<string, unknown> = {};
-  Object.entries(params ?? {}).forEach(([key, value]) => {
-    if (value === undefined || value === null || value === "") return;
-    out[key] = value;
-  });
-  return out as Partial<Record<string, unknown>>;
+  me: () => ["portal", "me"] as const,
+  fees: () => ["portal", "fees"] as const,
+  enrollments: () => ["portal", "enrollments"] as const,
+  history: () => ["portal", "history"] as const,
+  reports: () => ["portal", "reports"] as const,
+  attendance: (params?: object) => ["portal", "attendance", params ?? {}] as const,
+  results: (params?: object) => ["portal", "results", params ?? {}] as const,
+  historyFor: (id: number, params?: object) => ["portal", "historyFor", id, params ?? {}] as const,
+  subjectHistory: (id: number) => ["portal", "subjectHistory", id] as const,
+  teacherStudents: (params?: object) => ["portal", "teacherStudents", params ?? {}] as const,
+  teacherSubjects: (params?: object) => ["portal", "teacherSubjects", params ?? {}] as const,
+  teacherResultSheets: (params?: object) => ["portal", "teacherResultSheets", params ?? {}] as const,
 };

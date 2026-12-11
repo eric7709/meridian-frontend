@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Loader2, Trash2, X } from 'lucide-react';
-import type { Assignment } from './AssignmentFormModal';
+type Assignment = { id: number; teacher: string; subject: string; class: string; session: string; students: number };
 
 interface AssignmentDeleteModalProps {
   assignment: Assignment;

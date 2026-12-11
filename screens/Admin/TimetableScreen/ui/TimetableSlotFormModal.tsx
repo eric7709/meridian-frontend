@@ -1,195 +1,157 @@
 'use client';
 
-import { useState } from 'react';
-import { X, Save, Clock, BookOpen } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import axiosInstance from '@/shared/utils/axiosInstance';
+import { apiPath, toQueryParams } from '@/features/common/utils';
+import { getErrorMessage } from '@/shared/utils/apiError';
+import { X, Save, BookOpen, ShieldCheck, AlertTriangle } from 'lucide-react';
 import SearchableSelect from '@/shared/ui/SearchableSelect';
-import type {
-  DayOfWeek,
-  TimetableSlotResponse,
-  TimetableSlotRequest,
-} from '@/features/timetableSlot';
+import type { DayOfWeek, SlotAvailabilityResponse, TimetableSlotResponse } from '@/features/timetableSlot/types';
+import type { TeachingAssignmentResponse } from '@/features/teachingAssignment/types';
 
 const DAY_LABELS: Record<DayOfWeek, string> = {
-  MONDAY: 'Monday',
-  TUESDAY: 'Tuesday',
-  WEDNESDAY: 'Wednesday',
-  THURSDAY: 'Thursday',
-  FRIDAY: 'Friday',
+  MONDAY: 'Monday', TUESDAY: 'Tuesday', WEDNESDAY: 'Wednesday',
+  THURSDAY: 'Thursday', FRIDAY: 'Friday',
 };
 
-/**
- * Subjects that are ALREADY ASSIGNED to this class.
- * Each option corresponds to a TeachingAssignment for (subject, class, session).
- * The teacher is implicit — the backend resolves it from the assignmentId.
- *
- * In production: GET /api/meridian/teaching-assignments?classId=X&sessionId=Y
- * Then map each result to { value: assignmentId, label: subjectName }
- */
-const ASSIGNMENTS_FOR_CLASS = [
-  { value: '1', label: 'Mathematics' },
-  { value: '2', label: 'Further Mathematics' },
-  { value: '3', label: 'English Language' },
-  { value: '4', label: 'Physics' },
-  { value: '5', label: 'Chemistry' },
-];
+type SavePayload = { assignmentId: number; termId: number; dayOfWeek: DayOfWeek; startTime: string; endTime: string; room?: string; replaceConflict?: boolean };
 
-interface TimetableSlotFormModalProps {
+export default function TimetableSlotFormModal({
+  slot, preselectedDay, termId, selectedClassName, assignments, busy, onSave, onClose,
+}: {
   slot?: TimetableSlotResponse | null;
   preselectedDay?: DayOfWeek | null;
   termId: number;
   selectedClassName: string;
+  assignments: TeachingAssignmentResponse[];
+  busy: boolean;
+  onSave: (payload: SavePayload) => Promise<void>;
   onClose: () => void;
-}
+}) {
+  const day = slot?.dayOfWeek ?? preselectedDay ?? 'MONDAY';
+  const [assignmentId, setAssignmentId] = useState(slot?.assignmentId ? String(slot.assignmentId) : '');
+  const [startTime, setStartTime] = useState(slot?.startTime || '08:00');
+  const [endTime, setEndTime] = useState(slot?.endTime || '09:00');
+  const [room, setRoom] = useState(slot?.room || '');
+  const [error, setError] = useState('');
+  const [confirming, setConfirming] = useState(false);
 
-export default function TimetableSlotFormModal({
-  slot,
-  preselectedDay,
-  termId,
-  selectedClassName,
-  onClose,
-}: TimetableSlotFormModalProps) {
-  const isEditMode = Boolean(slot);
+  const validTime = Boolean(startTime && endTime && startTime < endTime);
 
-  // Day is locked to what the user clicked (create) or what the slot already has (edit)
-  const day: DayOfWeek = slot?.dayOfWeek ?? preselectedDay ?? 'MONDAY';
+  // every teacher can be picked; only the chosen assignment is checked
+  const availability = useQuery({
+    queryKey: ['timetable', 'availability', assignmentId, termId, day, startTime, endTime, room, slot?.id],
+    enabled: Boolean(assignmentId) && validTime,
+    staleTime: 0,
+    queryFn: async (): Promise<SlotAvailabilityResponse> => {
+      const { data } = await axiosInstance.get<SlotAvailabilityResponse>(apiPath('/timetable/availability'), {
+        params: toQueryParams({ assignmentId: Number(assignmentId), termId, dayOfWeek: day, startTime, endTime, excludeSlotId: slot?.id }),
+      });
+      return data;
+    },
+  });
 
-  // Pre-select the subject if editing
-  const initialAssignmentId = slot?.assignmentId
-    ? String(slot.assignmentId)
-    : '';
+  const options = useMemo(() => assignments.filter((a) => a.id).map((a) => ({
+    value: String(a.id),
+    label: `${a.subjectName || 'Subject'} · ${a.teacherName || 'Teacher'}`,
+  })), [assignments]);
 
-  const [assignmentId, setAssignmentId] = useState(initialAssignmentId);
-  const [startTime, setStartTime] = useState(slot?.startTime ?? '08:00');
-  const [endTime, setEndTime] = useState(slot?.endTime ?? '09:00');
+  useEffect(() => { setError(''); setConfirming(false); }, [assignmentId, startTime, endTime]);
 
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
+  const result = availability.data;
+  const checking = Boolean(assignmentId) && validTime && (availability.isPending || availability.isFetching);
+  const blocked = result?.available === false;
+  const conflicts = result?.teacherConflicts ?? [];
+  const hasConflict = !blocked && conflicts.length > 0;
 
-    if (!assignmentId || !startTime || !endTime) {
-      alert('Please fill in all required fields.');
-      return;
+  const save = async (replaceConflict: boolean) => {
+    try {
+      await onSave({ assignmentId: Number(assignmentId), termId, dayOfWeek: day, startTime, endTime, room: room.trim() || undefined, replaceConflict: replaceConflict || undefined });
+    } catch (err) {
+      setConfirming(false);
+      setError(getErrorMessage(err, 'Could not save timetable slot.'));
     }
+  };
 
-    if (startTime >= endTime) {
-      alert('End time must be after start time.');
-      return;
-    }
-
-    const payload: TimetableSlotRequest = {
-      dayOfWeek: day,
-      startTime,
-      endTime,
-      assignmentId: Number(assignmentId),
-      termId,
-    };
-
-    console.log(isEditMode ? `Updating slot ${slot?.id}` : 'Creating slot', payload);
-    alert(isEditMode ? 'Slot updated!' : 'Slot created!');
-    onClose();
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!assignmentId || !validTime) { setError('Select an assignment and enter a valid time range.'); return; }
+    if (checking || !result) { setError('Wait until availability has been checked.'); return; }
+    if (blocked) { setError(result.reason || 'This class or room is already booked at that time.'); return; }
+    if (hasConflict && !confirming) { setConfirming(true); return; } // ask first
+    await save(hasConflict);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-      <div
-        className="absolute inset-0 bg-[#14213D]/40 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <button aria-label="Close modal" className="absolute inset-0 bg-[#14213D]/40" onClick={onClose} />
       <div className="relative w-full max-w-md overflow-visible rounded-2xl bg-white shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between rounded-t-2xl border-b border-[#E6E9F0] bg-[#F8F9FA] p-5">
+        <div className="flex items-center justify-between rounded-t-2xl bg-[#F8F9FA] p-5">
           <div>
-            <h3 className="text-[16px] font-bold text-[#14213D]">
-              {isEditMode ? 'Edit Slot' : 'Add Slot'}
-            </h3>
-            <p className="text-[12px] text-[#8A94A6]">
-              {DAY_LABELS[day]} · {selectedClassName}
-            </p>
+            <h3 className="text-base font-bold text-[#14213D]">{slot ? 'Edit Slot' : 'Add Slot'}</h3>
+            <p className="text-xs text-[#8A94A6]">{DAY_LABELS[day]} · {selectedClassName}</p>
           </div>
-          <button
-            onClick={onClose}
-            className="rounded-full p-2 text-[#8A94A6] transition-colors hover:bg-[#E6E9F0] hover:text-[#14213D]"
-          >
-            <X size={18} />
-          </button>
+          <button type="button" onClick={onClose} className="rounded-full p-2 text-[#8A94A6] hover:bg-[#E6E9F0]"><X size={18} /></button>
         </div>
 
-        {/* Body */}
-        <form onSubmit={handleSave} className="space-y-4 p-6">
-          {/* Subject (teacher is implicit from the assignment) */}
+        <form onSubmit={submit} className="space-y-4 p-5">
+          <div className="grid grid-cols-2 gap-3">
+            <label className="text-xs font-semibold text-[#14213D]">Start time
+              <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} required className="mt-1 h-10 w-full rounded-lg border border-[#E6E9F0] px-3 text-sm outline-none focus:border-[#2F5BEA]" />
+            </label>
+            <label className="text-xs font-semibold text-[#14213D]">End time
+              <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} required className="mt-1 h-10 w-full rounded-lg border border-[#E6E9F0] px-3 text-sm outline-none focus:border-[#2F5BEA]" />
+            </label>
+          </div>
+
           <SearchableSelect
-            label="Subject"
-            icon={<BookOpen size={12} className="text-[#2F5BEA]" />}
-            options={ASSIGNMENTS_FOR_CLASS}
+            label="Assigned subject / teacher"
+            icon={<BookOpen size={12} />}
+            options={options}
             value={assignmentId}
             onChange={setAssignmentId}
-            placeholder="Select a subject..."
-            searchPlaceholder="Search by subject..."
+            placeholder="Select assignment"
+            searchPlaceholder="Search assignments…"
             required
+            error={!options.length ? 'No teaching assignments exist for this class and session yet.' : undefined}
           />
 
-          {/* Time */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1.5 flex items-center gap-1.5 text-[12px] font-bold text-[#14213D]">
-                <Clock size={12} className="text-[#2F5BEA]" />
-                Start Time <span className="text-[#C62828]">*</span>
-              </label>
-              <input
-                type="time"
-                value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
-                required
-                step={1800}
-                className="h-10 w-full rounded-lg border border-[#E6E9F0] px-3 text-[13px] outline-none focus:border-[#2F5BEA] focus:ring-2 focus:ring-[#2F5BEA]/20"
-              />
+          {assignmentId && validTime && (
+            <div className={`flex items-start gap-2 rounded-lg p-3 text-xs ${checking ? 'bg-[#F8F9FA] text-[#5B6475]' : blocked ? 'bg-red-50 text-red-700' : hasConflict ? 'bg-amber-50 text-amber-800' : result?.available ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+              {checking || (result?.available && !hasConflict) ? <ShieldCheck size={15} className="mt-0.5 shrink-0" /> : <AlertTriangle size={15} className="mt-0.5 shrink-0" />}
+              <span>
+                {checking ? 'Checking the class and teacher…'
+                  : blocked ? result?.reason
+                  : hasConflict ? conflicts.map((c) => `${c.teacherName} is already teaching ${c.subjectName} in ${c.className} on ${DAY_LABELS[c.dayOfWeek]}, ${c.startTime}–${c.endTime}.`).join(' ')
+                  : result?.available ? 'The class and teacher are free for this period.'
+                  : availability.isError ? 'Could not verify availability. Try again before saving.' : ''}
+              </span>
             </div>
+          )}
 
-            <div>
-              <label className="mb-1.5 flex items-center gap-1.5 text-[12px] font-bold text-[#14213D]">
-                <Clock size={12} className="text-[#2F5BEA]" />
-                End Time <span className="text-[#C62828]">*</span>
-              </label>
-              <input
-                type="time"
-                value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
-                required
-                step={1800}
-                className="h-10 w-full rounded-lg border border-[#E6E9F0] px-3 text-[13px] outline-none focus:border-[#2F5BEA] focus:ring-2 focus:ring-[#2F5BEA]/20"
-              />
+          <label className="block text-xs font-semibold text-[#14213D]">Room (optional)
+            <input value={room} onChange={(e) => setRoom(e.target.value)} placeholder="e.g. Science Lab" className="mt-1 h-10 w-full rounded-lg border border-[#E6E9F0] px-3 text-sm outline-none focus:border-[#2F5BEA]" />
+          </label>
+
+          {error && <p role="alert" className="rounded-lg bg-red-50 p-2 text-xs text-red-700">{error}</p>}
+
+          {confirming && hasConflict && (
+            <div role="alertdialog" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              <p className="font-semibold">Continue and replace the other lesson?</p>
+              <p className="mt-1">
+                {conflicts.map((c) => `${c.className} (${c.subjectName}, ${c.startTime}–${c.endTime})`).join(', ')} will be removed from the timetable, and this lesson will be created in its place.
+              </p>
             </div>
-          </div>
+          )}
 
-          {/* Preview */}
-          <div className="rounded-lg bg-[#F8F9FA] border border-[#E6E9F0] px-3 py-2">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">
-              Preview
-            </p>
-            <p className="mt-0.5 text-[12px] font-semibold text-[#14213D]">
-              {DAY_LABELS[day]} · {startTime} – {endTime}
-            </p>
+          <div className="flex justify-end gap-2 pt-4">
+            <button type="button" onClick={confirming ? () => setConfirming(false) : onClose} className="rounded-lg bg-[#F3F5F9] px-4 py-2 text-xs font-semibold text-[#5B6475]">{confirming ? 'No, go back' : 'Cancel'}</button>
+            <button type="submit" disabled={busy || !options.length || !validTime || !assignmentId || checking || blocked} className="inline-flex items-center gap-2 rounded-lg bg-[#2F5BEA] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">
+              <Save size={14} />{busy ? 'Saving…' : checking ? 'Checking…' : confirming ? 'Yes, replace and save' : 'Save slot'}
+            </button>
           </div>
         </form>
-
-        {/* Footer */}
-        <div className="flex items-center justify-end gap-2 rounded-b-2xl border-t border-[#E6E9F0] bg-[#F8F9FA] p-4">
-          <button
-            onClick={onClose}
-            type="button"
-            className="rounded-lg border border-[#E6E9F0] bg-white px-4 py-2 text-[12px] font-semibold text-[#5B6475] shadow-sm hover:bg-slate-50"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSave}
-            type="button"
-            className="flex items-center gap-1.5 rounded-lg bg-[#2F5BEA] px-4 py-2 text-[12px] font-bold text-white shadow-sm hover:bg-[#2348c5]"
-          >
-            <Save size={14} />
-            {isEditMode ? 'Save Changes' : 'Add Slot'}
-          </button>
-        </div>
       </div>
     </div>
   );

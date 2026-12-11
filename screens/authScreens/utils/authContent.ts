@@ -1,6 +1,7 @@
 import { Role } from "@/features";
 
-export const SCHOOL_NAME = 'Bopton International College';
+export const SCHOOL_NAME = 'Meridian International Schools';
+export const SCHOOL_SHORT_NAME = 'Meridian Intl. Schools';
 
 export const HOME_ROUTE: Record<Role, string> = {
   STUDENT: '/student/dashboard',

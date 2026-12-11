@@ -39,3 +39,21 @@ export interface TermSearchParams {
   sortBy?: string;
   sortDirection?: string;
 }
+
+/** What "start next term" would do right now. */
+export interface TermPlan {
+  currentTermId?: number;
+  currentTermName?: TermName;
+  currentSessionId?: number;
+  currentSessionLabel?: string;
+  nextTermName: TermName;
+  needsNewSession: boolean;
+  targetSessionLabel?: string;
+  suggestedSessionLabel?: string;
+  suggestedStartDate?: string;
+  suggestedEndDate?: string;
+}
+
+export interface StartTermRequest {
+  newSession?: { label: string; startDate: string; endDate: string };
+}

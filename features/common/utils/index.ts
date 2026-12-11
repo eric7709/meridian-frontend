@@ -8,7 +8,7 @@
  *   process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080/api'
  */
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080/api';
+  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080/api/meridian';
 
 /**
  * Path prefix for every request.
@@ -18,10 +18,11 @@ export const API_BASE_URL =
  *   API_ROOT                  => "/meridian"
  *   apiPath("/grading-scale") => "http://localhost:8080/api/meridian/grading-scale"
  */
-export const API_ROOT = '/meridian';
 
-export const apiPath = (path: string): string =>
-  `${API_BASE_URL}${API_ROOT}${path.startsWith('/') ? path : `/${path}`}`;
+export const apiPath = (path: string): string => {
+  const newPath = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE_URL}${newPath}`;
+}
 
 /** Drops empty values so URLs and query keys stay stable. */
 export const toQueryParams = <T extends object>(

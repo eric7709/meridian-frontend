@@ -1,24 +1,43 @@
-﻿'use client';
+'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { toast } from 'sonner';
 import ClassroomHeader from './ClassroomHeader';
 import ClassroomFilters from './ClassroomFilters';
 import ClassroomTable from './ClassroomTable';
 import ClassroomPagination from './ClassroomPagination';
 import ClassroomDeleteModal from './ClassroomDeleteModal';
-import ClassroomFormModal, { type AdminClassroomFormData } from './ClassroomFormModal';
-import { ALL_CLASSROOMS, PAGE_SIZE } from '../utils/constants';
-import type { ClassRoom } from '../utils/types';
+import ClassroomFormModal from './ClassroomFormModal';
+import { PAGE_SIZE } from '../utils/constants';
+import { isClassRoom, type ClassRoom } from '../utils/types';
+import { useSearchClassRooms, useDeleteClassRoom, Level_VALUES } from '@/features/classroom';
+import type { Level } from '@/features/classroom';
+import { getErrorMessage } from '@/shared/utils/apiError';
+import { useSearchDepartments } from '@/features/department/hooks/useSearchDepartments';
 
 export default function ClassroomScreen() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const searchQuery   = searchParams.get('q')       || '';
-  const levelFilter   = searchParams.get('level')   || '';
-  const sessionFilter = searchParams.get('session') || '';
+  const searchQuery = searchParams.get('q') || '';
+  const levelParam = searchParams.get('level') || '';
+  const levelFilter = (Level_VALUES as readonly string[]).includes(levelParam) ? (levelParam as Level) : undefined;
+  const page = Number(searchParams.get('page')) || 1;
+  const departmentId = Number(searchParams.get('departmentId')) || undefined;
+  const departments = useSearchDepartments({ page: 1, limit: 100 });
+
+  const classrooms = useSearchClassRooms({
+    search: searchQuery || undefined,
+    level: levelFilter,
+    departmentId,
+    page,
+    limit: PAGE_SIZE,
+    sortBy: 'name',
+    sortDirection: 'asc',
+  });
+  const deleteClassRoom = useDeleteClassRoom();
 
   const updateQueryParams = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -29,41 +48,24 @@ export default function ClassroomScreen() {
   };
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingClassroom, setEditingClassroom] = useState<AdminClassroomFormData | null>(null);
+  const [editingClassroom, setEditingClassroom] = useState<ClassRoom | null>(null);
   const [deletingClassroom, setDeletingClassroom] = useState<ClassRoom | null>(null);
 
-  const filtered = useMemo(() => {
-    return ALL_CLASSROOMS.filter((c) => {
-      const matchesSearch =
-        !searchQuery ||
-        c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (c.formTeacherName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesLevel = !levelFilter || c.level === levelFilter;
-      const matchesSession = !sessionFilter || c.sessionLabel === sessionFilter;
-      return matchesSearch && matchesLevel && matchesSession;
-    });
-  }, [searchQuery, levelFilter, sessionFilter]);
-
   const openCreateModal = () => { setEditingClassroom(null); setIsModalOpen(true); };
-  const openEditModal = (cls: ClassRoom) => {
-    setEditingClassroom({
-      id: cls.id,
-      name: cls.name,
-      level: cls.level,
-      arm: cls.arm,
-      formTeacherName: cls.formTeacherName,
-      sessionLabel: cls.sessionLabel,
-    });
-    setIsModalOpen(true);
-  };
+  const openEditModal = (cls: ClassRoom) => { setEditingClassroom(cls); setIsModalOpen(true); };
   const closeModal = () => { setIsModalOpen(false); setEditingClassroom(null); };
 
-  const handleView = (cls: ClassRoom) => router.push(`/admin/classrooms/${cls.id}`);
   const handleConfirmDelete = async (id: number) => {
-    console.log('Deleting classroom:', id);
-    await new Promise((r) => setTimeout(r, 600));
-    setDeletingClassroom(null);
+    try {
+      await deleteClassRoom.mutateAsync(id);
+      toast.success('Classroom deleted');
+      setDeletingClassroom(null);
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Could not delete this classroom.'));
+    }
   };
+
+  const rows = (classrooms.data?.data ?? []).filter(isClassRoom);
 
   return (
     <div className="min-h-full font-sans text-slate-800">
@@ -74,20 +76,23 @@ export default function ClassroomScreen() {
           <ClassroomFilters
             searchQuery={searchQuery}
             onSearchChange={(v) => updateQueryParams('q', v)}
-            levelFilter={levelFilter}
+            levelFilter={levelParam}
             onLevelChange={(v) => updateQueryParams('level', v)}
-            sessionFilter={sessionFilter}
-            onSessionChange={(v) => updateQueryParams('session', v)}
+            departmentFilter={departmentId ? String(departmentId) : ''}
+            onDepartmentChange={(v) => updateQueryParams('departmentId', v)}
+            departments={departments.data?.data ?? []}
           />
 
           <ClassroomTable
-            classes={filtered}
-            onViewClick={handleView}
+            classes={rows}
+            isLoading={classrooms.isPending}
+            isError={classrooms.isError}
+            onViewClick={(cls) => router.push(`/admin/classrooms/${cls.id}`)}
             onEditClick={openEditModal}
             onDeleteClick={setDeletingClassroom}
           />
 
-          <ClassroomPagination totalItems={filtered.length} pageSize={PAGE_SIZE} />
+          <ClassroomPagination totalItems={classrooms.data?.total ?? 0} pageSize={PAGE_SIZE} />
         </div>
       </div>
 

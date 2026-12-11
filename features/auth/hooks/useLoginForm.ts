@@ -34,7 +34,7 @@ export const useLoginForm = () => {
       const authUser = await login(payload);
 
       setUser(authUser);
-      router.push(HOME_ROUTE[authUser.role]);
+      router.push((authUser as { superAdmin?: boolean }).superAdmin ? '/superadmin' : HOME_ROUTE[authUser.role]);
     } catch (err) {
       console.error('Login failed:', err);
     }

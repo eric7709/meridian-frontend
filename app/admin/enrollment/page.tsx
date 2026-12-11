@@ -1,5 +1,5 @@
-import StudentRegistrationScreen from "@/screens/Admin/StudentRegistrationScreen/ui/StudentRegistrationScreen";
+import StudentPlacementScreen from '@/screens/Admin/StudentPlacementScreen/ui/StudentPlacementScreen';
 
 export default function Page() {
-  return <StudentRegistrationScreen />
+  return <StudentPlacementScreen />;
 }

@@ -6,7 +6,7 @@ import { timetableSlotKeys } from "../utils";
 
 export const useTimetableSlotWeek = () =>
   useQuery({
-    queryKey: timetableSlotKeys.all,
+    queryKey: timetableSlotKeys.week(),
     queryFn: async (): Promise<TimetableSlotResponse[]> => {
       const { data } = await axiosInstance.get<TimetableSlotResponse[]>(
         apiPath(`/timetable/me/week`),

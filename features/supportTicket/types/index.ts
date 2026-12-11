@@ -7,6 +7,7 @@ export const TicketStatus_VALUES = ["OPEN", "RESOLVED"] as const;
 /** SupportTicketRequest: Request body — @NotNull / @NotBlank fields are required */
 export interface SupportTicketRequest {
   issueType?: string;
+  subject?: string;
   message?: string;
   status?: TicketStatus;
   userId?: number;
@@ -18,6 +19,7 @@ export interface SupportTicketResponse {
   createdAt?: string;
   updatedAt?: string;
   issueType?: string;
+  subject?: string;
   message?: string;
   status?: TicketStatus;
   userId?: number;

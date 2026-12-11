@@ -9,6 +9,8 @@ export const resultSheetKeys = {
   list: (params?: object) => [...resultSheetKeys.lists(), params ?? {}] as const,
   details: () => [...resultSheetKeys.all, "detail"] as const,
   detail: (id: number) => [...resultSheetKeys.details(), id] as const,
+  /** Score roster for a sheet. Must differ from `detail`, which caches the sheet itself. */
+  scores: (id: number, params?: object) => [...resultSheetKeys.all, "scores", id, params ?? {}] as const,
 };
 
 /** Drops empty filters so the query key stays stable and the URL stays clean. */

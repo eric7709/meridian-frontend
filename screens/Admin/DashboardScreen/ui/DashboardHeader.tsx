@@ -1,31 +1,4 @@
-import { Download, RefreshCw } from 'lucide-react';
-
-export default function DashboardHeader() {
-  return (
-    <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        
-        <div>
-          <h1 className="text-[24px] font-extrabold tracking-tight text-[#14213D]">
-            Admin Overview
-          </h1>
-          <p className="mt-1 text-[13px] text-[#5B6475]">
-            System-wide statistics for the current academic session.
-          </p>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2.5">
-          <button className="flex items-center gap-1.5 rounded-lg border border-[#E6E9F0] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#14213D] shadow-sm transition hover:bg-slate-50">
-            <RefreshCw size={14} className="text-[#5B6475]" />
-            Refresh Data
-          </button>
-          <button className="flex items-center gap-1.5 rounded-lg bg-[#2F5BEA] px-3.5 py-1.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#2348c5]">
-            <Download size={14} />
-            Export Report
-          </button>
-        </div>
-
-      </div>
-    </div>
-  );
-}
+'use client';
+import {useQueryClient} from '@tanstack/react-query';
+import {RefreshCw} from 'lucide-react';
+export default function DashboardHeader(){const client=useQueryClient();return <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-extrabold tracking-tight text-[#14213D]">Admin Overview</h1><p className="mt-1 text-xs text-[#5B6475]">System-wide statistics from the current school records.</p></div><button onClick={()=>void client.invalidateQueries()} className="inline-flex items-center gap-2 rounded-lg border border-[#E6E9F0] bg-white px-3 py-2 text-xs font-semibold text-[#14213D] hover:bg-slate-50"><RefreshCw size={14}/>Refresh data</button></div></div>}

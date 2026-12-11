@@ -7,8 +7,11 @@ export const timetableSlotKeys = {
   all: ["timetableSlot"] as const,
   lists: () => [...timetableSlotKeys.all, "list"] as const,
   list: (params?: object) => [...timetableSlotKeys.lists(), params ?? {}] as const,
+  myDay: (params?: object) => [...timetableSlotKeys.all, "myDay", params ?? {}] as const,
   details: () => [...timetableSlotKeys.all, "detail"] as const,
   detail: (id: number) => [...timetableSlotKeys.details(), id] as const,
+  today: () => [...timetableSlotKeys.all, "me", "today"] as const,
+  week: () => [...timetableSlotKeys.all, "me", "week"] as const,
 };
 
 /** Drops empty filters so the query key stays stable and the URL stays clean. */

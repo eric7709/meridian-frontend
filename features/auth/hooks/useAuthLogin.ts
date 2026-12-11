@@ -1,11 +1,10 @@
-// features/auth/hooks/useAuthLogin.ts
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import axiosInstance from "@/shared/utils/axiosInstance";
-import { apiPath } from "@/features/common/utils";
-import type { LoginRequest, LoginResponse } from "../types";
-import { authKeys } from "../utils";
-import { toAuthUser } from "../utils/mapUser";
-import { AuthUser } from "@/features/user";
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import axiosInstance from '@/shared/utils/axiosInstance';
+import { apiPath } from '@/features/common/utils';
+import type { LoginRequest, LoginResponse } from '../types';
+import { authKeys } from '../utils';
+import { toAuthUser } from '../utils/mapUser';
+import type { AuthUser } from '@/features/user';
 
 export const useAuthLogin = () => {
   const queryClient = useQueryClient();
@@ -17,21 +16,20 @@ export const useAuthLogin = () => {
         payload,
       );
 
-      if (!data.user) {
-        throw new Error('Login succeeded but backend returned no user');
+      if (!data.user || !data.accessToken || !data.refreshToken) {
+        throw new Error('The server did not return a complete login session. Please try again.');
       }
 
-      // Store tokens
-      if (data.accessToken) {
-        localStorage.setItem('token', data.accessToken);
-      }
-      if (data.refreshToken) {
-        localStorage.setItem('refreshToken', data.refreshToken);
-      }
-      // ✅ Return a validated AuthUser, not the raw LoginResponse
-      return toAuthUser(data.user);
+      const user = toAuthUser(data.user);
+
+      // Save the complete token pair before navigating to a protected route.
+      localStorage.setItem('token', data.accessToken);
+      localStorage.setItem('refreshToken', data.refreshToken);
+
+      return user;
     },
-    onSuccess: () => {
+    onSuccess: (user) => {
+      queryClient.setQueryData(authKeys.me, user);
       void queryClient.invalidateQueries({ queryKey: authKeys.all });
     },
   });

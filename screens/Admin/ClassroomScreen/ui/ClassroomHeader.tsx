@@ -1,6 +1,6 @@
-﻿'use client';
+'use client';
 
-import { Plus, Download } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 interface ClassroomHeaderProps {
   onAddClick: () => void;
@@ -16,10 +16,7 @@ export default function ClassroomHeader({ onAddClick }: ClassroomHeaderProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-2.5">
-          <button className="flex items-center gap-1.5 rounded-lg border border-[#E6E9F0] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#14213D] shadow-sm transition hover:bg-slate-50">
-            <Download size={14} className="text-[#5B6475]" />
-            Export
-          </button>
+
 
           <button
             onClick={onAddClick}

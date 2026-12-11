@@ -53,11 +53,11 @@ export default function SubjectCard({ subject }: SubjectCardProps) {
       <div className="mt-3 flex flex-wrap gap-1.5">
         <div className="flex items-center gap-1 rounded-md bg-[#F8F9FA] px-2 py-1 text-[11px] font-medium text-[#5B6475]">
           <Users size={12} className="text-[#8E9BB3]" />
-          {subject.studentCount} Students
+          {subject.studentCount} {subject.studentCount === 1 ? 'student' : 'students'}
         </div>
         <div className="flex items-center gap-1 rounded-md bg-[#F8F9FA] px-2 py-1 text-[11px] font-medium text-[#5B6475]">
           <Calendar size={12} className="text-[#8E9BB3]" />
-          {subject.term}
+          {subject.term || 'Current session'}
         </div>
       </div>
 

@@ -1,38 +1,34 @@
 import DashboardHeader from './DashboardHeader';
+import CaptainBadge from './CaptainBadge';
+import PrefectBadge from './PrefectBadge';
 import DashboardStats from './DashboardStats';
 import DashboardSchedule from './DashboardSchedule';
 import DashboardRecentResults from './DashboardRecentResults';
 import DashboardAnnouncements from './DashboardAnnouncements';
+import DashboardFees from './DashboardFees';
 
 export default function DashboardScreen() {
   return (
     <div className="min-h-full font-sans text-slate-800">
-      <div className="space-y-4">
-        
-        {/* Header Section */}
+      <div className="space-y-5">
         <DashboardHeader />
-
-        {/* Top Stats Row */}
+        <div className="flex flex-wrap items-center gap-3 empty:hidden">
+          <PrefectBadge />
+          <CaptainBadge />
+        </div>
         <DashboardStats />
 
-        {/* Middle Grid: Recent Results & Schedule */}
+        {/* Both columns stretch to the same height; the last card in each fills what is left. */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          
-          {/* Recent Results takes 2/3 space */}
-          <div className="lg:col-span-2">
+          <div className="flex min-w-0 flex-col gap-4 lg:col-span-2 [&>*:last-child]:flex-1">
             <DashboardRecentResults />
+            <DashboardAnnouncements />
           </div>
-
-          {/* Today's Schedule takes 1/3 space */}
-          <div className="lg:col-span-1">
+          <div className="flex min-w-0 flex-col gap-4 [&>*:last-child]:flex-1">
+            <DashboardFees />
             <DashboardSchedule />
           </div>
-
         </div>
-
-        {/* Bottom Row: Announcements */}
-        <DashboardAnnouncements />
-
       </div>
     </div>
   );

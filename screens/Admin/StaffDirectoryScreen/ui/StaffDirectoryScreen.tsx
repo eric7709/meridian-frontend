@@ -5,6 +5,8 @@ import StaffDirectoryHeader from './StaffDirectoryHeader';
 import StaffDirectoryFilters from './StaffDirectoryFilters';
 import StaffDirectoryTable from './StaffDirectoryTable';
 import StaffDirectoryPagination from './StaffDirectoryPagination';
+import { useSearchStaff } from '@/features/staff/hooks/useSearchStaff';
+import { useSearchDepartments } from '@/features/department/hooks/useSearchDepartments';
 
 export default function StaffDirectoryScreen() {
   const router = useRouter();
@@ -16,6 +18,19 @@ export default function StaffDirectoryScreen() {
   const roleFilter = searchParams.get('role') || 'All Roles';
   const deptFilter = searchParams.get('dept') || 'All Departments';
   const statusFilter = searchParams.get('status') || 'All Statuses';
+  const page = Number(searchParams.get('page')) || 1;
+  const limit = Number(searchParams.get('limit')) || 10;
+  const departments = useSearchDepartments({ page: 1, limit: 100 });
+  const departmentId = departments.data?.data.find((department) => department.name === deptFilter)?.id;
+  const staff = useSearchStaff({
+    search: searchQuery || undefined,
+    departmentId,
+    staffRole: roleFilter === 'All Roles' ? undefined : roleFilter.toUpperCase().replace(' ', '_') as 'TEACHER' | 'ADMIN' | 'IT_SUPPORT',
+    employmentType: statusFilter === 'All Statuses' ? undefined : statusFilter.toUpperCase().replace('-', '_').replace(' ', '_') as 'FULL_TIME' | 'PART_TIME' | 'CONTRACT',
+    page, limit,
+    sortBy: searchParams.get('sort') || 'staffNo',
+    sortDirection: searchParams.get('order') || 'asc',
+  });
 
   // 2. Helper function to update the URL
   const updateQueryParams = (key: string, value: string) => {
@@ -51,9 +66,9 @@ export default function StaffDirectoryScreen() {
           />
           
           {/* 3. Pass URL values to Table (Ready for API) */}
-          <StaffDirectoryTable />
+          <StaffDirectoryTable staff={staff.data?.data ?? []} isLoading={staff.isPending} isError={staff.isError} />
           
-          <StaffDirectoryPagination />
+          <StaffDirectoryPagination totalStaff={staff.data?.total ?? 0} />
         </div>
 
       </div>

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Loader2, Trash2, X } from 'lucide-react';
@@ -70,7 +70,7 @@ export default function ClassroomDeleteModal({ classroom, onClose, onConfirm }: 
             <div className="min-w-0">
               <p className="truncate text-[13px] font-semibold text-[#14213D]">{classroom.name}</p>
               <p className="mt-0.5 truncate text-[11px] text-[#8A94A6]">
-                {classroom.formTeacherName ?? 'No form teacher'} · {classroom.sessionLabel}
+                {classroom.formTeacherName ?? 'No form teacher'} · {classroom.sessionLabel ?? '—'}
               </p>
             </div>
           </div>

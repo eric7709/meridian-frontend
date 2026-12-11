@@ -24,6 +24,7 @@ export interface SubjectResponse {
 
 /** SubjectSearchParams: Search filters — everything optional */
 export interface SubjectSearchParams {
+  departmentId?: number;
   search?: string;
   level?: string;
   page?: number;

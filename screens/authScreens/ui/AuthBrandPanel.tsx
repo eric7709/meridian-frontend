@@ -1,4 +1,5 @@
 import AuthLogo from './AuthLogo';
+import { SCHOOL_NAME } from '../utils/authContent';
 
 export default function AuthBrandPanel() {
   return (
@@ -49,7 +50,7 @@ export default function AuthBrandPanel() {
 
       {/* Bottom: Footer */}
       <div className="relative z-10 flex items-center justify-between text-[12px] font-medium text-[#8E9BB3]">
-        <p>© {new Date().getFullYear()} Meridian Internal College</p>
+        <p>© {new Date().getFullYear()} {SCHOOL_NAME}</p>
         <p>Staff & Student Portal</p>
       </div>
     </section>

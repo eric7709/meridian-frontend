@@ -1,31 +1,16 @@
-﻿// Subject feature types — mirrors SubjectResponse / SubjectRequest / SubjectSearchParams
+import type { SubjectResponse as ApiSubject } from '@/features/subject';
 
-export const SubjectLevel_VALUES = ['JSS', 'SS', 'ALL'] as const;
-export type SubjectLevel = (typeof SubjectLevel_VALUES)[number];
+export type SubjectLevel = 'JSS' | 'SS' | 'ALL';
 
-export interface SubjectRequest {
-  name: string;
-  code: string;
-  level: SubjectLevel;
-  departmentId: number;
-}
-
-export interface SubjectResponse {
+/** A subject row from the API, narrowed to the fields the admin UI always renders. */
+export type SubjectResponse = ApiSubject & {
   id: number;
-  createdAt: string;
-  updatedAt: string;
   name: string;
   code: string;
-  level: SubjectLevel;
-  departmentId: number;
+  level: string;
+  /** Not sent by the API: the screen fills it in from the departments list. */
   departmentName?: string;
-}
+};
 
-export interface SubjectSearchParams {
-  search?: string;
-  level?: string;
-  page?: number;
-  limit?: number;
-  sortBy?: string;
-  sortDirection?: 'asc' | 'desc';
-}
+export const isSubject = (s: ApiSubject): s is SubjectResponse =>
+  s.id != null && s.name != null && s.code != null && s.level != null;
