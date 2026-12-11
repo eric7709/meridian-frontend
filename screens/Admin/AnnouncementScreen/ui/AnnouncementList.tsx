@@ -7,6 +7,8 @@ import { AUDIENCE_LABEL, AUDIENCE_STYLE, formatEventDate } from '../utils';
 interface AnnouncementListProps {
   items: AnnouncementResponse[];
   loading: boolean;
+  /** False for a school-wide announcement when the viewer is not a superadmin. */
+  canModify: (item: AnnouncementResponse) => boolean;
   onEdit: (item: AnnouncementResponse) => void;
   onDelete: (item: AnnouncementResponse) => void;
 }
@@ -18,7 +20,7 @@ const recipientsLabel = (a: AnnouncementResponse) => {
   return names.length > 2 ? `${shown} +${names.length - 2}` : shown;
 };
 
-export default function AnnouncementList({ items, loading, onEdit, onDelete }: AnnouncementListProps) {
+export default function AnnouncementList({ items, loading, canModify, onEdit, onDelete }: AnnouncementListProps) {
   if (loading) {
     return (
       <div className="space-y-3 p-4" aria-busy="true">
@@ -58,6 +60,9 @@ export default function AnnouncementList({ items, loading, onEdit, onDelete }: A
                 >
                   {audience === 'SPECIFIC' ? recipientsLabel(a) : (AUDIENCE_LABEL[audience] ?? audience)}
                 </span>
+                {a.schoolWide && (
+                  <span className="rounded-full bg-[#F4F6FB] px-2 py-0.5 text-[10px] font-bold text-[#5B6475]">All branches</span>
+                )}
                 {when && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF8E1] px-2 py-0.5 text-[10px] font-bold text-[#F57F17]">
                     <CalendarDays size={10} aria-hidden="true" />
@@ -70,6 +75,7 @@ export default function AnnouncementList({ items, loading, onEdit, onDelete }: A
                 <p className="mt-2 text-[11px] text-[#8A94A6]">Posted by {a.createdByName}</p>
               )}
             </div>
+            {canModify(a) && (
             <div className="flex shrink-0 gap-2">
               <button
                 type="button"
@@ -88,6 +94,7 @@ export default function AnnouncementList({ items, loading, onEdit, onDelete }: A
                 Delete
               </button>
             </div>
+            )}
           </li>
         );
       })}

@@ -41,6 +41,8 @@ export interface AnnouncementResponse {
   eventAt?: string;
   createdById?: number;
   createdByName?: string;
+  /** Belongs to every branch; only a superadmin can edit or delete it. */
+  schoolWide?: boolean;
   recipients?: AnnouncementRecipient[];
 }
 

@@ -8,6 +8,7 @@ import {
   useUpdateAnnouncement,
 } from '@/features/announcement/hooks';
 import type { AnnouncementAudience, AnnouncementRequest, AnnouncementResponse } from '@/features/announcement/types';
+import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
 import AnnouncementHeader from './AnnouncementHeader';
 import AnnouncementFilters from './AnnouncementFilters';
 import AnnouncementList from './AnnouncementList';
@@ -31,6 +32,7 @@ export default function AnnouncementScreen() {
   const [formError, setFormError] = useState('');
   const [deleteError, setDeleteError] = useState('');
   const [notice, setNotice] = useState('');
+  const isSuper = useAuthStore((s) => (s.user as { superAdmin?: boolean } | null)?.superAdmin);
 
   const list = useSearchAnnouncements({
     search: search || undefined,
@@ -118,7 +120,7 @@ export default function AnnouncementScreen() {
             {errorMessage(list.error, 'Unable to load announcements.')}
           </p>
         ) : (
-          <AnnouncementList items={items} loading={list.isLoading} onEdit={openEdit} onDelete={(a) => { setDeleteError(''); setDeleting(a); }} />
+          <AnnouncementList items={items} loading={list.isLoading} canModify={(a) => !a.schoolWide || Boolean(isSuper)} onEdit={openEdit} onDelete={(a) => { setDeleteError(''); setDeleting(a); }} />
         )}
 
         {total > PAGE_SIZE && (
