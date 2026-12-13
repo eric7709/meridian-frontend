@@ -77,7 +77,7 @@ export default function StudentPlacementForm({ onClose }: StudentPlacementFormPr
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E9F0] pt-4">
           <p className="text-[11px] text-[#8A94A6]">A student can have only one enrolment per academic session. Use Promote for the next session.</p>
-          <div className="flex items-center gap-2"><button onClick={onClose} type="button" disabled={createEnrollment.isPending} className="rounded-lg border border-[#E6E9F0] bg-white px-4 py-2 text-[12px] font-semibold text-[#5B6475]">Cancel</button><button type="submit" disabled={createEnrollment.isPending || students.isLoading || classes.isLoading || sessions.isLoading || !currentSession?.id} className="flex items-center gap-1.5 rounded-lg bg-[#2F5BEA] px-4 py-2 text-[12px] font-bold text-white disabled:opacity-60">{createEnrollment.isPending ? <><Loader2 size={14} className="animate-spin" />Saving...</> : <><Save size={14} />Create Enrolment</>}</button></div>
+          <div className="flex items-center gap-2"><button onClick={onClose} type="button" disabled={createEnrollment.isPending} className="rounded-lg border border-[#E6E9F0] bg-white px-4 py-2 text-[12px] font-semibold text-[#5B6475]">Cancel</button><button type="submit" disabled={createEnrollment.isPending || classes.isLoading || sessions.isLoading || !currentSession?.id} className="flex items-center gap-1.5 rounded-lg bg-[#2F5BEA] px-4 py-2 text-[12px] font-bold text-white disabled:opacity-60">{createEnrollment.isPending ? <><Loader2 size={14} className="animate-spin" />Saving...</> : <><Save size={14} />Create Enrolment</>}</button></div>
         </div>
       </form>
       {isConfirmOpen && (

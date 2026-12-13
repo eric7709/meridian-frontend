@@ -13,12 +13,14 @@ import { useSearchAcademicSessions } from '@/features/academicSession/hooks';
 import { useSearchTeachingAssignments } from '@/features/teachingAssignment/hooks';
 import type { TeachingAssignmentResponse } from '@/features/teachingAssignment/types';
 import TeacherMultiSelect from './TeacherMultiSelect';
+import { useBranchChoice } from '@/features/branch';
 
 type Payload = {
   teacherId: number;
   subjectId: number;
   classId: number;
   sessionId: number;
+  branchId?: number;
 };
 
 type ManyPayload = {
@@ -26,6 +28,7 @@ type ManyPayload = {
   subjectId: number;
   classId: number;
   sessionId: number;
+  branchId?: number;
 };
 
 type Props = {
@@ -41,6 +44,11 @@ type Option = { value: string; label: string };
 const LIST_PARAMS = { page: 1, limit: 100 } as const;
 
 const toId = (value: string) => (value ? Number(value) : undefined);
+
+const formatClassName = (name?: string | null) => {
+  if (!name) return 'Class';
+  return name.replace(/^(.+?\d)\s*([A-Za-z]+)$/, '$1 $2');
+};
 
 function toOptions<T extends { id?: number | null }>(
   items: T[] | undefined,
@@ -63,6 +71,7 @@ export default function AssignmentFormModal({
   busy = false,
 }: Props) {
   const isEdit = Boolean(assignment);
+  const branchChoice = useBranchChoice();
 
   // Form state
   const [teacherId, setTeacherId] = useState('');
@@ -70,13 +79,21 @@ export default function AssignmentFormModal({
   const [subjectId, setSubjectId] = useState('');
   const [classId, setClassId] = useState('');
   const [sessionId, setSessionId] = useState('');
+  const [branchId, setBranchId] = useState('');
   const [error, setError] = useState('');
 
   // Option sources
-  const teachers = useSearchStaff({ staffRole: 'TEACHER', ...LIST_PARAMS });
+  const selectedBranchId = isEdit
+    ? (assignment?.branchId ?? (branchChoice.branchId ? Number(branchChoice.branchId) : undefined))
+    : (branchId ? Number(branchId) : undefined);
+  const branchScope = branchChoice.isSuperAdmin
+    ? { branchId: selectedBranchId ?? null, enabled: Boolean(selectedBranchId) }
+    : { branchId: branchChoice.branchId || null, enabled: Boolean(branchChoice.branchId) };
+  const teachers = useSearchStaff({ staffRole: 'TEACHER', ...LIST_PARAMS }, branchScope);
   const subjects = useSearchSubjects(LIST_PARAMS);
-  const classes = useSearchClassRooms(LIST_PARAMS);
+  const classes = useSearchClassRooms(LIST_PARAMS, branchScope);
   const sessions = useSearchAcademicSessions(LIST_PARAMS);
+  const currentSessionQuery = useSearchAcademicSessions({ isCurrent: true, page: 1, limit: 1 });
 
   // Existing assignments for the chosen subject + class + session
   const existing = useSearchTeachingAssignments({
@@ -84,7 +101,7 @@ export default function AssignmentFormModal({
     classRoomId: toId(classId),
     sessionId: toId(sessionId),
     ...LIST_PARAMS,
-  });
+  }, branchScope);
 
   const alreadyAssigned = useMemo(() => {
     if (!subjectId || !classId || !sessionId) return new Set<string>();
@@ -100,31 +117,42 @@ export default function AssignmentFormModal({
     [subjects.data],
   );
   const classOptions = useMemo(
-    () => toOptions(classes.data?.data, (x) => x.name, 'Class'),
+    () => toOptions(classes.data?.data, (x) => formatClassName(x.classKey || x.name), 'Class'),
     [classes.data],
   );
-  const sessionOptions = useMemo(
-    () => toOptions(sessions.data?.data, (x) => x.label, 'Session'),
-    [sessions.data],
-  );
-
   const multiSelectOptions = useMemo(
     () => teacherOptions.map((o) => ({ ...o, assigned: alreadyAssigned.has(o.value) })),
     [teacherOptions, alreadyAssigned],
   );
 
   const loading =
-    teachers.isLoading || subjects.isLoading || classes.isLoading || sessions.isLoading;
+    teachers.isLoading || subjects.isLoading || classes.isLoading || sessions.isLoading || currentSessionQuery.isLoading;
 
-  // Reset the form whenever a different assignment is opened
+  // Fill the form from the assignment being edited (runs only when a different one is opened,
+  // so background refetches never wipe what the admin is typing).
   useEffect(() => {
     setTeacherId(assignment?.teacherId ? String(assignment.teacherId) : '');
     setSubjectId(assignment?.subjectId ? String(assignment.subjectId) : '');
     setClassId(assignment?.classId ? String(assignment.classId) : '');
-    setSessionId(assignment?.sessionId ? String(assignment.sessionId) : '');
+    setBranchId(assignment?.branchId ? String(assignment.branchId) : (branchChoice.branchId || ''));
+    if (assignment?.sessionId) setSessionId(String(assignment.sessionId));
     setTeacherIds([]);
     setError('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assignment]);
+
+  // New assignments default to the academic session marked current; editing keeps its own session.
+  useEffect(() => {
+    if (assignment?.sessionId) return;
+    const currentSession = currentSessionQuery.data?.data?.find((item) => item.isCurrent)
+      ?? sessions.data?.data?.find((item) => item.isCurrent);
+    if (currentSession?.id) setSessionId(String(currentSession.id));
+  }, [assignment, currentSessionQuery.data, sessions.data]);
+
+  // Keep the branch in step with the top-bar choice for new assignments.
+  useEffect(() => {
+    if (!assignment) setBranchId(branchChoice.branchId || '');
+  }, [assignment, branchChoice.branchId]);
 
   // Drop any picked teacher who turns out to already have this subject/class/session
   useEffect(() => {
@@ -146,11 +174,11 @@ export default function AssignmentFormModal({
     e.preventDefault();
 
     const missingTeacher = isEdit ? !teacherId : teacherIds.length === 0;
-    if (missingTeacher || !subjectId || !classId || !sessionId) {
+    if (missingTeacher || !subjectId || !classId || !sessionId || (!isEdit && branchChoice.isSuperAdmin && !branchId)) {
       setError(
         isEdit
-          ? 'Select a teacher, subject, class and academic session.'
-          : 'Select at least one teacher, a subject, a class and an academic session.',
+          ? 'Select a teacher, subject and class. Ensure a current session is available.'
+          : 'Select a branch, at least one teacher, a subject and a class. Ensure a current session is available.',
       );
       return;
     }
@@ -159,6 +187,7 @@ export default function AssignmentFormModal({
       subjectId: Number(subjectId),
       classId: Number(classId),
       sessionId: Number(sessionId),
+      ...(isEdit ? {} : { branchId: Number(branchId || branchChoice.branchId) }),
     };
 
     try {
@@ -206,11 +235,15 @@ export default function AssignmentFormModal({
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden overscroll-contain p-5" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden' }}>
           {loading && <p className="text-xs text-slate-500">Loading available records…</p>}
 
+          {branchChoice.isSuperAdmin && (
+            <p className="rounded-lg border border-[#E6E9F0] bg-[#F8F9FA] px-3 py-2 text-xs text-[#5B6475]">Branch context: <strong className="text-[#14213D]">{isEdit ? `Branch #${assignment?.branchId ?? '—'}` : 'Selected in the top navigation'}</strong>. Assignments are saved to this branch.</p>
+          )}
           <SearchableSelect
             label="Subject"
             icon={<BookOpen size={12} />}
             options={subjectOptions}
             value={subjectId}
+            selectedText={assignment?.subjectName}
             onChange={setSubjectId}
             placeholder="Select subject"
             searchPlaceholder="Search subjects…"
@@ -222,22 +255,25 @@ export default function AssignmentFormModal({
             icon={<GraduationCap size={12} />}
             options={classOptions}
             value={classId}
+            selectedText={assignment?.className ? formatClassName(assignment.className) : undefined}
             onChange={setClassId}
             placeholder="Select class"
             searchPlaceholder="Search classes…"
             required
           />
 
-          <SearchableSelect
-            label="Academic session"
-            icon={<CalendarDays size={12} />}
-            options={sessionOptions}
-            value={sessionId}
-            onChange={setSessionId}
-            placeholder="Select session"
-            searchPlaceholder="Search sessions…"
-            required
-          />
+          <div className="rounded-xl border border-[#E6E9F0] bg-[#F8F9FA] p-3">
+            <div className="mb-1 flex items-center gap-2 text-[11px] font-semibold text-[#5B6475]">
+              <CalendarDays size={13} /> Academic session
+            </div>
+            <p className="text-sm font-semibold text-[#14213D]">
+              {sessions.data?.data?.find((item) => String(item.id) === sessionId)?.label
+                || (isEdit ? `Original session #${assignment?.sessionId ?? ''}` : currentSessionQuery.data?.data?.find((item) => item.isCurrent)?.label || 'Loading current session…')}
+            </p>
+            <p className="mt-1 text-[10px] text-[#8A94A6]">
+              {isEdit ? 'The assignment keeps its original academic session.' : 'New assignments automatically use the current academic session.'}
+            </p>
+          </div>
 
           {isEdit ? (
             <SearchableSelect
@@ -245,6 +281,7 @@ export default function AssignmentFormModal({
               icon={<User size={12} />}
               options={teacherOptions}
               value={teacherId}
+              selectedText={assignment?.teacherName}
               onChange={setTeacherId}
               placeholder="Select teacher"
               searchPlaceholder="Search teachers…"

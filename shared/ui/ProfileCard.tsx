@@ -10,8 +10,8 @@ interface Props {
 /** The white card every profile section sits in (student and admin profiles share it). */
 export default function ProfileCard({ title, icon, action, children }: Props) {
   return (
-    <section className="rounded-xl border border-[#E6E9F0] bg-white shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
-      <div className="flex items-center justify-between gap-3 border-b border-[#F0F2F5] px-5 py-4">
+    <section className="rounded-xl bg-white shadow-[0_2px_12px_rgba(20,33,61,0.035)]" style={{ border: '1px solid #E7ECF3' }}>
+      <div className="flex items-center justify-between gap-3 px-5 py-4" style={{ borderBottom: '1px solid #EDF0F5' }}>
         <h2 className="flex items-center gap-2 text-[14px] font-bold text-[#14213D]">
           {icon && <span className="text-[#2F5BEA]">{icon}</span>}
           {title}

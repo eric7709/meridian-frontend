@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import type { AnnouncementRequest, AnnouncementResponse } from '@/features/announcement/types';
+import BranchSelect from '@/shared/ui/BranchSelect';
+import { getSelectedBranchId, useBranchChoice } from '@/features/branch';
 import RecipientPicker, { recipientIds, type Group, type Recipients } from './RecipientPicker';
 
 interface AnnouncementFormModalProps {
@@ -11,7 +13,8 @@ interface AnnouncementFormModalProps {
   saving: boolean;
   error: string;
   onClose: () => void;
-  onSubmit: (payload: AnnouncementRequest) => void;
+  /** `branchId`: the branch picked by a superadmin, null for school-wide, undefined when not theirs to pick. */
+  onSubmit: (payload: AnnouncementRequest, branchId?: string | null) => void;
 }
 
 const FIELD =
@@ -28,11 +31,20 @@ export default function AnnouncementFormModal({
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [recipients, setRecipients] = useState<Recipients>({ group: 'ALL', people: [], sets: [] });
+  // A superadmin posts to one branch or, with "All branches", school-wide. Editing never moves an announcement.
+  const branch = useBranchChoice();
+  const scope = editing ? undefined : branch.scope;
+  const changeBranch = (id: string) => {
+    branch.setBranchId(id);
+    // People and class groups belong to the old branch, so start the audience over.
+    setRecipients({ group: 'ALL', people: [], sets: [] });
+  };
 
   useEffect(() => {
     if (!open) return;
     setTitle(editing?.title ?? '');
     setContent(editing?.content ?? '');
+    branch.setBranchId(getSelectedBranchId());
     if (editing?.audience === 'SPECIFIC') {
       setRecipients({
         group: null,
@@ -42,7 +54,7 @@ export default function AnnouncementFormModal({
     } else {
       setRecipients({ group: (editing?.audience as Group | undefined) ?? 'ALL', people: [], sets: [] });
     }
-  }, [open, editing]);
+  }, [open, editing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!open) return;
@@ -65,7 +77,7 @@ export default function AnnouncementFormModal({
       audience: recipients.group ?? 'SPECIFIC',
     };
     if (!recipients.group) payload.recipientIds = recipientIds(recipients);
-    onSubmit(payload);
+    onSubmit(payload, scope);
   };
 
   return (
@@ -121,9 +133,18 @@ export default function AnnouncementFormModal({
               className={FIELD}
             />
           </div>
+          {!editing && (
+            <BranchSelect
+              value={branch.branchId}
+              onChange={changeBranch}
+              allowAll
+              allLabel="All branches (school-wide)"
+              hint="Choose one branch, or all branches to post school-wide."
+            />
+          )}
           <div>
             <span className="mb-1 block text-[12px] font-semibold text-[#14213D]">Who should see it</span>
-            <RecipientPicker value={recipients} onChange={setRecipients} />
+            <RecipientPicker value={recipients} onChange={setRecipients} branchId={scope} />
           </div>
           {error && (
             <p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-700">

@@ -38,6 +38,8 @@ export interface TeachingAssignmentResponse {
   teacherId?: number;
   subjectId?: number;
   classId?: number;
+  branchId?: number;
+  branchName?: string;
   sessionId?: number;
   teacherName?: string;
   subjectName?: string;

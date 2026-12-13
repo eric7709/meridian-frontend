@@ -9,6 +9,8 @@ import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
 import { PORTAL_LABEL, ROLE_LABEL } from '@/screens/AuthScreens/utils/authContent';
 import { Role } from '@/features';
 import { getInitials } from '../utils/userDisplay';
+import { isHeadPost, useMyPrefectPosts } from '@/features/prefect';
+import PrefectMark from '@/shared/prefect/ui/PrefectMark';
 
 interface TopNavProps {
   role: Role;
@@ -23,6 +25,11 @@ export default function TopNav({ role, onMenuClick }: TopNavProps) {
 
   const firstName = user?.fullName.split(' ')[0] ?? 'User';
   const displayRole = ROLE_LABEL[role];
+
+  // Only students can hold a prefect post, so no request is made for other roles.
+  const { data: posts = [] } = useMyPrefectPosts(role === 'STUDENT');
+  const post = posts[0]; // head posts are sorted first
+  const isHead = !!post && isHeadPost(post.title);
 
   return (
     <header className="sticky top-0 z-30 flex h-[65px] shrink-0 items-center justify-between gap-4 border-b border-[#E6E9F0] bg-white px-4 sm:px-6 lg:px-8">
@@ -67,16 +74,33 @@ export default function TopNav({ role, onMenuClick }: TopNavProps) {
 
         <button className="flex items-center gap-2.5 rounded-full pl-1 pr-1 sm:pr-2 transition-colors hover:bg-[#F8F9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]">
           <div className="hidden text-right text-[12px] leading-tight sm:block">
-            <p className="font-bold text-[#14213D]">
+            <p className="flex items-center justify-end gap-1 font-bold text-[#14213D]">
+              {post && <PrefectMark title={post.title} size={14} color="#2F5BEA" />}
               {user?.fullName ?? ROLE_LABEL[role]}
             </p>
-            <p className="text-[10px] font-medium text-[#8A94A6]">
-              {displayRole}
+            <p className={`text-[10px] ${isHead ? 'font-extrabold text-[#B7791F]' : 'font-medium text-[#8A94A6]'}`}>
+              {post ? `${displayRole} · ${post.title}` : displayRole}
             </p>
           </div>
 
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EEF2FF] text-[11px] font-bold text-[#2F5BEA] ring-1 ring-[#2F5BEA]/20">
-            {user ? getInitials(user.fullName) : ROLE_LABEL[role][0]}
+          <div className="relative">
+            <div
+              className={`flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold ${
+                isHead
+                  ? 'bg-[#FFF8E1] text-[#B7791F] ring-2 ring-[#F5B301]'
+                  : 'bg-[#EEF2FF] text-[#2F5BEA] ring-1 ring-[#2F5BEA]/20'
+              }`}
+            >
+              {user ? getInitials(user.fullName) : ROLE_LABEL[role][0]}
+            </div>
+            {post && (
+              <span
+                title={post.title}
+                className="absolute -right-1.5 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-white shadow ring-1 ring-black/10"
+              >
+                <PrefectMark title={post.title} size={10} color="#2F5BEA" />
+              </span>
+            )}
           </div>
         </button>
       </div>

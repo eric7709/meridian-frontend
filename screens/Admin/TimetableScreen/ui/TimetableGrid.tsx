@@ -2,6 +2,7 @@
 
 import { DayOfWeek, TimetableSlot } from '@/features';
 import { useMemo } from 'react';
+import { hhmm } from '@/features/timetableSlot/utils';
 
 const DAYS: DayOfWeek[] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'];
 
@@ -73,7 +74,7 @@ export default function TimetableGrid({
               className="grid grid-cols-[120px_repeat(5,1fr)] border-b border-[#E6E9F0] last:border-b-0"
             >
               <div className="flex items-center justify-center p-2 text-[11px] font-bold text-[#8A94A6]">
-                {timeRange.replace('-', ' – ')}
+                {timeRange.split('-').map(hhmm).join(' – ')}
               </div>
 
               {DAYS.map((day) => {
@@ -91,6 +92,11 @@ export default function TimetableGrid({
                         <p className="text-[12px] font-bold text-[#14213D]">
                           {slot.subjectName}
                         </p>
+                        {(slot.teacherNames?.length ? slot.teacherNames : slot.teacherName ? [slot.teacherName] : []).length > 0 && (
+                          <p className="mt-1 text-[10px] text-[#687386]">
+                            {(slot.teacherNames?.length ? slot.teacherNames : slot.teacherName ? [slot.teacherName] : []).join(', ')}
+                          </p>
+                        )}
                         {slot.room && (
                           <p className="mt-1 text-[10px] text-[#8A94A6]">
                             {slot.room}

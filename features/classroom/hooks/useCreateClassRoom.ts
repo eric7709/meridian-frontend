@@ -8,8 +8,8 @@ export const useCreateClassRoom = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (payload: ClassRoomRequest): Promise<ClassRoomResponse> => {
-      const { data } = await axiosInstance.post<ClassRoomResponse>(apiPath(`/classes`), payload);
+    mutationFn: async ({ payload, branchId }: { payload: ClassRoomRequest; branchId?: string | number | null }): Promise<ClassRoomResponse> => {
+      const { data } = await axiosInstance.post<ClassRoomResponse>(apiPath(`/classes`), payload, { branchId });
       return data;
     },
     onSuccess: () => {

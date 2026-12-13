@@ -31,8 +31,8 @@ export interface StudentRegistrationRequest {
 export const useRegisterStudent = () => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: StudentRegistrationRequest): Promise<StudentResponse> => {
-      const { data } = await axiosInstance.post<StudentResponse>(apiPath('/students/register'), payload);
+    mutationFn: async ({ payload, branchId }: { payload: StudentRegistrationRequest; branchId?: string | number | null }): Promise<StudentResponse> => {
+      const { data } = await axiosInstance.post<StudentResponse>(apiPath('/students/register'), payload, { branchId });
       return data;
     },
     onSuccess: () => {

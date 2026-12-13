@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, Mail, Phone, MapPin, GraduationCap, CalendarDays, UserRound, Users } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, MapPin, GraduationCap, CalendarDays, UserRound, Users, Pencil } from 'lucide-react';
 import { useGetStudent } from '@/features/student/hooks/useGetStudent';
 
 const value = (v?: string | number | null) => v === undefined || v === null || v === '' ? 'Not provided' : String(v);
@@ -17,7 +17,10 @@ export default function StudentViewScreen() {
   if (isError || !data) return <div className="rounded-2xl border bg-white p-10 text-center"><p className="font-semibold text-slate-800">Student record unavailable</p><Link href="/admin/students" className="mt-3 inline-flex text-sm font-semibold text-blue-600">Back to students</Link></div>;
   const name = data.userFullName || 'Student';
   return <div className="space-y-5">
-    <Link href="/admin/students" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-blue-600"><ArrowLeft size={14}/> Back to Student Directory</Link>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <Link href="/admin/students" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-blue-600"><ArrowLeft size={14}/> Back to Student Directory</Link>
+      <Link href={`/admin/students/${studentId}/edit`} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-700"><Pencil size={14}/> Edit details</Link>
+    </div>
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="px-6 text-white" style={{ background: 'linear-gradient(135deg, #102A68 0%, #1745A5 55%, #2563EB 100%)', paddingTop: 48, paddingBottom: 48 }}>
         <div className="flex flex-wrap items-center gap-5"><div className="flex shrink-0 items-center justify-center overflow-hidden rounded-full font-extrabold shadow-2xl" style={{ width: 176, height: 176, minWidth: 176, borderRadius: '50%', border: '6px solid #fff', background: '#EAF0FF', color: '#1745A5', fontSize: 56, boxShadow: '0 0 0 8px rgba(255,255,255,0.22), 0 18px 40px rgba(0,0,0,0.25)' }}>{data.imageUrl ? <img src={data.imageUrl} alt={`${name} student photo`} className="h-full w-full rounded-full object-cover" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}/> : name.split(' ').map(x=>x[0]).join('').slice(0,2)}</div><div className="min-w-0 flex-1"><p className="text-xs font-semibold uppercase tracking-widest text-blue-100">Student Profile</p><h1 className="mt-1 text-2xl font-extrabold">{name}</h1><p className="mt-1 text-xs text-blue-100">{value(data.studentNo)} · {value(data.currentClassName)}</p></div><span className="rounded-full bg-white/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">{data.status || 'Unknown status'}</span></div>

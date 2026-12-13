@@ -2,6 +2,7 @@
 
   import { DayOfWeek, TimetableSlotResponse } from '@/features';
   import { Plus } from 'lucide-react';
+  import { hhmm } from '@/features/timetableSlot/utils';
 
   const DAYS: DayOfWeek[] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'];
 
@@ -17,12 +18,14 @@
     slots: TimetableSlotResponse[];
     onAddSlot: (day: DayOfWeek) => void;
     onEditSlot: (slot: TimetableSlotResponse) => void;
+    editable?: boolean;
   }
 
   export default function TimetableDayColumns({
     slots,
     onAddSlot,
     onEditSlot,
+    editable = true,
   }: TimetableDayColumnsProps) {
     return (
       <div className="overflow-x-auto"><div className="grid min-w-[850px] grid-cols-[repeat(5,minmax(0,1fr))] gap-3">
@@ -57,15 +60,22 @@
                   daySlots.map((slot) => (
                     <button
                       key={slot.id}
-                      onClick={() => onEditSlot(slot)}
-                      className="group w-full rounded-lg border border-[#E6E9F0] bg-white p-2.5 text-left shadow-sm transition hover:border-[#2F5BEA]/40 hover:shadow-md"
+                      type="button"
+                      disabled={!editable}
+                      onClick={() => editable && onEditSlot(slot)}
+                      className={`group w-full rounded-lg border border-[#E6E9F0] bg-white p-2.5 text-left shadow-sm transition ${editable ? 'hover:border-[#2F5BEA]/40 hover:shadow-md' : 'cursor-default opacity-90'}`}
                     >
                       <p className="text-[11px] font-bold text-[#2F5BEA]">
-                        {slot.startTime} – {slot.endTime}
+                        {hhmm(slot.startTime)} – {hhmm(slot.endTime)}
                       </p>
                       <p className="mt-1 break-words text-[12px] font-bold text-[#14213D]">
                         {slot.subjectName}
                       </p>
+                      {(slot.teacherNames?.length ? slot.teacherNames : slot.teacherName ? [slot.teacherName] : []).length > 0 && (
+                        <p className="mt-1 text-[10px] font-medium text-[#687386]">
+                          {(slot.teacherNames?.length ? slot.teacherNames : slot.teacherName ? [slot.teacherName] : []).join(', ')}
+                        </p>
+                      )}
                       {slot.room && (
                         <p className="mt-0.5 text-[10px] text-[#8A94A6]">
                           📍 {slot.room}
@@ -79,11 +89,14 @@
               {/* Add button */}
               <div className="border-t border-[#E6E9F0] p-2">
                 <button
-                  onClick={() => onAddSlot(day)}
-                  className="flex w-full items-center justify-center gap-1 rounded-md bg-[#2F5BEA] px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-[#2348c5]"
+                  type="button"
+                  disabled={!editable}
+                  onClick={() => editable && onAddSlot(day)}
+                  title={!editable ? 'Only the current academic session can be edited.' : undefined}
+                  className="flex w-full items-center justify-center gap-1 rounded-md bg-[#2F5BEA] px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-[#2348c5] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none"
                 >
                   <Plus size={12} />
-                  Add Slot
+                  {editable ? 'Add Slot' : 'View only'}
                 </button>
               </div>
             </div>

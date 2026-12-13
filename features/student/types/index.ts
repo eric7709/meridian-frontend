@@ -34,6 +34,22 @@ export interface StudentRequest {
   status?: StudentStatus;
   userId?: number;
   currentClassId?: number;
+  firstName?: string;
+  middleName?: string;
+  lastName?: string;
+  email?: string;
+  departmentId?: number;
+  clearDepartment?: boolean;
+  nationality?: string;
+  stateOfOrigin?: string;
+  lgaOfOrigin?: string;
+  religion?: string;
+  homeAddress?: string;
+  bloodGroup?: string;
+  genotype?: string;
+  medicalNotes?: string;
+  previousSchool?: string;
+  guardians?: Guardian[];
 }
 
 /** StudentResponse: Response shape — treat fields as possibly absent */

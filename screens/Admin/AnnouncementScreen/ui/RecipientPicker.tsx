@@ -50,9 +50,11 @@ const ROLE_LABEL: Record<string, string> = {
 interface RecipientPickerProps {
   value: Recipients;
   onChange: (value: Recipients) => void;
+  /** Branch whose classes and people to offer (superadmin). Undefined = the top-bar branch; null = every branch. */
+  branchId?: string | null;
 }
 
-export default function RecipientPicker({ value, onChange }: RecipientPickerProps) {
+export default function RecipientPicker({ value, onChange, branchId }: RecipientPickerProps) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<'groups' | 'people'>('groups');
   const [query, setQuery] = useState('');
@@ -73,14 +75,14 @@ export default function RecipientPicker({ value, onChange }: RecipientPickerProp
     return () => document.removeEventListener('mousedown', onDown);
   }, []);
 
-  const groupsQuery = useAnnouncementGroups();
+  const groupsQuery = useAnnouncementGroups(true, { branchId });
   const users = useSearchUsers({
     search: debounced || undefined,
     active: true,
     limit: 20,
     sortBy: 'fullName',
     sortDirection: 'asc',
-  });
+  }, { branchId });
 
   const selectedIds = new Set(value.people.map((p) => p.id));
   const selectedSets = new Set(value.sets.map((x) => x.key));

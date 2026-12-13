@@ -1,6 +1,6 @@
 import DashboardHeader from './DashboardHeader';
 import CaptainBadge from './CaptainBadge';
-import PrefectBadge from './PrefectBadge';
+import HeadPrefectCard from './HeadPrefectCard';
 import DashboardStats from './DashboardStats';
 import DashboardSchedule from './DashboardSchedule';
 import DashboardRecentResults from './DashboardRecentResults';
@@ -12,8 +12,8 @@ export default function DashboardScreen() {
     <div className="min-h-full font-sans text-slate-800">
       <div className="space-y-5">
         <DashboardHeader />
+        <HeadPrefectCard />
         <div className="flex flex-wrap items-center gap-3 empty:hidden">
-          <PrefectBadge />
           <CaptainBadge />
         </div>
         <DashboardStats />

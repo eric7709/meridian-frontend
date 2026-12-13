@@ -7,6 +7,7 @@ export const DayOfWeek_VALUES = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "
 /** SlotRequest: Request body — @NotNull / @NotBlank fields are required */
 export interface SlotRequest {
   assignmentId?: number;
+  assignmentIds?: number[];
   termId?: number;
   dayOfWeek?: DayOfWeek;
   startTime?: string;
@@ -23,6 +24,7 @@ export interface TimetableSlotRequest {
   endTime?: string;
   room?: string;
   assignmentId?: number;
+  assignmentIds?: number[];
   termId?: number;
 }
 
@@ -40,6 +42,8 @@ export interface TimetableSlotResponse {
   subjectName?: string;
   className?: string;
   teacherName?: string;
+  teacherNames?: string[];
+  assignmentIds?: number[];
 }
 
 /** TimetableSlotSearchParams: Search filters — everything optional */
@@ -90,6 +94,7 @@ export interface CreateTimetableSlotRequest {
   endTime: string;
   room?: string;
   assignmentId: number;
+  assignmentIds?: number[];
   termId: number;
 }
 /** Server-validated availability for a proposed slot. */

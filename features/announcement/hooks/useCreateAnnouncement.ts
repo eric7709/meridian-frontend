@@ -8,10 +8,11 @@ export const useCreateAnnouncement = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (payload: AnnouncementRequest): Promise<AnnouncementResponse> => {
+    mutationFn: async ({ payload, branchId }: { payload: AnnouncementRequest; branchId?: string | number | null }): Promise<AnnouncementResponse> => {
       const { data } = await axiosInstance.post<AnnouncementResponse>(
         apiPath(`/announcements`),
         payload,
+        { branchId },
       );
       return data;
     },

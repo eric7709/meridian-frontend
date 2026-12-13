@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import { useLoginForm } from "@/features/auth/hooks/useLoginForm";
+import { describeLoginError } from "@/features/auth/utils/loginError";
 
 export default function AuthFormPanel() {
   const { form, onSubmit, isPending, error } = useLoginForm();
   const { register, formState: { errors } } = form;
+  const failure = error ? describeLoginError(error) : null;
 
   return (
     <div className="flex flex-1 items-center justify-center p-6 lg:p-12">
@@ -17,9 +19,10 @@ export default function AuthFormPanel() {
         </div>
 
         {/* API Error Display */}
-        {error && (
-          <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 border border-red-200">
-            {(error as any)?.response?.data?.message || 'Login failed. Please check your credentials.'}
+        {failure && (
+          <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600 border border-red-200">
+            <p>{failure.message}</p>
+            {failure.detail && <p className="mt-1 break-all text-[11px] text-red-400">{failure.detail}</p>}
           </div>
         )}
 

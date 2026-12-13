@@ -35,3 +35,6 @@ export const toQueryParams = <T extends object>(
   });
   return out;
 };
+/** Extra cache-key part so data loaded for one branch is never served for another. Empty when not scoped. */
+export const branchKeyPart = (branchId: string | number | null | undefined): readonly unknown[] =>
+  branchId === undefined ? [] : ['branch', branchId === null ? 'all' : String(branchId)];

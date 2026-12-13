@@ -4,3 +4,4 @@ export * from "./useAuthLogout";
 export * from "./useAuthMe";
 export * from "./useAuthRefresh";
 export * from "./useAuthResetPassword";
+export * from "./useChangePassword";

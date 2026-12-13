@@ -8,10 +8,11 @@ export const useCreateTeachingAssignment = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (payload: TeachingAssignmentRequest): Promise<TeachingAssignmentResponse> => {
+    mutationFn: async (vars: { payload: TeachingAssignmentRequest; branchId?: number | null }): Promise<TeachingAssignmentResponse> => {
       const { data } = await axiosInstance.post<TeachingAssignmentResponse>(
         apiPath(`/assignments`),
-        payload,
+        vars.payload,
+        { branchId: vars.branchId },
       );
       return data;
     },

@@ -110,6 +110,10 @@ export default function FeeManagementScreen() {
     classId: selectedClassId,
     ...dateFilters,
   });
+  // All-term payment totals can be aggregated, but paid/unpaid status is term-specific.
+  // Use the active term (or first term in the selected session) for those status figures.
+  const statusTermId = selectedTermId ?? availableTerms.find(term => term.isActive)?.id ?? availableTerms[0]?.id;
+  const statusSummary = useFeePaymentSummary({ termId: statusTermId, classId: selectedClassId });
   const recordPayment = useRecordFeePayment();
   const balances = useFeeBalances({ termId: selectedTermId, classId: selectedClassId, status: statusFilter || undefined, q: search || undefined, page, limit });
   const formBalance = useStudentFeeBalance(studentId && paymentTermId ? Number(studentId) : undefined, paymentTermId ? Number(paymentTermId) : undefined);
@@ -165,7 +169,7 @@ export default function FeeManagementScreen() {
   return (
     <div className="min-h-full font-sans text-[#14213D]">
       <div className="space-y-4">
-        <FeeManagementHeader showForm={showForm} onToggleForm={() => setShowForm(value => !value)} onSetFees={() => selectedTermId ? setShowSetup(true) : toast.error('Choose a term first.')} />
+        <FeeManagementHeader showForm={showForm} onToggleForm={() => setShowForm(value => !value)} onSetFees={() => { const targetTermId = selectedTermId ?? availableTerms.find(term => term.isActive)?.id ?? availableTerms[0]?.id; if (targetTermId != null) { if (selectedTermId == null) updateParams({ termId: String(targetTermId) }); setShowSetup(true); } else toast.error('Create an academic term before setting fees.'); }} />
 
         <FeeManagementFilters
           total={total}
@@ -184,12 +188,12 @@ export default function FeeManagementScreen() {
         <FeeManagementStats
           collected={Number(summary.data?.collected ?? 0)}
           recorded={Number(summary.data?.payments ?? total)}
-          studentsPaid={summary.data?.studentsPaid}
-          studentsUnpaid={summary.data?.studentsUnpaid}
-          studentsPartPaid={summary.data?.studentsPartPaid}
-          outstanding={summary.data?.outstanding}
-          studentsWithoutFee={summary.data?.studentsWithoutFee}
-          hasTerm={selectedTermId != null}
+          studentsPaid={statusSummary.data?.studentsPaid}
+          studentsUnpaid={statusSummary.data?.studentsUnpaid}
+          studentsPartPaid={statusSummary.data?.studentsPartPaid}
+          outstanding={statusSummary.data?.outstanding}
+          studentsWithoutFee={statusSummary.data?.studentsWithoutFee}
+          hasTerm={statusTermId != null}
         />
 
         {showForm && <RecordFeePaymentForm
@@ -228,7 +232,7 @@ export default function FeeManagementScreen() {
           </div>
           {view === 'balances' ? <FeeBalancesTable
             rows={balances.data?.data ?? []}
-            hasTerm={selectedTermId != null}
+            hasTerm={statusTermId != null}
             isPending={balances.isPending && selectedTermId != null}
             isError={balances.isError}
             onRecord={(row: FeeBalance) => { setStudentId(String(row.studentId)); setPaymentTermId(String(row.termId)); setAmount(''); setShowForm(true); }}

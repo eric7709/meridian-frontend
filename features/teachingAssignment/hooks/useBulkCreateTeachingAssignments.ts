@@ -8,8 +8,8 @@ import { teachingAssignmentKeys } from "../utils";
 export const useBulkCreateTeachingAssignments = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: BulkTeachingAssignmentRequest): Promise<BulkTeachingAssignmentResult> => {
-      const { data } = await axiosInstance.post<BulkTeachingAssignmentResult>(apiPath(`/assignments/bulk`), payload);
+    mutationFn: async (vars: { payload: BulkTeachingAssignmentRequest; branchId?: number | null }): Promise<BulkTeachingAssignmentResult> => {
+      const { data } = await axiosInstance.post<BulkTeachingAssignmentResult>(apiPath(`/assignments/bulk`), vars.payload, { branchId: vars.branchId });
       return data;
     },
     onSuccess: () => {

@@ -3,8 +3,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LogOut, HelpCircle } from 'lucide-react';
+import { LogOut, HelpCircle, LayoutDashboard } from 'lucide-react';
 import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
+import { useBranchStore } from '@/features/branch/hooks/useBranchStore';
 import { Building2, ShieldCheck } from 'lucide-react';
 import { NAV_ITEMS } from '../utils/navItems';
 import { SCHOOL_NAME, SCHOOL_SHORT_NAME, PORTAL_LABEL, HELP_ROUTE } from '@/screens/AuthScreens/utils/authContent';
@@ -23,9 +24,13 @@ export default function AppSidebar({ role, onNavigate }: AppSidebarProps) {
   const isSuper = useAuthStore((s) => (s.user as { superAdmin?: boolean } | null)?.superAdmin);
   const router = useRouter();
   const clearUser = useAuthStore((state) => state.clearUser);
+  const clearSelectedBranch = useBranchStore((state) => state.clearSelectedBranch);
 
   const handleSignOut = () => {
     clearUser();
+    clearSelectedBranch();
+    localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
     onNavigate?.();
     router.push('/login');
   };
@@ -59,9 +64,10 @@ export default function AppSidebar({ role, onNavigate }: AppSidebarProps) {
 
         <div className="space-y-0.5">
           {[...(isSuper ? [
-            { label: 'Branches', href: '/superadmin', icon: Building2 },
+            { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+            { label: 'Branches', href: '/superadmin/branches', icon: Building2 },
             { label: 'Administrators', href: '/superadmin/administrators', icon: ShieldCheck },
-          ] : []), ...NAV_ITEMS[role]].map((item) => {
+          ] : []), ...NAV_ITEMS[role].filter((item) => !isSuper || item.href !== '/admin/dashboard')].map((item) => {
             const active = pathname === item.href;
             const Icon = item.icon;
 

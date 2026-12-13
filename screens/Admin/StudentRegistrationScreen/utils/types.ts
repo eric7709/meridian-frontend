@@ -7,6 +7,8 @@ export interface GuardianForm {
   fullName: string;
   phone: string;
   email: string;
+  occupation?: string;
+  address?: string;
 }
 
 export interface StudentRegistrationForm {

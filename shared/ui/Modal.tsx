@@ -9,9 +9,11 @@ interface ModalProps {
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  /** `lg` suits lists and tables; every existing modal stays `md`. */
+  size?: 'md' | 'lg';
 }
 
-export default function Modal({ title, description, onClose, children, footer }: ModalProps) {
+export default function Modal({ title, description, onClose, children, footer, size = 'md' }: ModalProps) {
   const titleId = useId();
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export default function Modal({ title, description, onClose, children, footer }:
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[90vh] w-full max-w-md flex-col rounded-xl border border-[#E6E9F0] bg-white shadow-[0_12px_40px_rgba(20,33,61,0.18)]"
+        className={`flex max-h-[90vh] w-full ${size === 'lg' ? 'max-w-2xl' : 'max-w-md'} flex-col rounded-xl border border-[#E6E9F0] bg-white shadow-[0_12px_40px_rgba(20,33,61,0.18)]`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#E6E9F0] px-5 py-4">
           <div>
@@ -58,7 +60,7 @@ export default function Modal({ title, description, onClose, children, footer }:
         <div className="overflow-y-auto px-5 py-4">{children}</div>
 
         {footer && (
-          <div className="flex justify-end gap-2 border-t border-[#E6E9F0] bg-[#F8F9FA] px-5 py-3">{footer}</div>
+          <div className="flex justify-end gap-2 rounded-b-xl border-t border-[#E6E9F0] bg-[#F8F9FA] px-5 py-3">{footer}</div>
         )}
       </div>
     </div>

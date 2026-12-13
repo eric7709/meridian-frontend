@@ -11,10 +11,12 @@ export const useUpdateTeachingAssignment = () => {
     mutationFn: async (vars: {
       id: number;
       payload: TeachingAssignmentRequest;
+      branchId?: number | null;
     }): Promise<TeachingAssignmentResponse> => {
       const { data } = await axiosInstance.put<TeachingAssignmentResponse>(
         apiPath(`/assignments/${vars.id}`),
         vars.payload,
+        { branchId: vars.branchId },
       );
       return data;
     },

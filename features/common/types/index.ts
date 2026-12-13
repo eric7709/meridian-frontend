@@ -34,3 +34,12 @@ export interface ApiError {
 }
 
 export type SortDirection = "asc" | "desc";
+
+/**
+ * Lets a lookup follow the branch a form is working in, instead of the top-bar branch.
+ * `branchId`: undefined = top-bar branch (default), null = every branch, otherwise that branch's id.
+ */
+export interface BranchScopeOptions {
+  branchId?: string | number | null;
+  enabled?: boolean;
+}

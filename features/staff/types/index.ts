@@ -5,8 +5,8 @@ export type EmploymentType = "FULL_TIME" | "PART_TIME" | "CONTRACT";
 export const EmploymentType_VALUES = ["FULL_TIME", "PART_TIME", "CONTRACT"] as const;
 
 /** StaffRole */
-export type StaffRole = "TEACHER" | "ADMIN" | "IT_SUPPORT";
-export const StaffRole_VALUES = ["TEACHER", "ADMIN", "IT_SUPPORT"] as const;
+export type StaffRole = "TEACHER" | "ADMIN" | "IT_SUPPORT" | "PRINCIPAL";
+export const StaffRole_VALUES = ["TEACHER", "ADMIN", "IT_SUPPORT", "PRINCIPAL"] as const;
 
 /** StaffRequest: Request body — @NotNull / @NotBlank fields are required */
 export interface StaffRequest {
@@ -33,6 +33,11 @@ export interface StaffResponse {
   departmentName?: string;
   userEmail?: string;
   imageUrl?: string;
+  nationality?: string;
+  stateOfOrigin?: string;
+  lgaOfOrigin?: string;
+  religion?: string;
+  homeAddress?: string;
 }
 
 /** StaffSearchParams: Search filters — everything optional */
@@ -45,4 +50,22 @@ export interface StaffSearchParams {
   limit?: number;
   sortBy?: string;
   sortDirection?: string;
+}
+
+/** Registration request — the server creates the user account and staff number. */
+export interface StaffRegistrationRequest {
+  email: string;
+  firstName: string;
+  middleName?: string;
+  lastName: string;
+  staffRole: StaffRole;
+  employmentType: EmploymentType;
+  phone?: string;
+  departmentId?: number;
+  branchId?: number;
+  nationality?: string;
+  stateOfOrigin?: string;
+  lgaOfOrigin?: string;
+  religion?: string;
+  homeAddress?: string;
 }

@@ -2,6 +2,17 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { apiPath } from '@/features/common/utils';
 import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
+import { useBranchStore } from '@/features/branch/hooks/useBranchStore';
+
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    /**
+     * The branch this one request acts on (superadmin only; the server ignores it for everyone else).
+     * `undefined` = whatever branch the top bar has selected; `null` or `''` = every branch.
+     */
+    branchId?: string | number | null;
+  }
+}
 
 const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080';
 
@@ -20,6 +31,10 @@ const refreshClient = axios.create({
 
 // Never try to refresh for these (a 401 here means bad credentials/token, not expiry).
 const SKIP_REFRESH = /\/auth\/(login|refresh|logout|forgot-password|reset-password)/;
+
+// Public auth calls must not carry an old token or branch: a stale one makes the server reject
+// the sign-in itself, which looks exactly like a wrong password.
+const PUBLIC_AUTH = /\/auth\/(login|refresh|forgot-password|reset-password)/;
 
 type RetryableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
@@ -47,7 +62,7 @@ const refreshAccessToken = (): Promise<string> => {
 const endSession = () => {
   localStorage.removeItem('token');
   localStorage.removeItem('refreshToken');
-  localStorage.removeItem('branchId');
+  useBranchStore.getState().clearSelectedBranch();
   useAuthStore.getState().clearUser();
   if (window.location.pathname !== '/login') {
     window.location.href = '/login';
@@ -55,13 +70,18 @@ const endSession = () => {
 };
 
 axiosInstance.interceptors.request.use((config) => {
-  if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && !PUBLIC_AUTH.test(config.url ?? '')) {
     const token = localStorage.getItem('token');
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    const branch = localStorage.getItem('branchId');
-    if (branch) config.headers['X-Branch-Id'] = branch;
+    if (config.branchId !== undefined) {
+      // A form picked its own branch (or "all branches"): that beats the top bar for this request only.
+      config.headers['X-Branch-Id'] = config.branchId === null ? '' : String(config.branchId);
+    } else if (config.headers['X-Branch-Id'] === undefined) {
+      const branch = useBranchStore.getState().selectedBranchId;
+      if (branch) config.headers['X-Branch-Id'] = branch;
+    }
   }
   return config;
 });

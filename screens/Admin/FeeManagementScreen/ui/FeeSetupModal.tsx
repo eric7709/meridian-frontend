@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 import { useFeeStructure, useSaveFeeStructure } from '@/features/feePayment/hooks';
 import { CLASS_LEVELS, type ClassLevel } from '@/features/feePayment/types';
 import { getErrorMessage } from '@/shared/utils/apiError';
+import BranchSelect from '@/shared/ui/BranchSelect';
+import { useBranchChoice } from '@/features/branch';
 
 interface Props {
   termId: number;
@@ -15,7 +17,9 @@ interface Props {
 
 /** What each class level pays for the term. Part payments and unpaid counts are measured against this. */
 export default function FeeSetupModal({ termId, termLabel, onClose }: Props) {
-  const structure = useFeeStructure(termId);
+  // Fees are set per branch. A superadmin picks which; the amounts shown are that branch's current ones.
+  const branch = useBranchChoice();
+  const structure = useFeeStructure(termId, { branchId: branch.scope, enabled: !branch.missing });
   const save = useSaveFeeStructure();
   const [amounts, setAmounts] = useState<Record<ClassLevel, string>>(() => Object.fromEntries(CLASS_LEVELS.map((l) => [l, ''])) as Record<ClassLevel, string>);
 
@@ -33,6 +37,7 @@ export default function FeeSetupModal({ termId, termLabel, onClose }: Props) {
       await save.mutateAsync({
         termId,
         items: CLASS_LEVELS.map((level) => ({ level, amount: amounts[level] ? Number(amounts[level]) : null })),
+        branchId: branch.scope,
       });
       toast.success('Fees saved.');
       onClose();
@@ -53,7 +58,8 @@ export default function FeeSetupModal({ termId, termLabel, onClose }: Props) {
           <button type="button" onClick={onClose} aria-label="Close" className="ml-auto rounded-lg p-1.5 text-[#8A94A6] hover:bg-slate-100"><X size={17} /></button>
         </div>
         <div className="space-y-3 overflow-y-auto px-4 py-3">
-          {structure.isPending ? <p className="text-xs text-[#8A94A6]">Loading…</p> : CLASS_LEVELS.map((level) => (
+          <BranchSelect value={branch.branchId} onChange={branch.setBranchId} />
+          {branch.missing ? <p className="text-xs text-[#8A94A6]">Choose a branch to set its fees.</p> : structure.isPending ? <p className="text-xs text-[#8A94A6]">Loading…</p> : CLASS_LEVELS.map((level) => (
             <label key={level} className="flex items-center justify-between gap-4 text-[12px] font-semibold text-[#5B6475]">
               {level}
               <input type="number" min="0" step="0.01" value={amounts[level]} onChange={(e) => setAmounts((prev) => ({ ...prev, [level]: e.target.value }))} placeholder="₦ amount" style={{ width: 96 }} className="h-9 rounded-lg border border-[#E6E9F0] px-3 text-xs font-normal text-[#14213D] outline-none focus:border-[#2F5BEA]" />
@@ -62,7 +68,7 @@ export default function FeeSetupModal({ termId, termLabel, onClose }: Props) {
         </div>
         <div className="flex justify-end gap-2 border-t border-[#E6E9F0] px-5 py-3">
           <button type="button" onClick={onClose} disabled={save.isPending} className="h-8 rounded-lg border border-[#E6E9F0] px-3 text-[12px] font-semibold text-[#5B6475] hover:bg-slate-50">Cancel</button>
-          <button disabled={save.isPending || structure.isPending} className="inline-flex h-8 items-center gap-2 rounded-lg bg-[#2F5BEA] px-3.5 text-[12px] font-semibold text-white hover:bg-[#2348c5] disabled:opacity-60">
+          <button disabled={save.isPending || structure.isPending || branch.missing} className="inline-flex h-8 items-center gap-2 rounded-lg bg-[#2F5BEA] px-3.5 text-[12px] font-semibold text-white hover:bg-[#2348c5] disabled:opacity-60">
             {save.isPending && <Loader2 size={13} className="animate-spin" />}Save fees
           </button>
         </div>

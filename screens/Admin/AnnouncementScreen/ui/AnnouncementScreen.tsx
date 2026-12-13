@@ -62,14 +62,14 @@ export default function AnnouncementScreen() {
     setFormOpen(true);
   };
 
-  const submit = async (payload: AnnouncementRequest) => {
+  const submit = async (payload: AnnouncementRequest, branchId?: string | null) => {
     setFormError('');
     try {
       if (editing?.id) {
         await update.mutateAsync({ id: editing.id, payload });
         setNotice('Announcement updated.');
       } else {
-        await create.mutateAsync(payload);
+        await create.mutateAsync({ payload, branchId });
         setNotice('Announcement posted.');
         setPage(1);
       }

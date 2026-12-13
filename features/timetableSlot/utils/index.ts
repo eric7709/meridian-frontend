@@ -25,3 +25,7 @@ export const toTimetableSlotParams = (
   });
   return out as Partial<TimetableSlotSearchParams>;
 };
+
+/** "13:00:00" -> "13:00". Leaves anything else (including empty values) untouched. */
+export const hhmm = (time?: string | null): string =>
+  time ? time.replace(/^(\d{1,2}:\d{2})(:\d{2}(\.\d+)?)?$/, '$1') : '';

@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { X, Save, GraduationCap, Users, Hash, PlusCircle, Pencil, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import SearchableSelect from '@/shared/ui/SearchableSelect';
+import BranchSelect from '@/shared/ui/BranchSelect';
+import { useBranchChoice } from '@/features/branch';
 import { getErrorMessage } from '@/shared/utils/apiError';
 import { useCreateClassRoom, useUpdateClassRoom } from '@/features/classroom';
 import { useSearchStaff } from '@/features/staff';
@@ -41,18 +43,29 @@ export default function ClassroomFormModal({ classroom, onClose }: ClassroomForm
   const [error, setError] = useState('');
   const router = useRouter();
 
+  // A superadmin picks the branch the new class belongs to; teachers and classes to copy then come from that branch.
+  const branch = useBranchChoice();
+  const scope = isEditMode ? undefined : branch.scope;
+  const needsBranch = !isEditMode && branch.missing;
+  const changeBranch = (id: string) => {
+    branch.setBranchId(id);
+    setFormTeacherId('');
+    setCopyFromId('');
+    setCopyTouched(false);
+  };
+
   const createClassRoom = useCreateClassRoom();
   const updateClassRoom = useUpdateClassRoom();
   const isSaving = createClassRoom.isPending || updateClassRoom.isPending;
 
-  const staff = useSearchStaff({ staffRole: 'TEACHER', page: 1, limit: 100, sortBy: 'staffNo', sortDirection: 'asc' });
+  const staff = useSearchStaff({ staffRole: 'TEACHER', page: 1, limit: 100, sortBy: 'staffNo', sortDirection: 'asc' }, { branchId: scope, enabled: !needsBranch });
   const teacherOptions = (staff.data?.data ?? []).map((s) => ({
     value: String(s.id),
     label: `${s.userFullName ?? s.staffNo ?? 'Teacher'}${s.staffNo ? ` (${s.staffNo})` : ''}`,
   }));
 
   // a new class usually offers what the other classes of its level offer, so suggest one to copy from
-  const existingClasses = useSearchClassRooms({ page: 1, limit: 100 });
+  const existingClasses = useSearchClassRooms({ page: 1, limit: 100 }, { branchId: scope, enabled: !needsBranch });
   const classList = existingClasses.data?.data ?? [];
   const copyOptions = [...classList]
     .filter((c) => c.id != null)
@@ -68,6 +81,10 @@ export default function ClassroomFormModal({ classroom, onClose }: ClassroomForm
     e.preventDefault();
     if (isSaving) return;
 
+    if (needsBranch) {
+      setError('Choose the branch this class belongs to.');
+      return;
+    }
     if (!name.trim() || !level || !arm.trim()) {
       setError('Class name, level and arm are required.');
       return;
@@ -87,7 +104,10 @@ export default function ClassroomFormModal({ classroom, onClose }: ClassroomForm
         await updateClassRoom.mutateAsync({ id: classroom.id, payload });
         toast.success('Classroom updated');
       } else {
-        const created = await createClassRoom.mutateAsync({ ...payload, copySubjectsFromClassId: copyFromId ? Number(copyFromId) : undefined });
+        const created = await createClassRoom.mutateAsync({
+          payload: { ...payload, copySubjectsFromClassId: copyFromId ? Number(copyFromId) : undefined },
+          branchId: branch.scope,
+        });
         toast.success('Classroom created', {
           description: copyFromId ? 'Its subject list was copied. Check it before students choose subjects.' : 'It has no subjects yet.',
           action: { label: 'Set subjects', onClick: () => router.push(`/admin/class-subjects?classId=${created.id}`) },
@@ -140,6 +160,10 @@ export default function ClassroomFormModal({ classroom, onClose }: ClassroomForm
 
         {/* Body */}
         <form id="classroom-form" onSubmit={handleSave} className="min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden overscroll-contain p-6" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden' }}>
+          {!isEditMode && (
+            <BranchSelect value={branch.branchId} onChange={changeBranch} hint="The class, its teachers and subjects belong to this branch." />
+          )}
+
           {/* Class name */}
           <div>
             <label className="mb-1.5 flex items-center gap-1.5 text-[12px] font-bold text-[#14213D]">
@@ -204,7 +228,7 @@ export default function ClassroomFormModal({ classroom, onClose }: ClassroomForm
             options={[{ value: '', label: 'No form teacher' }, ...teacherOptions]}
             value={formTeacherId}
             onChange={setFormTeacherId}
-            placeholder={staff.isPending ? 'Loading teachers...' : 'Select a teacher...'}
+            placeholder={needsBranch ? 'Choose a branch first' : staff.isPending ? 'Loading teachers...' : 'Select a teacher...'}
             searchPlaceholder="Search by teacher name..."
           />
 
@@ -215,7 +239,7 @@ export default function ClassroomFormModal({ classroom, onClose }: ClassroomForm
               options={[{ value: '', label: 'Do not copy (set subjects later)' }, ...copyOptions]}
               value={copyFromId}
               onChange={(v) => { setCopyFromId(v); setCopyTouched(true); }}
-              placeholder="Choose a class..."
+              placeholder={needsBranch ? 'Choose a branch first' : 'Choose a class...'}
               searchPlaceholder="Search classes..."
             />
           )}

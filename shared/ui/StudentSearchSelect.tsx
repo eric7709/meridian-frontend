@@ -13,10 +13,11 @@ interface Props {
   placeholder?: string;
   required?: boolean;
   clearable?: boolean;
+  disabledValues?: string[];
 }
 
 /** Student picker that asks the search endpoint for 10 matches at a time. */
-export default function StudentSearchSelect({ classId, clearable, onChange, ...props }: Props) {
+export default function StudentSearchSelect({ classId, clearable, disabledValues = [], onChange, ...props }: Props) {
   const [text, setText] = useState('');
   const [search, setSearch] = useState('');
   useEffect(() => {
@@ -28,6 +29,7 @@ export default function StudentSearchSelect({ classId, clearable, onChange, ...p
   const matches = (results.data?.data ?? []).map((s) => ({
     value: String(s.id),
     label: `${s.userFullName ?? 'Unnamed student'}${s.studentNo ? ` (${s.studentNo})` : ''}`,
+    disabled: disabledValues.includes(String(s.id)),
   }));
   return (
     <SearchableSelect

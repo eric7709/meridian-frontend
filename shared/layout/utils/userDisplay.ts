@@ -4,8 +4,10 @@ import { Role } from "@/features";
 export const ROLE_LABEL: Record<Role, string> = {
   TEACHER: 'Teacher',
   STUDENT: 'Student',
-  ADMIN: 'Administrator', // <-- Add this line
-  IT_SUPPORT: 'IT Support', // <-- Add this line
+  ADMIN: 'Administrator',
+  SUPERADMIN: 'Superadmin',
+  PRINCIPAL: 'Principal',
+  IT_SUPPORT: 'IT Support',
 };
 
 // ... rest of your file (getInitials, etc.)

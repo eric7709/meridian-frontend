@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { useRegisterStudent } from '@/features/student/hooks';
+import { useGetStudent, useRegisterStudent, useUpdateStudent } from '@/features/student/hooks';
 import { useSearchDepartments } from '@/features/department';
+import { useBranchChoice } from '@/features/branch';
 import { getErrorMessage } from '@/shared/utils/apiError';
 import StudentRegistrationHeader from './StudentRegistrationHeader';
 import StudentRegistrationPersonalInfo from './StudentRegistrationPersonalInfo';
@@ -26,13 +27,65 @@ const initialForm = (): StudentRegistrationForm => ({
   guardians: [newGuardian()],
 });
 
-export default function StudentRegistrationScreen() {
+interface StudentRegistrationScreenProps {
+  studentId?: number;
+}
+
+export default function StudentRegistrationScreen({ studentId }: StudentRegistrationScreenProps) {
   const router = useRouter();
   const registerStudent = useRegisterStudent();
+  const updateStudent = useUpdateStudent();
+  const student = useGetStudent(studentId);
   const departments = useSearchDepartments({ page: 1, limit: 100, sortBy: 'name', sortDirection: 'asc' });
+  // A superadmin chooses which branch the new student belongs to; a branch admin's own branch is used automatically.
+  const branch = useBranchChoice();
   const [form, setForm] = useState<StudentRegistrationForm>(initialForm);
   const [errors, setErrors] = useState<FormErrors>({});
   const [apiError, setApiError] = useState('');
+  const [loadedStudentId, setLoadedStudentId] = useState<number>();
+
+  useEffect(() => {
+    const data = student.data;
+    if (!studentId || !data || loadedStudentId === studentId) return;
+
+    const nameParts = (data.userFullName ?? '').trim().split(/\s+/).filter(Boolean);
+    const guardians = data.guardians?.map((guardian) => ({
+      ...newGuardian(),
+      title: guardian.title ?? 'GUARDIAN',
+      fullName: guardian.fullName ?? '',
+      phone: guardian.phone ?? '',
+      email: guardian.email ?? '',
+      occupation: guardian.occupation,
+      address: guardian.address,
+    }));
+    setForm({
+      ...initialForm(),
+      email: data.userEmail ?? '',
+      firstName: nameParts[0] ?? '',
+      middleName: nameParts.length > 2 ? nameParts.slice(1, -1).join(' ') : '',
+      lastName: nameParts.length > 1 ? nameParts[nameParts.length - 1] : '',
+      gender: data.gender === 'MALE' ? 'male' : data.gender === 'FEMALE' ? 'female' : '',
+      dateOfBirth: data.dob ?? '',
+      phone: data.phone ?? '',
+      departmentId: data.departmentId == null ? '' : String(data.departmentId),
+      nationality: data.nationality ?? '',
+      stateOfOrigin: data.stateOfOrigin ?? '',
+      lgaOfOrigin: data.lgaOfOrigin ?? '',
+      religion: data.religion ?? '',
+      homeAddress: data.homeAddress ?? '',
+      bloodGroup: data.bloodGroup ?? '',
+      genotype: data.genotype ?? '',
+      medicalNotes: data.medicalNotes ?? '',
+      previousSchool: data.previousSchool ?? '',
+      guardians: guardians?.length ? guardians : [{
+        ...newGuardian(),
+        title: 'GUARDIAN',
+        fullName: data.guardianName ?? '',
+        phone: data.guardianPhone ?? '',
+      }],
+    });
+    setLoadedStudentId(studentId);
+  }, [student.data, studentId, loadedStudentId]);
 
   const departmentOptions = useMemo(
     () => (departments.data?.data ?? []).filter((d) => d.id != null && d.type !== 'STAFF_ONLY').map((d) => ({ value: String(d.id), label: d.name ?? `Department ${d.id}`, code: d.code })),
@@ -64,6 +117,7 @@ export default function StudentRegistrationScreen() {
     if (!form.gender) next.gender = 'Select a gender.';
     if (!form.dateOfBirth) next.dateOfBirth = 'Date of birth is required.';
     if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = 'Enter a valid email address.';
+    if (!studentId && branch.missing) next.branch = 'Choose the branch this student belongs to.';
     form.guardians.forEach((g, i) => {
       if (!g.fullName.trim()) next[`guardian.${i}.fullName`] = 'Name is required.';
       if (!g.phone.trim()) next[`guardian.${i}.phone`] = 'Phone number is required.';
@@ -73,44 +127,96 @@ export default function StudentRegistrationScreen() {
   };
 
   const handleSubmit = async () => {
-    if (registerStudent.isPending || !validate()) return;
+    if (isSubmitting || !validate()) return;
     setApiError('');
-    const optional = (value: string) => value.trim() || undefined;
     try {
-      const student = await registerStudent.mutateAsync({
-        email: form.email.trim(),
-        firstName: form.firstName.trim(),
-        middleName: optional(form.middleName),
-        lastName: form.lastName.trim(),
-        gender: form.gender.toUpperCase() as 'MALE' | 'FEMALE',
-        dob: form.dateOfBirth,
-        phone: optional(form.phone),
-        departmentId: form.departmentId ? Number(form.departmentId) : undefined,
-        admissionYear: new Date().getFullYear(),
-        nationality: optional(form.nationality),
-        stateOfOrigin: optional(form.stateOfOrigin),
-        lgaOfOrigin: optional(form.lgaOfOrigin),
-        religion: optional(form.religion),
-        homeAddress: optional(form.homeAddress),
-        bloodGroup: optional(form.bloodGroup),
-        genotype: optional(form.genotype),
-        medicalNotes: optional(form.medicalNotes),
-        previousSchool: optional(form.previousSchool),
-        guardians: form.guardians.map((g) => ({ title: g.title, fullName: g.fullName.trim(), phone: g.phone.trim(), email: optional(g.email) })),
-      });
-      toast.success(`Registered. Admission number ${student.studentNo}. Login details were sent to ${form.email.trim()}.`);
-      router.push('/admin/students');
+      const guardians = form.guardians.map((guardian) => ({
+        title: guardian.title,
+        fullName: guardian.fullName.trim(),
+        phone: guardian.phone.trim(),
+        email: guardian.email.trim(),
+        occupation: guardian.occupation,
+        address: guardian.address,
+      }));
+
+      if (studentId) {
+        await updateStudent.mutateAsync({
+          id: studentId,
+          payload: {
+            firstName: form.firstName.trim(),
+            middleName: form.middleName.trim(),
+            lastName: form.lastName.trim(),
+            email: form.email.trim(),
+            gender: form.gender === 'male' ? 'MALE' : 'FEMALE',
+            dob: form.dateOfBirth,
+            phone: form.phone,
+            departmentId: form.departmentId ? Number(form.departmentId) : undefined,
+            clearDepartment: !form.departmentId,
+            nationality: form.nationality,
+            stateOfOrigin: form.stateOfOrigin,
+            lgaOfOrigin: form.lgaOfOrigin,
+            religion: form.religion,
+            homeAddress: form.homeAddress,
+            bloodGroup: form.bloodGroup,
+            genotype: form.genotype,
+            medicalNotes: form.medicalNotes,
+            previousSchool: form.previousSchool,
+            guardians,
+          },
+        });
+        toast.success('Student details updated.');
+        router.push(`/admin/students/${studentId}`);
+      } else {
+        const registered = await registerStudent.mutateAsync({
+          branchId: branch.scope,
+          payload: {
+          email: form.email.trim(),
+          firstName: form.firstName.trim(),
+          middleName: form.middleName.trim() || undefined,
+          lastName: form.lastName.trim(),
+          gender: form.gender === 'male' ? 'MALE' : 'FEMALE',
+          dob: form.dateOfBirth,
+          phone: form.phone.trim() || undefined,
+          departmentId: form.departmentId ? Number(form.departmentId) : undefined,
+          admissionYear: new Date().getFullYear(),
+          nationality: form.nationality.trim() || undefined,
+          stateOfOrigin: form.stateOfOrigin.trim() || undefined,
+          lgaOfOrigin: form.lgaOfOrigin.trim() || undefined,
+          religion: form.religion.trim() || undefined,
+          homeAddress: form.homeAddress.trim() || undefined,
+          bloodGroup: form.bloodGroup.trim() || undefined,
+          genotype: form.genotype.trim() || undefined,
+          medicalNotes: form.medicalNotes.trim() || undefined,
+          previousSchool: form.previousSchool.trim() || undefined,
+          guardians: guardians.map((guardian) => ({
+            ...guardian,
+            email: guardian.email || undefined,
+          })),
+          },
+        });
+        toast.success(`Registered. Admission number ${registered.studentNo}. Login details were sent to ${form.email.trim()}.`);
+        router.push('/admin/students');
+      }
     } catch (error) {
-      setApiError(getErrorMessage(error, 'Student registration failed.'));
+      setApiError(getErrorMessage(error, studentId ? 'Student details could not be updated.' : 'Student registration failed.'));
     }
   };
+
+  const isSubmitting = registerStudent.isPending || updateStudent.isPending;
+
+  if (studentId && (student.isPending || loadedStudentId !== studentId)) {
+    return <div className="rounded-2xl border bg-white p-10 text-center text-sm text-slate-500">Loading student details…</div>;
+  }
+  if (studentId && (student.isError || !student.data)) {
+    return <div role="alert" className="rounded-2xl border bg-white p-10 text-center text-sm text-red-600">Student details could not be loaded.</div>;
+  }
 
   return (
     <form autoComplete="off" onSubmit={(event) => event.preventDefault()} data-form-type="other" className="min-h-full font-sans text-slate-800">
       <div className="mx-auto space-y-4">
-        <StudentRegistrationHeader />
+        <StudentRegistrationHeader isEditing={Boolean(studentId)} />
         <StudentRegistrationPersonalInfo form={form} errors={errors} onChange={handleChange} />
-        <StudentRegistrationAdmissionInfo form={form} errors={errors} departments={departmentOptions} loadingDepartments={departments.isPending} onChange={handleChange} />
+        <StudentRegistrationAdmissionInfo form={form} errors={errors} departments={departmentOptions} loadingDepartments={departments.isPending} onChange={handleChange} isEditing={Boolean(studentId)} studentNo={student.data?.studentNo} branchId={branch.branchId} onBranchChange={branch.isSuperAdmin ? (id) => { branch.setBranchId(id); clearError('branch'); } : undefined} />
         <StudentRegistrationOriginInfo form={form} onChange={handleChange} />
         <StudentRegistrationHealthInfo form={form} onChange={handleChange} />
         <StudentRegistrationGuardianInfo
@@ -121,7 +227,7 @@ export default function StudentRegistrationScreen() {
           onChange={changeGuardian}
         />
         {apiError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-700">{apiError}</p>}
-        <StudentRegistrationActions isSubmitting={registerStudent.isPending} onCancel={() => router.push('/admin/students')} onSubmit={handleSubmit} />
+        <StudentRegistrationActions isSubmitting={isSubmitting} onCancel={() => router.push(studentId ? `/admin/students/${studentId}` : '/admin/students')} onSubmit={handleSubmit} isEditing={Boolean(studentId)} />
       </div>
     </form>
   );

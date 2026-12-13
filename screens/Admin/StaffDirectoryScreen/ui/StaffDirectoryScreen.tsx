@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import StaffDirectoryHeader from './StaffDirectoryHeader';
 import StaffDirectoryFilters from './StaffDirectoryFilters';
 import StaffDirectoryTable from './StaffDirectoryTable';
@@ -25,7 +26,7 @@ export default function StaffDirectoryScreen() {
   const staff = useSearchStaff({
     search: searchQuery || undefined,
     departmentId,
-    staffRole: roleFilter === 'All Roles' ? undefined : roleFilter.toUpperCase().replace(' ', '_') as 'TEACHER' | 'ADMIN' | 'IT_SUPPORT',
+    staffRole: roleFilter === 'All Roles' ? undefined : roleFilter.toUpperCase().replace(' ', '_') as 'TEACHER' | 'ADMIN' | 'IT_SUPPORT' | 'PRINCIPAL',
     employmentType: statusFilter === 'All Statuses' ? undefined : statusFilter.toUpperCase().replace('-', '_').replace(' ', '_') as 'FULL_TIME' | 'PART_TIME' | 'CONTRACT',
     page, limit,
     sortBy: searchParams.get('sort') || 'staffNo',

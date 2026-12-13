@@ -22,6 +22,7 @@ export interface ClassRoomResponse {
   createdAt?: string;
   updatedAt?: string;
   name?: string;
+  classKey?: string;
   level?: Level;
   arm?: string;
   departmentId?: number;
