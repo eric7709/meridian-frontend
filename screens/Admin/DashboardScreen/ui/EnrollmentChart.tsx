@@ -4,6 +4,7 @@ import { useState } from 'react';
 import {
   BarChart,
   Bar,
+  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -13,10 +14,19 @@ import {
 } from 'recharts';
 import { useEnrollmentTrends } from '@/features/dashboard/hooks/useEnrollmentTrends';
 
-export default function EnrollmentChart() {
+interface Props {
+  /** Starting year of the selected session; its bars stay solid and the rest fade. */
+  highlightYear?: number | null;
+  sessionText?: string;
+}
+
+export default function EnrollmentChart({ highlightYear = null, sessionText }: Props) {
   // 6 or 3 from the dropdown; it is part of the query key, so switching refetches on its own
   const [years, setYears] = useState(6);
   const { data, isLoading, isError } = useEnrollmentTrends(years);
+
+  const hasHighlight = highlightYear != null && (data ?? []).some((point) => point.year === highlightYear);
+  const dim = (year: string) => (hasHighlight && Number(year) !== highlightYear ? 0.3 : 1);
 
   const chartData = (data ?? []).map((point) => ({
     year: String(point.year),
@@ -31,6 +41,7 @@ export default function EnrollmentChart() {
           <h2 className="text-[14px] font-bold text-[#14213D]">Enrollment Trends</h2>
           <p className="text-[11px] font-medium text-[#8A94A6]">
             Breakdown by gender over the last {years} years
+            {hasHighlight && sessionText ? ` · highlighting ${sessionText}` : ''}
           </p>
         </div>
         <select
@@ -99,8 +110,16 @@ export default function EnrollmentChart() {
                   paddingTop: '10px',
                 }}
               />
-              <Bar dataKey="boys" name="Boys" fill="#2F5BEA" radius={[4, 4, 0, 0]} maxBarSize={32} />
-              <Bar dataKey="girls" name="Girls" fill="#8B5CF6" radius={[4, 4, 0, 0]} maxBarSize={32} />
+              <Bar dataKey="boys" name="Boys" fill="#2F5BEA" radius={[4, 4, 0, 0]} maxBarSize={32}>
+                {chartData.map((row) => (
+                  <Cell key={row.year} fill="#2F5BEA" fillOpacity={dim(row.year)} />
+                ))}
+              </Bar>
+              <Bar dataKey="girls" name="Girls" fill="#8B5CF6" radius={[4, 4, 0, 0]} maxBarSize={32}>
+                {chartData.map((row) => (
+                  <Cell key={row.year} fill="#8B5CF6" fillOpacity={dim(row.year)} />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         )}

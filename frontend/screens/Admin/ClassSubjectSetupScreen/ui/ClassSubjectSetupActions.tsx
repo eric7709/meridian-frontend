@@ -1,0 +1,3 @@
+import { Save } from 'lucide-react';
+type Props = { message: string; isPending: boolean; onSave:()=>void };
+export default function ClassSubjectSetupActions({ message, isPending, onSave }: Props) { return <><div aria-live="polite">{message && <p className="text-[13px] font-medium text-[#2F5BEA]">{message}</p>}</div><div className="flex justify-end"><button type="button" disabled={isPending} onClick={onSave} className="inline-flex items-center gap-2 rounded-lg bg-[#2F5BEA] px-5 py-2.5 text-[12px] font-bold text-white disabled:opacity-60"><Save size={15}/>{isPending ? 'Saving...' : 'Save class subjects'}</button></div></>; }

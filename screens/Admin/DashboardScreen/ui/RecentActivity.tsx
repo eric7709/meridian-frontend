@@ -35,26 +35,36 @@ const humanize = (s?: string) =>
     .replace(/[_-]+/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
-export default function RecentActivity() {
-  const { data: activities = [], isLoading, isError } = useAuditLogRecent();
+interface Props {
+  /** Day range (YYYY-MM-DD, inclusive). Empty means the newest entries overall. */
+  from?: string;
+  to?: string;
+}
+
+export default function RecentActivity({ from, to }: Props) {
+  const { data: activities = [], isLoading, isError } = useAuditLogRecent({ from, to });
+  const ranged = Boolean(from || to);
+  const visible = activities.slice(0, 4);
 
   return (
     <div className="flex h-full flex-col rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-[14px] font-bold text-[#14213D]">Recent Activity</h2>
-
+        <div>
+          <h2 className="text-[14px] font-bold text-[#14213D]">Recent Activity</h2>
+          <p className="text-[11px] font-medium text-[#8A94A6]">{ranged ? 'Within the chosen dates' : 'Latest across the school'}</p>
+        </div>
       </div>
 
       {isLoading && <ActivitySkeleton />}
       {isError && <p className="text-[11px] text-[#5B6475]">Couldn&apos;t load activity.</p>}
       {!isLoading && !isError && activities.length === 0 && (
-        <p className="text-[11px] text-[#5B6475]">No recent activity.</p>
+        <p className="text-[11px] text-[#5B6475]">{ranged ? 'No activity in this date range.' : 'No recent activity.'}</p>
       )}
 
       <div className="flex-1 space-y-4">
-        {activities.slice(0,4).map((activity: AuditLogResponse, i: number) => (
+        {visible.map((activity: AuditLogResponse, i: number) => (
           <div key={activity.id ?? i} className="relative flex gap-3">
-            {i !== activities.length - 1 && (
+            {i !== visible.length - 1 && (
               <div className="absolute left-3 top-8 h-full w-px bg-[#E6E9F0]" />
             )}
 

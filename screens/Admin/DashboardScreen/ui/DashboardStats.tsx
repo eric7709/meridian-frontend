@@ -3,6 +3,7 @@
 import type { ComponentType } from 'react';
 import { Users, GraduationCap, Shield, CreditCard, TrendingUp, TrendingDown } from 'lucide-react';
 import { useDashboardStats } from '@/features/dashboard/hooks/useDashboardStats';
+import type { DashboardFilters } from '@/features/dashboard/types';
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 
@@ -15,10 +16,16 @@ interface Stat {
   iconBg: string;
 }
 
-export default function DashboardStats() {
-  const { data, isLoading, isError } = useDashboardStats();
+interface Props {
+  /** null until the default period is known; nothing is fetched before then */
+  filters: DashboardFilters | null;
+  sessionText: string;
+}
 
-  if (isLoading) {
+export default function DashboardStats({ filters, sessionText }: Props) {
+  const { data, isLoading, isError, isPlaceholderData } = useDashboardStats(filters ?? undefined, filters !== null);
+
+  if (!filters || isLoading) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[0, 1, 2, 3].map((n) => (
@@ -37,12 +44,14 @@ export default function DashboardStats() {
   }
 
   const { students, staff, fees, classes } = data;
+  const hasDates = Boolean(filters.from || filters.to);
+  const periodText = filters.sessionId !== 'all' ? sessionText : hasDates ? 'in date range' : 'all sessions';
 
   const stats: Stat[] = [
     {
       title: 'Total Students',
       value: students.total.toLocaleString(),
-      trend: `+${students.newInCurrentSession} this term`,
+      trend: `+${students.newInCurrentSession.toLocaleString()} enrolled · ${periodText}`,
       trendUp: true,
       icon: GraduationCap,
       iconBg: 'bg-blue-50 text-blue-600',
@@ -50,7 +59,7 @@ export default function DashboardStats() {
     {
       title: 'Total Staff',
       value: staff.total.toLocaleString(),
-      trend: `${staff.onLeave} on leave`,
+      trend: `${staff.onLeave} on leave${hasDates ? ' in range' : ' today'}`,
       trendUp: staff.onLeave === 0,
       icon: Shield,
       iconBg: 'bg-purple-50 text-purple-600',
@@ -85,9 +94,10 @@ export default function DashboardStats() {
 
   return (
     <div
-      className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${
+      className={`grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-2 ${
         stats.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
-      }`}
+      } ${isPlaceholderData ? 'opacity-60' : ''}`}
+      aria-busy={isPlaceholderData}
     >
       {stats.map((stat) => (
         <div key={stat.title} className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-sm">

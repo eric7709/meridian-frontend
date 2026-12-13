@@ -84,6 +84,8 @@ export interface StudentResponse {
   medicalNotes?: string;
   previousSchool?: string;
   guardians?: Guardian[];
+  branchId?: number;
+  branchName?: string;
 }
 
 /** StudentResults: Response shape — treat fields as possibly absent */

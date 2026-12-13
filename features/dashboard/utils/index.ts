@@ -1,15 +1,21 @@
 // Dashboard: query keys and the small helpers its screens share.
 
-import { DashboardStats } from "../types";
+import type { DashboardFilters, DashboardStats } from "../types";
 
 
 /** Every cache key this feature uses; anything that changes a count invalidates `dashboardKeys.all`. */
 export const dashboardKeys = {
   all: ["dashboard"] as const,
-  stats: () => [...dashboardKeys.all, "stats"] as const,
+  stats: (filters?: DashboardFilters) => [...dashboardKeys.all, "stats", filters ?? {}] as const,
   enrollmentTrends: (years: number) => [...dashboardKeys.all, "enrollmentTrends", years] as const,
 
 };
+
+/** Turns the picker's state into request params; empty values are dropped by `toQueryParams`. */
+export const dashboardFilterParams = (filters?: DashboardFilters) =>
+  filters
+    ? { sessionId: filters.sessionId, termId: filters.termId, from: filters.from, to: filters.to }
+    : undefined;
 
 /**
  * Percent of the fee target already collected, rounded to one decimal.

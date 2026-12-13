@@ -38,6 +38,8 @@ export interface StaffResponse {
   lgaOfOrigin?: string;
   religion?: string;
   homeAddress?: string;
+  branchId?: number;
+  branchName?: string;
 }
 
 /** StaffSearchParams: Search filters — everything optional */

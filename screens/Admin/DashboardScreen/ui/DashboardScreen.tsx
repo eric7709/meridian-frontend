@@ -1,3 +1,6 @@
+'use client';
+
+import { useDashboardFilters } from '../utils/useDashboardFilters';
 import DashboardHeader from './DashboardHeader';
 import DashboardStats from './DashboardStats';
 import EnrollmentChart from './EnrollmentChart';
@@ -5,34 +8,30 @@ import RecentActivity from './RecentActivity';
 import PendingTasks from './PendingTasks';
 
 export default function DashboardScreen() {
+  const controls = useDashboardFilters();
+  const { filters } = controls;
+
   return (
     <div className="min-h-full font-sans text-slate-800">
       <div className="space-y-4">
-        
-        {/* Header Section */}
-        <DashboardHeader />
+        {/* Title + Session / Term / date-range filters */}
+        <DashboardHeader controls={controls} />
 
-        {/* Top Stats Row */}
-        <DashboardStats />
+        {/* Headline numbers for the chosen period */}
+        <DashboardStats filters={filters} sessionText={controls.sessionText} />
 
-        {/* Middle Grid: Chart & Activity */}
+        {/* Chart (2/3) beside the activity feed (1/3) */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          
-          {/* Chart takes 2/3 space */}
           <div className="lg:col-span-2">
-            <EnrollmentChart />
+            <EnrollmentChart highlightYear={controls.highlightYear} sessionText={controls.sessionText} />
           </div>
-          {/* Activity Feed takes 1/3 space */}
           <div className="lg:col-span-1">
-            <RecentActivity />
+            <RecentActivity from={filters?.from} to={filters?.to} />
           </div>
-
         </div>
 
-        {/* Bottom Row: Pending Tasks */}
-        <PendingTasks />
-
+        <PendingTasks filters={filters} />
       </div>
     </div>
   );
-} 
+}

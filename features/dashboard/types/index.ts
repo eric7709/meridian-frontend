@@ -3,7 +3,7 @@
 /** DashboardStats.students: the "Total Students" card */
 export interface DashboardStudentStats {
   total: number;
-  /** "+N this term" — enrolments in the current session, not new user rows */
+  /** "+N enrolled" — students enrolled inside the chosen session and dates, not new user rows */
   newInCurrentSession: number;
 }
 
@@ -35,12 +35,35 @@ export interface DashboardClassStats {
   withoutFormTeacher: number;
 }
 
+/**
+ * The filter a stats response was computed for, after the server applied its defaults.
+ * A null id means "all"; a null date means "no limit".
+ */
+export interface DashboardScope {
+  sessionId: number | null;
+  termId: number | null;
+  from: string | null;
+  to: string | null;
+}
+
+/**
+ * What the admin picks on the dashboard. `"all"` is an explicit choice (All sessions / All terms);
+ * dates are `YYYY-MM-DD` or empty. Send none of it and the server shows the current term.
+ */
+export interface DashboardFilters {
+  sessionId: string;
+  termId: string;
+  from: string;
+  to: string;
+}
+
 /** DashboardStats: the whole response of GET /dashboard/stats */
 export interface DashboardStats {
   students: DashboardStudentStats;
   staff: DashboardStaffStats;
   fees: DashboardFeeStats;
   classes: DashboardClassStats;
+  scope?: DashboardScope;
 }
 
 /** EnrollmentTrendPoint: one year of the "Enrollment Trends" chart */
