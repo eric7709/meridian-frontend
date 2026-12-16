@@ -6,12 +6,14 @@ import { toast } from 'sonner';
 import axiosInstance from '@/shared/utils/axiosInstance';
 import { apiPath } from '@/features/common/utils';
 import type { NotificationResponse } from '@/features/notification';
+import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
 
 const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080';
 
 /** Which cached data each server event makes stale. Keys are the first part of the query key. */
 const STALE_ON: Record<string, string[]> = {
   notification: ['notification'],
+  announcement: ['announcement'],
   'fee-payment': ['feePayment', 'portal', 'dashboard'],
   'term-changed': ['term', 'schoolSettings', 'timetableSlot', 'portal', 'dashboard', 'enrollment', 'feePayment'],
 };
@@ -70,6 +72,14 @@ export function useRealtimeEvents() {
       if (event === 'notification') {
         const n = data as NotificationResponse;
         toast(n.title, { description: n.message });
+      }
+      if (event === 'announcement') {
+        const a = data as { action?: string; title?: string | null; createdById?: number | null };
+        const me = useAuthStore.getState().user?.id;
+        // the person who posted it already sees it; everyone else gets a pop-up for new ones
+        if (a.action === 'created' && a.title && (me == null || Number(me) !== a.createdById)) {
+          toast('New announcement', { description: a.title });
+        }
       }
       if (event === 'term-changed') {
         toast.info('A new term has started.');

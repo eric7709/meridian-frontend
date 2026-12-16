@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { useGetStudent, useRegisterStudent, useUpdateStudent } from '@/features/student/hooks';
+import { useGetStudent, useRegisterStudent, useSetStudentImage, useUpdateStudent } from '@/features/student/hooks';
 import { useSearchDepartments } from '@/features/department';
 import { useBranchChoice } from '@/features/branch';
 import { getErrorMessage } from '@/shared/utils/apiError';
@@ -14,6 +14,7 @@ import StudentRegistrationOriginInfo from './StudentRegistrationOriginInfo';
 import StudentRegistrationHealthInfo from './StudentRegistrationHealthInfo';
 import StudentRegistrationGuardianInfo from './StudentRegistrationGuardianInfo';
 import StudentRegistrationActions from './StudentRegistrationActions';
+import { validateOriginResidence } from '@/shared/utils/originResidence';
 import type { FieldChange, FormErrors, GuardianForm, StudentRegistrationForm } from '../utils/types';
 
 let guardianCounter = 0;
@@ -23,7 +24,8 @@ const initialForm = (): StudentRegistrationForm => ({
   email: '', firstName: '', middleName: '', lastName: '', gender: '', dateOfBirth: '', phone: '',
   departmentId: '',
   nationality: 'Nigerian', stateOfOrigin: '', lgaOfOrigin: '', religion: '', homeAddress: '',
-  bloodGroup: '', genotype: '', medicalNotes: '', previousSchool: '',
+  hometown: '', placeOfBirth: '', residentialState: '', residentialLga: '', residentialCity: '',
+  bloodGroup: '', genotype: '', medicalNotes: '', previousSchool: '', imageUrl: '',
   guardians: [newGuardian()],
 });
 
@@ -35,6 +37,7 @@ export default function StudentRegistrationScreen({ studentId }: StudentRegistra
   const router = useRouter();
   const registerStudent = useRegisterStudent();
   const updateStudent = useUpdateStudent();
+  const setStudentImage = useSetStudentImage();
   const student = useGetStudent(studentId);
   const departments = useSearchDepartments({ page: 1, limit: 100, sortBy: 'name', sortDirection: 'asc' });
   // A superadmin chooses which branch the new student belongs to; a branch admin's own branch is used automatically.
@@ -73,10 +76,16 @@ export default function StudentRegistrationScreen({ studentId }: StudentRegistra
       lgaOfOrigin: data.lgaOfOrigin ?? '',
       religion: data.religion ?? '',
       homeAddress: data.homeAddress ?? '',
+      hometown: data.hometown ?? '',
+      placeOfBirth: data.placeOfBirth ?? '',
+      residentialState: data.residentialState ?? '',
+      residentialLga: data.residentialLga ?? '',
+      residentialCity: data.residentialCity ?? '',
       bloodGroup: data.bloodGroup ?? '',
       genotype: data.genotype ?? '',
       medicalNotes: data.medicalNotes ?? '',
       previousSchool: data.previousSchool ?? '',
+      imageUrl: data.imageUrl ?? '',
       guardians: guardians?.length ? guardians : [{
         ...newGuardian(),
         title: 'GUARDIAN',
@@ -116,7 +125,9 @@ export default function StudentRegistrationScreen({ studentId }: StudentRegistra
     if (!form.lastName.trim()) next.lastName = 'Last name is required.';
     if (!form.gender) next.gender = 'Select a gender.';
     if (!form.dateOfBirth) next.dateOfBirth = 'Date of birth is required.';
+    if (!form.departmentId) next.departmentId = 'Select a department.';
     if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = 'Enter a valid email address.';
+    Object.assign(next, validateOriginResidence(form));
     if (!studentId && branch.missing) next.branch = 'Choose the branch this student belongs to.';
     form.guardians.forEach((g, i) => {
       if (!g.fullName.trim()) next[`guardian.${i}.fullName`] = 'Name is required.';
@@ -150,13 +161,17 @@ export default function StudentRegistrationScreen({ studentId }: StudentRegistra
             gender: form.gender === 'male' ? 'MALE' : 'FEMALE',
             dob: form.dateOfBirth,
             phone: form.phone,
-            departmentId: form.departmentId ? Number(form.departmentId) : undefined,
-            clearDepartment: !form.departmentId,
-            nationality: form.nationality,
-            stateOfOrigin: form.stateOfOrigin,
-            lgaOfOrigin: form.lgaOfOrigin,
-            religion: form.religion,
-            homeAddress: form.homeAddress,
+            departmentId: Number(form.departmentId),
+            nationality: form.nationality.trim(),
+            stateOfOrigin: form.stateOfOrigin.trim(),
+            lgaOfOrigin: form.lgaOfOrigin.trim(),
+            religion: form.religion.trim(),
+            homeAddress: form.homeAddress.trim(),
+            hometown: form.hometown.trim(),
+            placeOfBirth: form.placeOfBirth.trim(),
+            residentialState: form.residentialState.trim(),
+            residentialLga: form.residentialLga.trim(),
+            residentialCity: form.residentialCity.trim(),
             bloodGroup: form.bloodGroup,
             genotype: form.genotype,
             medicalNotes: form.medicalNotes,
@@ -164,6 +179,10 @@ export default function StudentRegistrationScreen({ studentId }: StudentRegistra
             guardians,
           },
         });
+        // the photo is its own call: it only goes out when it actually changed
+        if (form.imageUrl !== (student.data?.imageUrl ?? '')) {
+          await setStudentImage.mutateAsync({ id: studentId, imageUrl: form.imageUrl });
+        }
         toast.success('Student details updated.');
         router.push(`/admin/students/${studentId}`);
       } else {
@@ -177,13 +196,19 @@ export default function StudentRegistrationScreen({ studentId }: StudentRegistra
           gender: form.gender === 'male' ? 'MALE' : 'FEMALE',
           dob: form.dateOfBirth,
           phone: form.phone.trim() || undefined,
-          departmentId: form.departmentId ? Number(form.departmentId) : undefined,
+          departmentId: Number(form.departmentId),
+          imageUrl: form.imageUrl || undefined,
           admissionYear: new Date().getFullYear(),
-          nationality: form.nationality.trim() || undefined,
-          stateOfOrigin: form.stateOfOrigin.trim() || undefined,
-          lgaOfOrigin: form.lgaOfOrigin.trim() || undefined,
-          religion: form.religion.trim() || undefined,
-          homeAddress: form.homeAddress.trim() || undefined,
+          nationality: form.nationality.trim(),
+          stateOfOrigin: form.stateOfOrigin.trim(),
+          lgaOfOrigin: form.lgaOfOrigin.trim(),
+          hometown: form.hometown.trim(),
+          placeOfBirth: form.placeOfBirth.trim(),
+          religion: form.religion.trim(),
+          homeAddress: form.homeAddress.trim(),
+          residentialCity: form.residentialCity.trim(),
+          residentialLga: form.residentialLga.trim(),
+          residentialState: form.residentialState.trim(),
           bloodGroup: form.bloodGroup.trim() || undefined,
           genotype: form.genotype.trim() || undefined,
           medicalNotes: form.medicalNotes.trim() || undefined,
@@ -202,7 +227,7 @@ export default function StudentRegistrationScreen({ studentId }: StudentRegistra
     }
   };
 
-  const isSubmitting = registerStudent.isPending || updateStudent.isPending;
+  const isSubmitting = registerStudent.isPending || updateStudent.isPending || setStudentImage.isPending;
 
   if (studentId && (student.isPending || loadedStudentId !== studentId)) {
     return <div className="rounded-2xl border bg-white p-10 text-center text-sm text-slate-500">Loading student details…</div>;
@@ -217,7 +242,7 @@ export default function StudentRegistrationScreen({ studentId }: StudentRegistra
         <StudentRegistrationHeader isEditing={Boolean(studentId)} />
         <StudentRegistrationPersonalInfo form={form} errors={errors} onChange={handleChange} />
         <StudentRegistrationAdmissionInfo form={form} errors={errors} departments={departmentOptions} loadingDepartments={departments.isPending} onChange={handleChange} isEditing={Boolean(studentId)} studentNo={student.data?.studentNo} branchId={branch.branchId} onBranchChange={branch.isSuperAdmin ? (id) => { branch.setBranchId(id); clearError('branch'); } : undefined} />
-        <StudentRegistrationOriginInfo form={form} onChange={handleChange} />
+        <StudentRegistrationOriginInfo form={form} errors={errors} onChange={handleChange} />
         <StudentRegistrationHealthInfo form={form} onChange={handleChange} />
         <StudentRegistrationGuardianInfo
           guardians={form.guardians}

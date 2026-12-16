@@ -29,3 +29,4 @@ export * from "./user";
 // Names exported by more than one feature: pick one explicitly so the barrel is unambiguous.
 export type { Level } from "./classroom";
 export type { LoginRequest } from "./auth";
+export * from "./transfer";

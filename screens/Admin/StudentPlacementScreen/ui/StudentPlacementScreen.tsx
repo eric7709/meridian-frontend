@@ -9,7 +9,6 @@ import StudentPlacementPagination from './StudentPlacementPagination';
 import StudentPlacementForm from './StudentPlacementForm';
 import StudentPlacementPromoteModal from './StudentPlacementPromoteModal';
 import { useSearchEnrollments } from '@/features/enrollment/hooks/useSearchEnrollments';
-import { useSearchClassRooms } from '@/features/classroom/hooks/useSearchClassRooms';
 import { useSearchAcademicSessions } from '@/features/academicSession/hooks/useSearchAcademicSessions';
 
 const PAGE_SIZE = 10;
@@ -43,15 +42,11 @@ export default function StudentPlacementScreen() {
     sortBy: 'enrolledOn',
     sortDirection: 'desc',
   });
-  const classes = useSearchClassRooms({ page: 1, limit: 200 });
   const sessions = useSearchAcademicSessions({ page: 1, limit: 100 });
 
   const placements = useMemo(() => enrollments.data?.data ?? [], [enrollments.data]);
   const sessionOptions = (sessions.data?.data ?? []).map((session) => ({
     value: String(session.id), label: session.label ?? `Session ${session.id}`,
-  }));
-  const classOptions = (classes.data?.data ?? []).map((classRoom) => ({
-    value: String(classRoom.id), label: classRoom.name ?? `Class ${classRoom.id}`,
   }));
 
   return (
@@ -68,7 +63,6 @@ export default function StudentPlacementScreen() {
             classFilter={classFilter}
             onClassChange={(value) => updateQueryParams('class', value)}
             sessionOptions={sessionOptions}
-            classOptions={classOptions}
           />
           {enrollments.isLoading ? (
             <div className="p-12 text-center text-[12px] text-[#8A94A6]">Loading student placements...</div>

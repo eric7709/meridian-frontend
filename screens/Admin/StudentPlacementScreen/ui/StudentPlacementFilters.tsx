@@ -1,6 +1,7 @@
 'use client';
 
 import { Search, ChevronDown } from 'lucide-react';
+import ClassFilterSelect from '@/shared/ui/ClassFilterSelect';
 
 interface Option { value: string; label: string; }
 interface StudentPlacementFiltersProps {
@@ -11,12 +12,11 @@ interface StudentPlacementFiltersProps {
   classFilter: string;
   onClassChange: (value: string) => void;
   sessionOptions: Option[];
-  classOptions: Option[];
 }
 
 export default function StudentPlacementFilters({
   searchQuery, onSearchChange, sessionFilter, onSessionChange, classFilter, onClassChange,
-  sessionOptions, classOptions,
+  sessionOptions,
 }: StudentPlacementFiltersProps) {
   return (
     <div className="flex flex-col gap-3 border-b border-[#E6E9F0] bg-[#F8F9FA] p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -32,13 +32,7 @@ export default function StudentPlacementFilters({
           </select>
           <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A94A6]" />
         </div>
-        <div className="relative">
-          <select value={classFilter} onChange={(e) => onClassChange(e.target.value)} className="h-8 appearance-none rounded-lg border border-[#E6E9F0] bg-white pl-3 pr-8 text-[12px] font-semibold text-[#14213D] shadow-sm outline-none cursor-pointer hover:bg-slate-50">
-            <option value="">All Classes</option>
-            {classOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
-          <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A94A6]" />
-        </div>
+        <ClassFilterSelect value={classFilter} onChange={onClassChange} />
       </div>
     </div>
   );

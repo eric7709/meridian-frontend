@@ -9,6 +9,8 @@ export const userKeys = {
   list: (params?: object) => [...userKeys.lists(), params ?? {}] as const,
   details: () => [...userKeys.all, "detail"] as const,
   detail: (id: number) => [...userKeys.details(), id] as const,
+  /** Administrator accounts, optionally narrowed to one branch. */
+  administrators: (branchId?: string) => [...userKeys.all, "administrators", branchId ?? ""] as const,
 };
 
 /** Drops empty filters so the query key stays stable and the URL stays clean. */

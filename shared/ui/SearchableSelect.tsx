@@ -29,6 +29,12 @@ interface SearchableSelectProps {
   loading?: boolean;
   /** When set, a first option with this text is shown that clears the selection (e.g. "All teachers"). */
   clearLabel?: string;
+  /** Keep the label for screen readers only (filter bars that already read clearly). */
+  hideLabel?: boolean;
+  /** Short filter-bar sized trigger instead of the full form-field one. */
+  compact?: boolean;
+  /** Minimum width (px) of the open list, so a narrow trigger doesn't squeeze its options. */
+  dropdownMinWidth?: number;
 }
 
 export default function SearchableSelect({
@@ -48,6 +54,9 @@ export default function SearchableSelect({
   onPageChange,
   loading = false,
   clearLabel,
+  hideLabel = false,
+  compact = false,
+  dropdownMinWidth,
 }: SearchableSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -115,7 +124,7 @@ export default function SearchableSelect({
 
   return (
     <div ref={containerRef} className="relative">
-      <label className="mb-1.5 flex items-center gap-1.5 text-[12px] font-bold text-[#14213D]">
+      <label className={hideLabel ? 'sr-only' : 'mb-1.5 flex items-center gap-1.5 text-[12px] font-bold text-[#14213D]'}>
         {icon}
         {label}
         {required && <span className="text-[#C62828]">*</span>}
@@ -141,16 +150,22 @@ export default function SearchableSelect({
                 ? rect.bottom + 4
                 : Math.max(8, rect.top - dropdownHeight - 4);
 
+            const width = Math.max(rect.width, dropdownMinWidth ?? 0);
+            // Keep a wide list inside the viewport when the trigger sits near the right edge.
+            const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+
             setDropdownPosition({
               top,
-              left: rect.left,
-              width: rect.width,
+              left,
+              width,
             });
           }
 
           setIsOpen(!isOpen);
         }}
-        className={`flex h-10 w-full items-center justify-between rounded-lg border bg-white px-3 text-[13px] outline-none transition disabled:cursor-wait disabled:opacity-70 ${
+        className={`flex w-full items-center justify-between rounded-lg border bg-white px-3 outline-none transition disabled:cursor-wait disabled:opacity-70 ${
+          compact ? 'h-8 gap-2 text-[12px] font-semibold shadow-sm' : 'h-10 text-[13px]'
+        } ${
           error
             ? 'border-[#F4C7C3] ring-2 ring-[#F4C7C3]/30'
             : isOpen
@@ -191,7 +206,7 @@ export default function SearchableSelect({
             <div className="relative border-b border-[#E6E9F0] p-2">
               <Search
                 size={14}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8A94A6]"
+                className="pointer-events-none absolute left-[22px] top-1/2 -translate-y-1/2 text-[#8A94A6]"
               />
 
               <input
@@ -203,7 +218,8 @@ export default function SearchableSelect({
                   onSearch?.(e.target.value);
                 }}
                 placeholder={searchPlaceholder}
-                className="h-8 w-full rounded-md border border-[#E6E9F0] bg-[#F8F9FA] pl-8 pr-2 text-[12px] outline-none focus:border-[#2F5BEA]"
+                style={{ border: '1px solid #EDF0F5' }}
+                className="h-8 w-full rounded-md bg-[#F8F9FA] pl-9 pr-2 text-[12px] outline-none placeholder:text-[#A0A8B6] focus:bg-white focus:ring-2 focus:ring-[#2F5BEA]/15"
               />
             </div>
 
@@ -254,7 +270,7 @@ export default function SearchableSelect({
             </div>
 
             {onPageChange && totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-[#E6E9F0] px-3 py-2 text-[11px]">
+              <div className="flex items-center justify-between gap-3 whitespace-nowrap border-t border-[#E6E9F0] px-3 py-2 text-[11px]">
                 <button
                   type="button"
                   disabled={page <= 1 || loading}

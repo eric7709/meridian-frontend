@@ -8,6 +8,7 @@ import SearchableSelect from '@/shared/ui/SearchableSelect';
 import Modal from '@/shared/ui/Modal';
 import { useSearchClassRooms } from '@/features/classroom/hooks/useSearchClassRooms';
 import { useSearchAcademicSessions } from '@/features/academicSession/hooks/useSearchAcademicSessions';
+import { useGetStudent } from '@/features/student/hooks/useGetStudent';
 import { useEnrollEnrollment } from '@/features/enrollment/hooks/useEnrollEnrollment';
 
 interface StudentPlacementFormProps { onClose: () => void; }
@@ -26,6 +27,8 @@ export default function StudentPlacementForm({ onClose }: StudentPlacementFormPr
   const createEnrollment = useEnrollEnrollment();
 
   const [studentName, setStudentName] = useState('');
+  const pickedStudent = useGetStudent(studentId ? Number(studentId) : undefined);
+  const currentClassName = pickedStudent.data?.currentClassName;
   const classOptions = (classes.data?.data ?? []).map((item) => ({ value: String(item.id), label: item.name ?? `Class ${item.id}` }));
 
   const handleSave = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -64,7 +67,20 @@ export default function StudentPlacementForm({ onClose }: StudentPlacementFormPr
       </div>
       <form onSubmit={handleSave} className="space-y-4 p-5">
         <div className="grid gap-4 md:grid-cols-2">
-          <StudentSearchSelect label="Student" placeholder="Select student" required value={studentId} onChange={(v, name) => { setStudentId(v); setStudentName(name); }} />
+          <div>
+            <StudentSearchSelect label="Student" placeholder="Select student" required value={studentId} onChange={(v, name) => { setStudentId(v); setStudentName(name); }} />
+            {studentId && (
+              <div style={{ border: '1px solid #EDF0F5' }} className="mt-2 flex items-center gap-2 rounded-lg bg-[#F8F9FA] px-3 py-2 text-[12px]">
+                <GraduationCap size={14} className="shrink-0 text-[#2F5BEA]" />
+                <span className="text-[#8A94A6]">Current class:</span>
+                {pickedStudent.isLoading
+                  ? <span className="text-[#8A94A6]">Checking…</span>
+                  : currentClassName
+                    ? <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 font-bold text-[#2F5BEA]">{currentClassName}</span>
+                    : <span className="font-semibold text-[#B26A00]">Not placed in any class yet</span>}
+              </div>
+            )}
+          </div>
           <SearchableSelect label="Class" icon={<GraduationCap size={12} className="text-[#2F5BEA]" />} options={classOptions} value={classId} onChange={setClassId} placeholder={classes.isLoading ? 'Loading classes...' : 'Select class...'} searchPlaceholder="Search classes..." required />
           <div>
             <label className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]"><Calendar size={12} className="text-[#2F5BEA]" /> Academic session</label>

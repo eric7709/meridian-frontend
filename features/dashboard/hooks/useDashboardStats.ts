@@ -13,6 +13,9 @@ export const useDashboardStats = (filters?: DashboardFilters, enabled = true) =>
     queryKey: dashboardKeys.stats(filters),
     enabled,
     placeholderData: keepPreviousData,
+    // The cards add up changes from many parts of the app, so rather than wiring an event to each one
+    // they are simply refreshed every minute while the tab is visible (and when you come back to it).
+    refetchInterval: 60_000,
     queryFn: async (): Promise<DashboardStats> => {
       const { data } = await axiosInstance.get<DashboardStats>(apiPath("/dashboard/stats"), {
         params: toQueryParams(dashboardFilterParams(filters)),

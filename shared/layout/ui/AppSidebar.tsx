@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { LogOut, HelpCircle, LayoutDashboard } from 'lucide-react';
 import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
 import { useBranchStore } from '@/features/branch/hooks/useBranchStore';
-import { Building2, ShieldCheck } from 'lucide-react';
+import { Building2, ShieldCheck, ArrowRightLeft } from 'lucide-react';
 import { NAV_ITEMS } from '../utils/navItems';
 import { SCHOOL_NAME, SCHOOL_SHORT_NAME, PORTAL_LABEL, HELP_ROUTE } from '@/screens/AuthScreens/utils/authContent';
 import { Role } from '@/features';
@@ -67,6 +67,7 @@ export default function AppSidebar({ role, onNavigate }: AppSidebarProps) {
             { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
             { label: 'Branches', href: '/superadmin/branches', icon: Building2 },
             { label: 'Administrators', href: '/superadmin/administrators', icon: ShieldCheck },
+            { label: 'Transfers', href: '/superadmin/transfers', icon: ArrowRightLeft },
           ] : []), ...NAV_ITEMS[role].filter((item) => !isSuper || item.href !== '/admin/dashboard')].map((item) => {
             const active = pathname === item.href;
             const Icon = item.icon;

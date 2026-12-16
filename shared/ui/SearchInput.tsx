@@ -29,14 +29,16 @@ export default function SearchInput({ value, onChange, placeholder, label, class
 
   return (
     <div className={`relative w-full ${className}`}>
-      <Search size={14} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8A94A6]" />
+      <Search size={14} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8A94A6]" />
       <input
         type="search"
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className="h-9 w-full rounded-lg border border-[#E6E9F0] bg-white pl-9 pr-3 text-[12px] text-[#14213D] outline-none focus:border-[#2F5BEA] focus:ring-2 focus:ring-[#2F5BEA]/20"
+        // Inline padding so the text always starts clear of the search icon.
+        style={{ border: '1px solid #EDF0F5', paddingLeft: 40 }}
+        className="h-9 w-full rounded-lg bg-white pl-10 pr-3 text-[12px] text-[#14213D] outline-none placeholder:text-[#A0A8B6] focus:ring-2 focus:ring-[#2F5BEA]/15"
       />
     </div>
   );

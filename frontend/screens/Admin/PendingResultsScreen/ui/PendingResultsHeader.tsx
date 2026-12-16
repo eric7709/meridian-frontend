@@ -1,4 +1,0 @@
-'use client';
-import {CheckCircle2} from 'lucide-react';
-import {useSearchResultSheets} from '@/features/resultSheet/hooks/useSearchResultSheets';
-export default function PendingResultsHeader(){const query=useSearchResultSheets({status:'PENDING',page:1,limit:1});return <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center justify-between gap-3"><div><div className="flex items-center gap-3"><h1 className="text-2xl font-extrabold tracking-tight text-[#14213D]">Pending Results</h1><span className="inline-flex items-center gap-1 rounded-full bg-[#FFF8E1] px-2.5 py-1 text-[11px] font-bold text-[#F57F17]"><CheckCircle2 size={12}/>{query.isLoading?'…':`${query.data?.total??0} awaiting approval`}</span></div><p className="mt-1 text-xs text-[#5B6475]">Review submitted result sheets before they are published to students.</p></div></div></div>}

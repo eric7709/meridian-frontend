@@ -14,8 +14,13 @@ export default function ProfilePersonalCard({ student }: { student: StudentRespo
           ['Nationality', student.nationality],
           ['State of origin', student.stateOfOrigin],
           ['Local govt. area', student.lgaOfOrigin],
+          ['Hometown', student.hometown],
+          ['Place of birth', student.placeOfBirth],
           ['Religion', student.religion],
           ['Previous school', student.previousSchool],
+          ['State of residence', student.residentialState],
+          ['LGA of residence', student.residentialLga],
+          ['City / town of residence', student.residentialCity],
           ['Home address', student.homeAddress],
         ].map(([label, value]) => (
           <div key={label} className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0 sm:flex-row sm:justify-between sm:gap-6">

@@ -5,7 +5,6 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { useSearchTerms } from '@/features/term/hooks/useSearchTerms';
 import { useSearchAcademicSessions } from '@/features/academicSession/hooks/useSearchAcademicSessions';
-import { useSearchClassRooms } from '@/features/classroom/hooks/useSearchClassRooms';
 import { useSearchFeePayments } from '@/features/feePayment/hooks/useSearchFeePayments';
 import { useFeePaymentSummary } from '@/features/feePayment/hooks/useFeePaymentSummary';
 import { useRecordFeePayment } from '@/features/feePayment/hooks/useRecordFeePayment';
@@ -62,7 +61,6 @@ export default function FeeManagementScreen() {
 
   const sessions = useSearchAcademicSessions({ page: 1, limit: 200, sortBy: 'startDate', sortDirection: 'desc' });
   const terms = useSearchTerms({ page: 1, limit: 200 });
-  const classrooms = useSearchClassRooms({ page: 1, limit: 200 });
 
   // Choose the current academic session by default. "all" is an explicit user selection.
   useEffect(() => {
@@ -162,9 +160,6 @@ export default function FeeManagementScreen() {
   const termOptions = availableTerms
     .filter(item => item.id != null)
     .map(item => ({ id: item.id!, label: `${item.name || 'Term'}${item.sessionLabel ? ` · ${item.sessionLabel}` : ''}` }));
-  const classOptions = (classrooms.data?.data ?? [])
-    .filter(item => item.id != null)
-    .map(item => ({ id: item.id!, label: `${item.name || item.level || 'Class'}${item.arm ? ` (${item.arm})` : ''}` }));
 
   return (
     <div className="min-h-full font-sans text-[#14213D]">
@@ -181,7 +176,6 @@ export default function FeeManagementScreen() {
           maxPaidOn={maxPaidOn}
           sessions={sessionOptions}
           terms={termOptions}
-          classes={classOptions}
           onChange={updates => updateParams(updates)}
         />
 

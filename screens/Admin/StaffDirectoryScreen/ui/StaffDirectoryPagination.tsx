@@ -2,52 +2,43 @@
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
+import PageNumbers from '@/shared/ui/PageNumbers';
 
 export default function StaffDirectoryPagination({ totalStaff }: { totalStaff: number }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // 1. Read current pagination values from URL (defaults: page=1, limit=10)
-  const currentPage = Number(searchParams.get('page')) || 1;
   const pageSize = Number(searchParams.get('limit')) || 10;
+  const totalPages = Math.max(1, Math.ceil(totalStaff / pageSize));
+  const currentPage = Math.min(Math.max(Number(searchParams.get('page')) || 1, 1), totalPages);
 
-  const totalPages = Math.ceil(totalStaff / pageSize);
-
-  // 2. Helper to update URL
-  const updatePage = (newPage: number) => {
+  const goTo = (newPage: number) => {
+    if (newPage < 1 || newPage > totalPages || newPage === currentPage) return;
     const params = new URLSearchParams(searchParams.toString());
-    
-    // Don't go below page 1 or above total pages
-    if (newPage < 1 || newPage > totalPages) return;
-
-    params.set('page', newPage.toString());
+    params.set('page', String(newPage));
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   const updatePageSize = (newSize: number) => {
     const params = new URLSearchParams(searchParams.toString());
-    params.set('limit', newSize.toString());
-    params.set('page', '1'); // Reset to page 1 when changing page size
+    params.set('limit', String(newSize));
+    params.set('page', '1');
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  // Calculate the range being displayed (e.g., 1-10)
-  const startItem = (currentPage - 1) * pageSize + 1;
+  const startItem = totalStaff === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const endItem = Math.min(currentPage * pageSize, totalStaff);
 
   return (
-    <div className="flex flex-col items-center justify-between gap-4 border-t border-[#E6E9F0] p-4 bg-white sm:flex-row">
-      
+    <div className="flex flex-col items-center justify-between gap-4 border-t border-[#E6E9F0] bg-white p-4 sm:flex-row">
       <div className="flex items-center gap-3">
         <span className="text-[12px] font-medium text-[#8A94A6]">Rows per page:</span>
-        
-        {/* Page Size Selector */}
         <div className="relative">
-          <select 
+          <select
             value={pageSize}
             onChange={(e) => updatePageSize(Number(e.target.value))}
-            className="h-7 appearance-none rounded-md border border-[#E6E9F0] bg-white pl-2 pr-6 text-[12px] font-semibold text-[#14213D] shadow-sm outline-none cursor-pointer hover:bg-slate-50"
+            className="h-7 cursor-pointer appearance-none rounded-md border border-[#E6E9F0] bg-white pl-2 pr-6 text-[12px] font-semibold text-[#14213D] shadow-sm outline-none hover:bg-slate-50"
           >
             <option value={10}>10</option>
             <option value={20}>20</option>
@@ -55,44 +46,30 @@ export default function StaffDirectoryPagination({ totalStaff }: { totalStaff: n
           </select>
           <ChevronDown size={12} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#8A94A6]" />
         </div>
-
-        <span className="text-[12px] font-medium text-[#8A94A6] border-l border-[#E6E9F0] pl-3 hidden sm:block">
+        <span className="hidden border-l border-[#E6E9F0] pl-3 text-[12px] font-medium text-[#8A94A6] sm:block">
           Showing {startItem}-{endItem} of {totalStaff} staff
         </span>
       </div>
 
       <div className="flex items-center gap-1">
-        {/* Previous Button */}
-        <button 
-          onClick={() => updatePage(currentPage - 1)}
-          disabled={currentPage === 1}
-          className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E6E9F0] bg-white text-[#8A94A6] transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        <button
+          type="button"
+          onClick={() => goTo(currentPage - 1)}
+          disabled={currentPage <= 1}
+          aria-label="Previous page"
+          className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E6E9F0] bg-white text-[#5B6475] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ChevronLeft size={14} />
         </button>
-        
-        {/* Page Numbers (Simplified for demo) */}
-        {Array.from({ length: Math.min(totalPages, 3) }, (_, index) => index + 1).map(page => (
-          <button 
-            key={page}
-            onClick={() => updatePage(page)}
-            className={`flex h-7 w-7 items-center justify-center rounded-md text-[12px] font-bold transition ${
-              currentPage === page 
-                ? 'bg-[#2F5BEA] text-white shadow-sm' 
-                : 'text-[#5B6475] hover:bg-slate-50'
-            }`}
-          >
-            {page}
-          </button>
-        ))}
-        
-        {totalPages > 3 && <span className="px-1 text-[12px] font-medium text-[#8A94A6]">… {totalPages}</span>}
 
-        {/* Next Button */}
-        <button 
-          onClick={() => updatePage(currentPage + 1)}
-          disabled={currentPage >= totalPages || totalPages === 0}
-          className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E6E9F0] bg-white text-[#5B6475] transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        <PageNumbers page={currentPage} totalPages={totalPages} onPageChange={goTo} />
+
+        <button
+          type="button"
+          onClick={() => goTo(currentPage + 1)}
+          disabled={currentPage >= totalPages}
+          aria-label="Next page"
+          className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E6E9F0] bg-white text-[#5B6475] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ChevronRight size={14} />
         </button>

@@ -50,7 +50,23 @@ export default function TimetableScreen() {
   // URL parameters
   // --------------------------------------------------
 
+  // One teacher filter: either a whole teacher ("t:12") or a teacher and subject ("a:55").
   const selectedAssignmentId = params.get('assignmentId') || '';
+  const selectedTeacherParam = params.get('teacherId') || '';
+  const selectedTeacherFilter = selectedAssignmentId
+    ? `a:${selectedAssignmentId}`
+    : selectedTeacherParam
+      ? `t:${selectedTeacherParam}`
+      : '';
+
+  const changeTeacherFilter = (value: string) => {
+    const next = new URLSearchParams(params.toString());
+    next.delete('assignmentId');
+    next.delete('teacherId');
+    if (value.startsWith('a:')) next.set('assignmentId', value.slice(2));
+    if (value.startsWith('t:')) next.set('teacherId', value.slice(2));
+    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+  };
 
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(params.toString());
@@ -141,18 +157,35 @@ export default function TimetableScreen() {
     { branchId: scope.branchId, enabled: scope.enabled && Boolean(selectedClassId) },
   );
 
-  const assignmentOptions = useMemo(
-    () =>
-      (assignmentQuery.data?.data ?? [])
-        .filter((assignment) => assignment.id)
-        .map((assignment) => ({
-          value: String(assignment.id),
-          label: `${assignment.teacherName || 'Teacher'} · ${
-            assignment.subjectName || 'Subject'
-          }`,
-        })),
+  const classAssignments = useMemo(
+    () => (assignmentQuery.data?.data ?? []).filter((assignment) => assignment.id),
     [assignmentQuery.data?.data],
   );
+
+  // "Jones Perril - Computer Science": one teacher teaching one subject in this class.
+  const teacherSubjectOptions = useMemo(
+    () =>
+      classAssignments
+        .map((assignment) => ({
+          value: `a:${assignment.id}`,
+          label: `${assignment.teacherName || 'Teacher'} - ${assignment.subjectName || 'Subject'}`,
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    [classAssignments],
+  );
+
+  // "Jones Perril": a teacher once, however many subjects they take in this class.
+  const teacherOptions = useMemo(() => {
+    const byId = new Map<number, string>();
+    classAssignments.forEach((assignment) => {
+      if (assignment.teacherId != null && !byId.has(assignment.teacherId)) {
+        byId.set(assignment.teacherId, assignment.teacherName || 'Teacher');
+      }
+    });
+    return Array.from(byId, ([id, name]) => ({ value: `t:${id}`, label: name })).sort((a, b) =>
+      a.label.localeCompare(b.label),
+    );
+  }, [classAssignments]);
 
   // --------------------------------------------------
   // Timetable slots
@@ -263,19 +296,25 @@ export default function TimetableScreen() {
   const slots = useMemo(() => {
     const list = slotsQuery.data ?? [];
 
-    if (!selectedAssignmentId) {
+    if (!selectedTeacherFilter) {
       return list;
     }
 
-    const assignmentId = Number(selectedAssignmentId);
+    // Which of this class's assignments the filter allows: one assignment, or every one the teacher has.
+    const allowed = new Set<number>(
+      selectedTeacherFilter.startsWith('a:')
+        ? [Number(selectedTeacherFilter.slice(2))]
+        : classAssignments
+            .filter((assignment) => assignment.teacherId === Number(selectedTeacherFilter.slice(2)))
+            .map((assignment) => assignment.id as number),
+    );
 
     return list.filter((slot) => {
-      const assignmentIds =
-        slot.assignmentIds ?? [slot.assignmentId];
+      const assignmentIds = slot.assignmentIds ?? [slot.assignmentId];
 
-      return assignmentIds.includes(assignmentId);
+      return assignmentIds.some((id) => id != null && allowed.has(id));
     });
-  }, [slotsQuery.data, selectedAssignmentId]);
+  }, [slotsQuery.data, selectedTeacherFilter, classAssignments]);
 
   // --------------------------------------------------
   // Save timetable slot
@@ -377,11 +416,10 @@ export default function TimetableScreen() {
         onTermChange={(value) =>
           updateParam('termId', value)
         }
-        teachers={assignmentOptions}
-        selectedTeacherId={selectedAssignmentId}
-        onTeacherChange={(value) =>
-          updateParam('assignmentId', value)
-        }
+        teachers={teacherOptions}
+        teacherSubjects={teacherSubjectOptions}
+        selectedTeacherId={selectedTeacherFilter}
+        onTeacherChange={changeTeacherFilter}
       />
 
       {/* Query errors */}

@@ -10,7 +10,13 @@ import AdminProfileHeader from './AdminProfileHeader';
 import AdminOverviewStats from './AdminOverviewStats';
 import { AdminAccountCard, AdminSecurityCard, AdminWorkCard } from './AdminAccountCards';
 
-const initials = (name?: string) => (name || 'A').split(/\s+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+/** First letter of the first name and first letter of the last name ("Super Admin" -> "SA"). */
+const initials = (name?: string) => {
+  const parts = (name || 'A').split(/\s+/).filter(Boolean);
+  const first = parts[0]?.[0] ?? 'A';
+  const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+  return `${first}${last}`.toUpperCase();
+};
 const roleLabel = (role?: string) => (role === 'IT_SUPPORT' ? 'IT Support' : role === 'ADMIN' ? 'Administrator' : role === 'SUPERADMIN' ? 'Super Administrator' : role ?? 'Staff');
 
 export default function AdminProfileScreen() {

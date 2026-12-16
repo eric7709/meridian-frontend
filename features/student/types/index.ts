@@ -45,6 +45,11 @@ export interface StudentRequest {
   lgaOfOrigin?: string;
   religion?: string;
   homeAddress?: string;
+  placeOfBirth?: string;
+  hometown?: string;
+  residentialState?: string;
+  residentialLga?: string;
+  residentialCity?: string;
   bloodGroup?: string;
   genotype?: string;
   medicalNotes?: string;
@@ -79,6 +84,11 @@ export interface StudentResponse {
   lgaOfOrigin?: string;
   religion?: string;
   homeAddress?: string;
+  placeOfBirth?: string;
+  hometown?: string;
+  residentialState?: string;
+  residentialLga?: string;
+  residentialCity?: string;
   bloodGroup?: string;
   genotype?: string;
   medicalNotes?: string;

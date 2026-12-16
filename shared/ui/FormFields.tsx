@@ -42,9 +42,10 @@ interface TextFieldProps {
   placeholder?: string;
   maxLength?: number;
   autoFocus?: boolean;
+  disabled?: boolean;
 }
 
-export function TextField({ label, value, onChange, error, required, placeholder, maxLength, autoFocus }: TextFieldProps) {
+export function TextField({ label, value, onChange, error, required, placeholder, maxLength, autoFocus, disabled }: TextFieldProps) {
   const id = useId();
   return (
     <FieldShell id={id} label={label} error={error} required={required}>
@@ -56,9 +57,10 @@ export function TextField({ label, value, onChange, error, required, placeholder
         placeholder={placeholder}
         maxLength={maxLength}
         autoFocus={autoFocus}
+        disabled={disabled}
         aria-invalid={!!error}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`${base} ${error ? bad : ok}`}
+        className={`${base} ${error ? bad : ok} disabled:cursor-not-allowed disabled:bg-[#F4F6FA] disabled:text-[#7A8495] disabled:hover:border-[#DDE2EC]`}
       />
     </FieldShell>
   );
@@ -72,9 +74,10 @@ interface SelectFieldProps {
   placeholder?: string;
   error?: string;
   required?: boolean;
+  disabled?: boolean;
 }
 
-export function SelectField({ label, value, onChange, options, placeholder, error, required }: SelectFieldProps) {
+export function SelectField({ label, value, onChange, options, placeholder, error, required, disabled }: SelectFieldProps) {
   const id = useId();
   return (
     <FieldShell id={id} label={label} error={error} required={required}>
@@ -82,10 +85,11 @@ export function SelectField({ label, value, onChange, options, placeholder, erro
         <select
           id={id}
           value={value}
+          disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
-          className={`${base} cursor-pointer appearance-none pr-9 ${error ? bad : ok}`}
+          className={`${base} cursor-pointer appearance-none pr-9 ${error ? bad : ok} disabled:cursor-not-allowed disabled:bg-[#F4F6FA] disabled:text-[#7A8495]`}
         >
           {placeholder !== undefined && <option value="">{placeholder}</option>}
           {options.map((o) => (

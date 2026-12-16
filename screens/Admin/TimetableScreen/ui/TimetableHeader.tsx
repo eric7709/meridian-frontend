@@ -6,6 +6,7 @@ import SearchableSelect, {
   type SelectOption,
 } from '@/shared/ui/SearchableSelect';
 import type { ClassRoom } from '@/features/timetableSlot/types';
+import TeacherFilterSelect from './TeacherFilterSelect';
 
 type Option = {
   value: string;
@@ -25,7 +26,11 @@ type Props = {
   selectedTermId: string;
   onTermChange: (id: string) => void;
 
+  /** Whole teachers (every subject they take in this class). */
   teachers?: SelectOption[];
+  /** One teacher and one subject, e.g. "Jones Perril - Computer Science". */
+  teacherSubjects?: SelectOption[];
+  /** "t:<teacherId>", "a:<assignmentId>" or empty for everyone. */
   selectedTeacherId: string;
   onTeacherChange: (id: string) => void;
 };
@@ -53,6 +58,7 @@ export default function TimetableHeader({
   selectedTermId,
   onTermChange,
   teachers = [],
+  teacherSubjects = [],
   selectedTeacherId,
   onTeacherChange,
 }: Props) {
@@ -152,24 +158,13 @@ export default function TimetableHeader({
           </select>
         </label>
 
-        {/* Teacher */}
-        <label className="min-w-0">
-          <span className={labelClassName}>Teacher</span>
-
-          <select
-            value={selectedTeacherId}
-            onChange={(event) => onTeacherChange(event.target.value)}
-            className={selectClassName}
-          >
-            <option value="">All teachers</option>
-
-            {teachers.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        {/* Teacher: one search dropdown, either a whole teacher or a teacher and subject */}
+        <TeacherFilterSelect
+          teachers={teachers}
+          teacherSubjects={teacherSubjects}
+          value={selectedTeacherId}
+          onChange={onTeacherChange}
+        />
       </div>
     </section>
   );

@@ -25,17 +25,17 @@ interface Props {
 
 export default function StudentRegistrationAdmissionInfo({ form, errors, departments, loadingDepartments, onChange, isEditing = false, studentNo, branchId = '', onBranchChange }: Props) {
   const department = departments.find((d) => d.value === form.departmentId);
-  const code = form.departmentId ? department?.code : '000';
+  const code = department?.code;
   const preview = code ? `${new Date().getFullYear()}${code}###` : null;
 
   return (
-    <RegistrationSection icon={<GraduationCap size={16} />} title="Admission" description="The admission number is generated for you. Leave department empty for students without one (e.g. junior classes); their number uses 000 in place of the department code.">
+    <RegistrationSection icon={<GraduationCap size={16} />} title="Admission" description="The admission number is generated for you from the year and the department code. Junior students go in the Junior department.">
       <div className="space-y-4 p-5">
         {!isEditing && onBranchChange && (
           <BranchSelect value={branchId} onChange={onBranchChange} error={errors.branch} hint="The student's account, admission and records belong to this branch." />
         )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <SearchableSelect label="Department (optional)" options={departments} value={form.departmentId} onChange={(v) => onChange('departmentId', v)} placeholder={loadingDepartments ? 'Loading...' : 'None, e.g. junior class'} searchPlaceholder="Search..." />
+          <SearchableSelect label="Department" required error={errors.departmentId} options={departments} value={form.departmentId} onChange={(v) => onChange('departmentId', v)} placeholder={loadingDepartments ? 'Loading...' : 'Select department...'} searchPlaceholder="Search..." />
           <RegistrationField label="Admission number" hint={isEditing ? 'Generated admission numbers cannot be changed here.' : 'Year + department code + serial'}>
             <div className="flex h-10 items-center rounded-lg border border-dashed border-[#C9D1E3] bg-[#F8F9FA] px-3 font-mono text-[13px] text-[#5B6475]">
               {isEditing ? studentNo ?? 'Unavailable' : preview ?? 'Generated on save'}

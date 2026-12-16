@@ -13,6 +13,8 @@ export interface UserAccountRequest {
   fullName?: string;
   role?: Role;
   active?: boolean;
+  /** Which branch a new branch administrator will manage; null for a superadmin. */
+  branchId?: number | null;
 }
 
 /** UserRequest: Request body — @NotNull / @NotBlank fields are required */

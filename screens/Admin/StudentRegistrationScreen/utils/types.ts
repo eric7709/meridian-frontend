@@ -25,10 +25,17 @@ export interface StudentRegistrationForm {
   lgaOfOrigin: string;
   religion: string;
   homeAddress: string;
+  hometown: string;
+  placeOfBirth: string;
+  residentialState: string;
+  residentialLga: string;
+  residentialCity: string;
   bloodGroup: string;
   genotype: string;
   medicalNotes: string;
   previousSchool: string;
+  /** Link of the uploaded photo; empty when none. */
+  imageUrl: string;
   guardians: GuardianForm[];
 }
 

@@ -5,6 +5,7 @@ import { ChevronLeft, Loader2 } from 'lucide-react';
 import StaffDetailsHeader from './StaffDetailsHeader';
 import StaffDetailsSummary from './StaffDetailsSummary';
 import StaffDetailsContact from './StaffDetailsContact';
+import StaffDetailsBackground from './StaffDetailsBackground';
 import StaffDetailsAssignments from './StaffDetailsAssignments';
 import StaffDetailsLeave from './StaffDetailsLeave';
 import { useGetStaff } from '@/features/staff/hooks/useGetStaff';
@@ -62,7 +63,10 @@ export default function StaffDetailsScreen({ staffId }: { staffId: number }) {
         <StaffDetailsSummary staff={staff.data} />
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-          <StaffDetailsContact staff={staff.data} />
+          <div className="space-y-4">
+            <StaffDetailsContact staff={staff.data} />
+            <StaffDetailsBackground staff={staff.data} />
+          </div>
           <div className="space-y-4">
             {isTeacher && (
               <StaffDetailsAssignments assignments={assignments.data?.data ?? []} isLoading={assignments.isPending} />

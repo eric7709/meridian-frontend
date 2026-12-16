@@ -18,7 +18,6 @@ interface PrefectTableProps {
   onDelete: (post: PrefectPostResponse) => void;
 }
 
-const COLUMNS = 5;
 const ICON_BUTTON =
   'inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]/40 disabled:cursor-not-allowed disabled:opacity-40';
 
@@ -33,6 +32,8 @@ export default function PrefectTable({
   onAssign,
   onDelete,
 }: PrefectTableProps) {
+  // "Held by" and "Status" only mean something for one branch; without a branch they are left out entirely.
+  const COLUMNS = showHolders ? 5 : 3;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-[13px] text-[#5B6475]">
@@ -40,8 +41,8 @@ export default function PrefectTable({
           <tr>
             <th className="px-5 py-3">Post</th>
             <th className="px-3 py-3">Section</th>
-            <th className="px-3 py-3">Held by</th>
-            <th className="px-3 py-3">Status</th>
+            {showHolders && <th className="px-3 py-3">Held by</th>}
+            {showHolders && <th className="px-3 py-3">Status</th>}
             <th className="px-5 py-3 text-right">Action</th>
           </tr>
         </thead>
@@ -90,25 +91,23 @@ export default function PrefectTable({
                     </span>
                   </td>
 
-                  <td className="px-3 py-3">
-                    {!showHolders ? (
-                      <span className="text-[#8A94A6]">—</span>
-                    ) : assigned ? (
-                      <div>
-                        <p className="font-semibold text-[#14213D]">{holderName}</p>
-                        <p className="text-[11px] text-[#8A94A6]">
-                          {[post.studentNo, post.className].filter(Boolean).join(' · ') || '—'}
-                        </p>
-                      </div>
-                    ) : (
-                      <span className="font-medium text-[#8A94A6]">Unassigned</span>
-                    )}
-                  </td>
+                  {showHolders && (
+                    <td className="px-3 py-3">
+                      {assigned ? (
+                        <div>
+                          <p className="font-semibold text-[#14213D]">{holderName}</p>
+                          <p className="text-[11px] text-[#8A94A6]">
+                            {[post.studentNo, post.className].filter(Boolean).join(' · ') || '—'}
+                          </p>
+                        </div>
+                      ) : (
+                        <span className="font-medium text-[#8A94A6]">Unassigned</span>
+                      )}
+                    </td>
+                  )}
 
-                  <td className="px-3 py-3">
-                    {!showHolders ? (
-                      <span className="text-[#8A94A6]">—</span>
-                    ) : (
+                  {showHolders && (
+                    <td className="px-3 py-3">
                       <span
                         className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
                           assigned ? 'bg-[#E6F6F1] text-[#12805C]' : 'bg-[#FFF4E0] text-[#B26A00]'
@@ -116,8 +115,8 @@ export default function PrefectTable({
                       >
                         {assigned ? 'Assigned' : 'Vacant'}
                       </span>
-                    )}
-                  </td>
+                    </td>
+                  )}
 
                   <td className="px-5 py-3">
                     <div className="flex items-center justify-end gap-2">

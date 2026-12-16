@@ -16,6 +16,16 @@ export interface StaffRequest {
   phone?: string;
   userId?: number;
   departmentId?: number;
+  nationality?: string;
+  stateOfOrigin?: string;
+  lgaOfOrigin?: string;
+  religion?: string;
+  homeAddress?: string;
+  placeOfBirth?: string;
+  hometown?: string;
+  residentialState?: string;
+  residentialLga?: string;
+  residentialCity?: string;
 }
 
 /** StaffResponse: Response shape — treat fields as possibly absent */
@@ -32,12 +42,19 @@ export interface StaffResponse {
   departmentId?: number;
   departmentName?: string;
   userEmail?: string;
+  /** Whether the linked login is active; false = deactivated. */
+  userActive?: boolean;
   imageUrl?: string;
   nationality?: string;
   stateOfOrigin?: string;
   lgaOfOrigin?: string;
   religion?: string;
   homeAddress?: string;
+  placeOfBirth?: string;
+  hometown?: string;
+  residentialState?: string;
+  residentialLga?: string;
+  residentialCity?: string;
   branchId?: number;
   branchName?: string;
 }
@@ -65,9 +82,19 @@ export interface StaffRegistrationRequest {
   phone?: string;
   departmentId?: number;
   branchId?: number;
-  nationality?: string;
-  stateOfOrigin?: string;
-  lgaOfOrigin?: string;
-  religion?: string;
-  homeAddress?: string;
+  /** Origin and residence details are mandatory for every new staff member. */
+  nationality: string;
+  stateOfOrigin: string;
+  lgaOfOrigin: string;
+  hometown: string;
+  placeOfBirth: string;
+  religion: string;
+  homeAddress: string;
+  residentialCity: string;
+  residentialLga: string;
+  residentialState: string;
+  /** Superadmin callers only: register a Super Administrator (no branch) instead of a branch account. */
+  superAdmin?: boolean;
+  /** Link of a photo already uploaded to Cloudinary through /api/upload. */
+  imageUrl?: string;
 }

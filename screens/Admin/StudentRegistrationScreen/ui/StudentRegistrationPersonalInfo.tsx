@@ -2,6 +2,7 @@
 
 import { User } from 'lucide-react';
 import SearchableSelect from '@/shared/ui/SearchableSelect';
+import ImagePicker from '@/shared/ui/ImagePicker';
 import RegistrationSection from './RegistrationSection';
 import RegistrationField from './RegistrationField';
 import { GENDERS, inputClass } from '../utils/constants';
@@ -17,6 +18,8 @@ export default function StudentRegistrationPersonalInfo({ form, errors, onChange
   return (
     <RegistrationSection icon={<User size={16} />} title="Student details" description="Name, date of birth and contact.">
       <div className="space-y-4 p-5">
+        <ImagePicker folder="students" label="Student photo" hint="Optional. JPG, PNG or WebP, up to 5 MB." value={form.imageUrl} onChange={(url) => onChange('imageUrl', url)} name={`${form.firstName} ${form.lastName}`} />
+
         {/* first, middle and last name share one row */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <RegistrationField label="First name" required error={errors.firstName}>

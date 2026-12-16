@@ -1,5 +1,7 @@
 import { BriefcaseBusiness, KeyRound, ShieldCheck, X, Eye, EyeOff, Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { toast } from 'sonner';
 import { useChangePassword } from '@/features/auth/hooks/useChangePassword';
 import ProfileCard, { InfoRow } from '@/shared/ui/ProfileCard';
 import type { StaffResponse } from '@/features/staff/types';
@@ -40,7 +42,12 @@ export function AdminWorkCard({ staff, account, isSuperAdmin = false }: { staff?
         <InfoRow label="Nationality" value={staff?.nationality} />
         <InfoRow label="State of origin" value={staff?.stateOfOrigin} />
         <InfoRow label="LGA of origin" value={staff?.lgaOfOrigin} />
+        <InfoRow label="Hometown" value={staff?.hometown} />
+        <InfoRow label="Place of birth" value={staff?.placeOfBirth} />
         <InfoRow label="Religion" value={staff?.religion} />
+        <InfoRow label="State of residence" value={staff?.residentialState} />
+        <InfoRow label="LGA of residence" value={staff?.residentialLga} />
+        <InfoRow label="City / town of residence" value={staff?.residentialCity} />
         <InfoRow label="Residential address" value={staff?.homeAddress} />
         <InfoRow label="Staff record created" value={when(staff?.createdAt)} />
       </div>
@@ -57,6 +64,17 @@ export function AdminSecurityCard() {
   const [showPasswords, setShowPasswords] = useState(false);
   const [message, setMessage] = useState('');
   const mutation = useChangePassword();
+
+  // While the dialog is open: lock page scroll behind the backdrop and let Escape close it.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = previous; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const close = () => {
     setOpen(false);
@@ -76,10 +94,8 @@ export function AdminSecurityCard() {
     }
     try {
       await mutation.mutateAsync({ currentPassword, newPassword });
-      setMessage('Your password has been changed successfully.');
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
+      toast.success('Your password has been changed successfully.');
+      close();
     } catch (error: unknown) {
       const e = error as { response?: { data?: { message?: string } }; message?: string };
       setMessage(e.response?.data?.message || e.message || 'Unable to change password. Please try again.');
@@ -94,16 +110,20 @@ export function AdminSecurityCard() {
           <KeyRound size={14} /> Change password
         </button>
       </ProfileCard>
-      {open && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/40 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="change-password-title" className="w-full max-w-md rounded-2xl border border-[#E7ECF3] bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.18)] sm:p-6">
+      {open && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 flex items-center justify-center p-4"
+          style={{ zIndex: 2147483000, backgroundColor: 'rgba(20, 33, 61, 0.55)', backdropFilter: 'blur(2px)' }}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}
+        >
+          <div role="dialog" aria-modal="true" aria-labelledby="change-password-title" style={{ border: '1px solid #EDF0F5', boxShadow: '0 20px 60px rgba(15, 23, 42, 0.18)' }} className="w-full max-w-md rounded-2xl bg-white p-5 sm:p-6">
             <div className="mb-5 flex items-start justify-between gap-3">
               <div><h2 id="change-password-title" className="text-[17px] font-bold text-[#14213D]">Change password</h2><p className="mt-1 text-[12px] text-[#667085]">Enter your current password and choose a new one.</p></div>
               <button type="button" onClick={close} aria-label="Close" className="rounded-lg p-1.5 text-[#667085] hover:bg-slate-100"><X size={18} /></button>
             </div>
             <form onSubmit={submit} className="space-y-3.5">
               {[{label:'Current password',value:currentPassword,set:setCurrentPassword},{label:'New password',value:newPassword,set:setNewPassword},{label:'Confirm new password',value:confirmPassword,set:setConfirmPassword}].map((field) => (
-                <label key={field.label} className="block"><span className="mb-1.5 block text-[11px] font-semibold text-[#475467]">{field.label}</span><div className="relative"><input required type={showPasswords ? 'text' : 'password'} value={field.value} onChange={(e) => field.set(e.target.value)} autoComplete="current-password" className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 pr-10 text-[13px] text-[#14213D] outline-none transition focus:border-[#2F5BEA] focus:ring-2 focus:ring-[#2F5BEA]/10" />{field.label !== 'Current password' && null}</div></label>
+                <label key={field.label} className="block"><span className="mb-1.5 block text-[11px] font-semibold text-[#475467]">{field.label}</span><div className="relative"><input required type={showPasswords ? 'text' : 'password'} value={field.value} onChange={(e) => field.set(e.target.value)} autoComplete={field.label === 'Current password' ? 'current-password' : 'new-password'} style={{ border: '1px solid #E6E9F0' }} className="h-10 w-full rounded-lg bg-white px-3 pr-10 text-[13px] text-[#14213D] outline-none transition placeholder:text-[#A0A8B6] focus:ring-2 focus:ring-[#2F5BEA]/25" /></div></label>
               ))}
               <button type="button" onClick={() => setShowPasswords((v) => !v)} className="-mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2F5BEA]">{showPasswords ? <EyeOff size={13}/> : <Eye size={13}/>} {showPasswords ? 'Hide passwords' : 'Show passwords'}</button>
               <p className="text-[10px] leading-4 text-[#98A2B3]">Use at least 8 characters, including a letter and a number.</p>
@@ -111,7 +131,8 @@ export function AdminSecurityCard() {
               <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={close} className="h-9 rounded-lg border border-[#E2E8F0] px-4 text-[12px] font-semibold text-[#475467] hover:bg-slate-50">Cancel</button><button type="submit" disabled={mutation.isPending} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#2F5BEA] px-4 text-[12px] font-bold text-white hover:bg-[#244BD0] disabled:opacity-60">{mutation.isPending && <Loader2 size={13} className="animate-spin"/>}Update password</button></div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

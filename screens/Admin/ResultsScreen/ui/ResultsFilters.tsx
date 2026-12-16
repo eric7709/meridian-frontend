@@ -1,4 +1,5 @@
 import { Search, ChevronDown } from 'lucide-react';
+import ClassFilterSelect from '@/shared/ui/ClassFilterSelect';
 
 interface ResultsFiltersProps {
   searchQuery: string;
@@ -7,7 +8,6 @@ interface ResultsFiltersProps {
   onStatusChange: (val: string) => void;
   classFilter: string;
   onClassChange: (val: string) => void;
-  classes: {id?:number;name?:string}[];
   sessions: {id?:number;label?:string}[];
   sessionFilter: string;
   onSessionChange: (val: string) => void;
@@ -22,7 +22,7 @@ export default function ResultsFilters({
   onClassChange,
   sessionFilter,
   onSessionChange,
-  classes, sessions,
+  sessions,
 }: ResultsFiltersProps) {
   return (
     <div className="flex flex-col gap-3 border-b border-[#E6E9F0] p-4 sm:flex-row sm:items-center sm:justify-between bg-[#F8F9FA]">
@@ -58,17 +58,7 @@ export default function ResultsFilters({
         </div>
 
         {/* Class */}
-        <div className="relative">
-          <select 
-            value={classFilter}
-            onChange={(e) => onClassChange(e.target.value)}
-            className="h-8 appearance-none rounded-lg border border-[#E6E9F0] bg-white pl-3 pr-8 text-[12px] font-semibold text-[#14213D] shadow-sm outline-none cursor-pointer hover:bg-slate-50"
-          >
-            <option>All Classes</option>
-            {classes.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
-          </select>
-          <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A94A6]" />
-        </div>
+        <ClassFilterSelect value={classFilter} onChange={onClassChange} />
 
         {/* Session */}
         <div className="relative">

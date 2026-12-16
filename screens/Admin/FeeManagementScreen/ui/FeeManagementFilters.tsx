@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronDown, Search, X } from 'lucide-react';
+import ClassFilterSelect from '@/shared/ui/ClassFilterSelect';
 
 interface Option { id: number; label: string; }
 interface Props {
@@ -13,7 +14,6 @@ interface Props {
   maxPaidOn: string;
   sessions: Option[];
   terms: Option[];
-  classes: Option[];
   onChange: (updates: Record<string, string | null>) => void;
 }
 
@@ -26,7 +26,7 @@ function SelectWrap({ children }: { children: React.ReactNode }) {
 
 export default function FeeManagementFilters({
   total, search, sessionId, termId, classId, minPaidOn, maxPaidOn,
-  sessions, terms, classes, onChange,
+  sessions, terms, onChange,
 }: Props) {
   const active = [sessionId, termId, classId, minPaidOn, maxPaidOn].some(Boolean);
 
@@ -73,12 +73,7 @@ export default function FeeManagementFilters({
                 {terms.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
               </select>
             </SelectWrap>
-            <SelectWrap>
-              <select aria-label="Class or section" value={classId} onChange={e => onChange({ classId: e.target.value || null })} className={`${selectClass} min-w-[140px]`}>
-                <option value="">All Classes</option>
-                {classes.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-              </select>
-            </SelectWrap>
+            <ClassFilterSelect value={classId} onChange={value => onChange({ classId: value || null })} />
           </div>
         </div>
 

@@ -28,6 +28,8 @@ export interface PrefectCandidate {
   className?: string | null;
   /** Title of the post this student already holds, if any: they cannot take a second one. */
   heldPost?: string | null;
+  /** False for a student in the other section (a junior cannot hold a senior post): listed, but not pickable. */
+  eligible: boolean;
 }
 
 export type PrefectCandidatePage = PageResponse<PrefectCandidate>;

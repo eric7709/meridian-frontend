@@ -18,6 +18,7 @@ import {
   UserPlus,
   Wallet,
   Megaphone,
+  ArrowRightLeft,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -79,6 +80,7 @@ export const NAV_ITEMS: Record<Role, NavItem[]> = {
     { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
     { label: 'Branches', href: '/superadmin/branches', icon: Building2 },
     { label: 'Administrators', href: '/superadmin/administrators', icon: Users },
+    { label: 'Transfers', href: '/superadmin/transfers', icon: ArrowRightLeft },
     { label: 'My Profile', href: '/admin/profile', icon: User },
     { label: 'System Settings', href: '/admin/settings', icon: Settings },
   ],

@@ -1,20 +1,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axiosInstance from "@/shared/utils/axiosInstance";
-import { apiPath, toQueryParams } from "@/features/common/utils";
+import { apiPath } from "@/features/common/utils";
 import type { SchoolSettingsResponse } from "../types";
 import { schoolSettingsKeys } from "../utils";
 
+/** Saves an already-uploaded logo link; an empty link removes the logo. */
 export const useSchoolSettingsLogo = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (file: File): Promise<SchoolSettingsResponse> => {
-      const form = new FormData();
-      form.append("file", file);
-      const { data } = await axiosInstance.post<SchoolSettingsResponse>(
-        apiPath(`/settings/logo`),
-        form,
-      );
+    mutationFn: async (imageUrl: string): Promise<SchoolSettingsResponse> => {
+      const { data } = await axiosInstance.patch<SchoolSettingsResponse>(apiPath(`/settings/logo`), { imageUrl });
       return data;
     },
     onSuccess: () => {

@@ -2,6 +2,13 @@
 
 import { GraduationCap } from 'lucide-react';
 import SearchableSelect from '@/shared/ui/SearchableSelect';
+import { cardStyle } from '../utils/ui';
+
+/** First letter of the first name and of the last name. */
+const teacherInitials = (name: string) => {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return `${parts[0]?.[0] ?? ''}${parts.length > 1 ? parts[parts.length - 1][0] : ''}`.toUpperCase();
+};
 
 type ClassOption = { id?: number; name?: string; level?: string; formTeacherName?: string | null };
 type Props = { value?: number; classes: ClassOption[]; isLoading?: boolean; onChange: (id?: number) => void };
@@ -11,9 +18,27 @@ export default function ClassSubjectClassSelector({ value, classes, isLoading, o
   const options = classes.filter((c) => c.id != null).map((c) => ({ value: String(c.id), label: c.name ?? `Class ${c.id}` }));
   const active = classes.find((c) => c.id === value);
   return (
-    <section className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
-      <div className="flex flex-wrap items-end gap-4" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 16 }}>
-        <div style={{ flex: '1 1 260px', maxWidth: 360 }}>
+    <section style={cardStyle} className="rounded-xl bg-white p-5 shadow-sm">
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+        {/* Left: who looks after the selected class */}
+        <div>
+          {active && (
+            <div style={cardStyle} className="inline-flex items-center gap-2.5 rounded-xl bg-[#F8F9FA] py-1.5 pl-1.5 pr-4">
+              {active.formTeacherName ? (
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF2FF] text-[12px] font-extrabold text-[#2F5BEA]">{teacherInitials(active.formTeacherName)}</span>
+              ) : (
+                <span style={{ border: '1px dashed #C9D1E3' }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[13px] font-bold text-[#A0A8B6]">?</span>
+              )}
+              <div className="leading-tight">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8A94A6]">Form teacher</p>
+                <p className={`text-[13px] font-bold ${active.formTeacherName ? 'text-[#14213D]' : 'text-[#A0A8B6]'}`}>{active.formTeacherName || 'Not assigned'}</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right: class picker */}
+        <div style={{ flex: '0 1 360px', minWidth: 240, marginLeft: 'auto' }}>
           <SearchableSelect
             label="Class"
             icon={<GraduationCap size={12} className="text-[#2F5BEA]" />}
@@ -24,14 +49,6 @@ export default function ClassSubjectClassSelector({ value, classes, isLoading, o
             searchPlaceholder="Search classes…"
           />
         </div>
-        {active && (
-          <div className="flex flex-wrap items-center gap-2 pb-1">
-            {active.level && <span className="rounded-lg border border-[#E6E9F0] bg-[#F8F9FA] px-3 py-1.5 text-[12px] font-semibold text-[#14213D]">{active.level}</span>}
-            <span className="rounded-lg border border-[#E6E9F0] bg-[#F8F9FA] px-3 py-1.5 text-[12px] font-semibold text-[#5B6475]">
-              Form teacher: {active.formTeacherName || 'not assigned'}
-            </span>
-          </div>
-        )}
       </div>
     </section>
   );

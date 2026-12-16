@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { MoreVertical, Eye, Edit2, Trash2, GraduationCap, Loader2 } from 'lucide-react';
+import { Eye, Edit2, Trash2, GraduationCap, Loader2 } from 'lucide-react';
 import type { ClassRoom } from '../utils/types';
 
 interface ClassroomTableProps {
@@ -21,8 +20,6 @@ export default function ClassroomTable({
   onEditClick,
   onDeleteClick,
 }: ClassroomTableProps) {
-  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center gap-2 p-12 text-[13px] text-[#8A94A6]">
@@ -61,7 +58,6 @@ export default function ClassroomTable({
             <th className="px-3 py-3">Level</th>
             <th className="px-3 py-3">Arm</th>
             <th className="px-3 py-3">Form Teacher</th>
-            <th className="px-3 py-3">Session</th>
             <th className="px-5 py-3 text-right">Actions</th>
           </tr>
         </thead>
@@ -69,7 +65,7 @@ export default function ClassroomTable({
           {classes.map((cls) => (
             <tr key={cls.id} className="group transition hover:bg-slate-50/50">
               <td className="px-5 py-3">
-                <button onClick={() => onViewClick(cls)} className="flex items-center gap-2.5 text-left">
+                <button type="button" onClick={() => onViewClick(cls)} className="flex cursor-pointer items-center gap-2.5 text-left">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F0F4FF] text-[#2F5BEA]">
                     <GraduationCap size={14} />
                   </div>
@@ -85,37 +81,35 @@ export default function ClassroomTable({
                   <span className="inline-flex items-center rounded-full bg-[#FFF8E1] px-2 py-0.5 text-[10px] font-bold text-[#F57F17]">Unassigned</span>
                 )}
               </td>
-              <td className="px-3 py-3 text-[12px]">{cls.sessionLabel ?? '—'}</td>
-              <td className="relative px-5 py-3 text-right">
-                <div className="flex items-center justify-end">
+              <td className="px-5 py-3">
+                <div className="flex items-center justify-end gap-1.5">
                   <button
-                    onClick={() => setOpenMenuId(openMenuId === cls.id ? null : cls.id)}
-                    className="flex h-7 w-7 items-center justify-center rounded text-[#5B6475] transition-colors hover:bg-[#F4F5F7]"
+                    type="button"
+                    onClick={() => onViewClick(cls)}
+                    aria-label="View classroom"
+                    title="View classroom"
+                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E6E9F0] bg-white text-[#5B6475] transition hover:bg-[#F4F5F7]"
                   >
-                    <MoreVertical size={16} />
+                    <Eye size={14} />
                   </button>
-
-                  {openMenuId === cls.id && (
-                    <>
-                      <div className="fixed inset-0 z-10" onClick={() => setOpenMenuId(null)} />
-                      <div className="absolute right-5 top-10 z-20 w-44 overflow-hidden rounded-lg border border-[#E6E9F0] bg-white shadow-lg">
-                        <button onClick={() => { setOpenMenuId(null); onViewClick(cls); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] font-medium text-[#14213D] hover:bg-[#F8F9FA]">
-                          <Eye size={14} className="text-[#5B6475]" />
-                          View Classroom
-                        </button>
-                        <div className="h-px w-full bg-[#F0F2F5]" />
-                        <button onClick={() => { setOpenMenuId(null); onEditClick(cls); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] font-medium text-[#14213D] hover:bg-[#F8F9FA]">
-                          <Edit2 size={14} className="text-[#5B6475]" />
-                          Edit Classroom
-                        </button>
-                        <div className="h-px w-full bg-[#F0F2F5]" />
-                        <button onClick={() => { setOpenMenuId(null); onDeleteClick(cls); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] font-medium text-[#C62828] hover:bg-[#FFEBEE]">
-                          <Trash2 size={14} />
-                          Delete
-                        </button>
-                      </div>
-                    </>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => onEditClick(cls)}
+                    aria-label="Edit classroom"
+                    title="Edit classroom"
+                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E6E9F0] bg-white text-[#2F5BEA] transition hover:bg-[#EEF2FF]"
+                  >
+                    <Edit2 size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteClick(cls)}
+                    aria-label="Delete classroom"
+                    title="Delete classroom"
+                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#F4C7C3] bg-white text-[#C62828] transition hover:bg-[#FFEBEE]"
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               </td>
             </tr>

@@ -1,4 +1,5 @@
 'use client';
+import { getErrorMessage } from '@/shared/utils/apiError';
 
 import { useParams, useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -103,7 +104,7 @@ export default function ResultReviewScreen() {
 
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-700">
-          {(error as Error).message || 'Unable to complete result review.'}
+          {getErrorMessage(error, 'Unable to complete result review.')}
         </p>
       )}
 

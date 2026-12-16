@@ -14,13 +14,22 @@ export interface StudentRegistrationRequest {
   gender: Gender;
   dob: string;
   phone?: string;
-  departmentId?: number;
+  /** Required: it decides the admission number (use the Junior department for junior classes). */
+  departmentId: number;
   admissionYear?: number;
-  nationality?: string;
-  stateOfOrigin?: string;
-  lgaOfOrigin?: string;
-  religion?: string;
-  homeAddress?: string;
+  /** Origin and residence details are mandatory for every new student. */
+  nationality: string;
+  stateOfOrigin: string;
+  lgaOfOrigin: string;
+  hometown: string;
+  placeOfBirth: string;
+  religion: string;
+  homeAddress: string;
+  residentialCity: string;
+  residentialLga: string;
+  residentialState: string;
+  /** Link of a photo already uploaded to Cloudinary through /api/upload. */
+  imageUrl?: string;
   bloodGroup?: string;
   genotype?: string;
   medicalNotes?: string;
