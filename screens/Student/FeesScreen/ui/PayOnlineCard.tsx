@@ -52,9 +52,9 @@ function PayForm({ balance }: { balance: FeeBalance }) {
   };
 
   return (
-    <section className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
-      <div className="flex items-start gap-3">
-        <div className="rounded-lg bg-[#EEF2FF] p-2 text-[#2F5BEA]"><CreditCard size={20} /></div>
+    <section className="sp-card p-5">
+      <div className="flex items-start gap-4">
+        <div className="rounded-xl border border-[#DCE4FD] bg-[#F3F6FF] p-2.5 text-[#2F5BEA]"><CreditCard size={20} /></div>
         <div className="min-w-0 flex-1">
           <h2 className="text-[15px] font-bold text-[#14213D]">Pay online</h2>
           <p className="mt-1 text-xs text-[#5B6475]">Balance to pay: <b className="text-[#14213D]">{money(left)}</b> of {money(expected)}.</p>
@@ -62,9 +62,9 @@ function PayForm({ balance }: { balance: FeeBalance }) {
           {planChosen === null ? (
             <div className="mt-4">
               <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8A94A6]">How do you want to pay this term’s fee?</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid gap-2 sm:grid-cols-3">
                 {PLANS.map((p) => (
-                  <button key={p.n} type="button" onClick={() => setPlan(p.n)} className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${plan === p.n ? 'border-[#2F5BEA] bg-[#EEF2FF] text-[#2F5BEA]' : 'border-[#E6E9F0] text-[#5B6475] hover:border-[#C9D1E3]'}`}>{p.label}</button>
+                  <button key={p.n} type="button" onClick={() => setPlan(p.n)} className={`rounded-xl border px-4 py-3 text-left text-xs font-semibold transition ${plan === p.n ? 'border-[#2F5BEA] bg-[#EEF2FF] text-[#2F5BEA]' : 'border-[#E6E9F0] text-[#5B6475] hover:border-[#C9D1E3]'}`}>{p.label}</button>
                 ))}
               </div>
             </div>
@@ -72,7 +72,7 @@ function PayForm({ balance }: { balance: FeeBalance }) {
             <p className="mt-3 text-xs font-semibold text-[#5B6475]">Your plan: {PLANS[planChosen - 1].label.toLowerCase()} · this is payment {Math.min(made + 1, planChosen)} of {planChosen}.</p>
           )}
 
-          <div className="mt-4 flex flex-wrap items-end gap-3">
+          <div className="mt-5 flex flex-wrap items-end gap-3 border-t border-[#EEF0F5] pt-5">
             <label className="text-[11px] font-bold uppercase tracking-wider text-[#8A94A6]">Amount (₦)
               <input type="number" min={minimum} max={left} step="0.01" value={amount} readOnly={mustClear} onChange={(e) => setAmount(e.target.value)} className="mt-1.5 block h-10 w-48 rounded-lg border border-[#E6E9F0] px-3 text-sm font-semibold text-[#14213D] outline-none focus:border-[#2F5BEA] read-only:bg-[#F8F9FA]" />
             </label>

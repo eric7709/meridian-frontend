@@ -50,7 +50,7 @@ export default function SubjectSelectionScreen() {
     return (
       <div className="space-y-4">
         <SubjectSelectionHeader />
-        <div className="rounded-xl border border-[#E6E9F0] bg-white p-6 text-[13px] text-[#5B6475]">
+        <div className="sp-card p-6 text-[13px] text-[#5B6475]">
           Subject registration is not available yet. The school has not set the subjects for your current class.
         </div>
       </div>
@@ -70,7 +70,7 @@ export default function SubjectSelectionScreen() {
         <div className="min-w-0 space-y-4" style={{ flex: '2 1 460px' }}>
           <CompulsorySubjectList subjects={data.compulsorySubjects} />
           {data.groups.length === 0 && (
-            <p className="rounded-xl border border-[#E6E9F0] bg-white p-5 text-[13px] text-[#5B6475]">This class has no optional subjects. Nothing else to choose.</p>
+            <p className="sp-card p-5 text-[13px] text-[#5B6475]">This class has no optional subjects. Nothing else to choose.</p>
           )}
           {data.groups.map((group, index) => (
             <SubjectChoiceGroupCard key={group.id ?? index} group={group} step={index + 2} selectedIds={selectedIds} locked={data.submitted} onToggle={toggle} />

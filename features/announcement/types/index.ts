@@ -1,8 +1,8 @@
 // Announcement: every type this feature exposes, plus the enums it owns.
 
 /** AnnouncementAudience */
-export type AnnouncementAudience = "ALL" | "STUDENT" | "TEACHER" | "SPECIFIC";
-export const AnnouncementAudience_VALUES = ["ALL", "STUDENT", "TEACHER", "SPECIFIC"] as const;
+export type AnnouncementAudience = "ALL" | "STUDENT" | "TEACHER" | "SPECIFIC" | "PREFECTS" | "CLASS_CAPTAINS" | "STUDENT_LEADERS";
+export const AnnouncementAudience_VALUES = ["ALL", "STUDENT", "TEACHER", "SPECIFIC", "PREFECTS", "CLASS_CAPTAINS", "STUDENT_LEADERS"] as const;
 
 /** A person an announcement is addressed to (audience SPECIFIC). */
 export interface AnnouncementRecipient {

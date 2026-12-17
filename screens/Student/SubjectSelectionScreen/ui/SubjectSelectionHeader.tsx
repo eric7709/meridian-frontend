@@ -2,7 +2,7 @@ type Props = { sessionLabel?: string; className?: string; compulsoryCount?: numb
 
 export default function SubjectSelectionHeader({ sessionLabel, className, compulsoryCount, groupCount }: Props) {
   return (
-    <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
+    <div className="sp-card p-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-[24px] font-extrabold tracking-tight text-[#14213D]">Subject Registration</h1>

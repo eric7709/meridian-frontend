@@ -29,7 +29,7 @@ export default function FeePaymentCallbackScreen() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
+      <div className="sp-card p-5">
         <h1 className="text-[24px] font-extrabold tracking-tight text-[#14213D]">Payment status</h1>
         <p className="mt-1 text-[13px] text-[#5B6475]">The result of your online school fee payment.</p>
       </div>

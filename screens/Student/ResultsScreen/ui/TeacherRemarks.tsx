@@ -2,7 +2,7 @@ import { MessageSquareQuote } from 'lucide-react';
 
 export default function TeacherRemarks() {
   return (
-    <div className="flex flex-col rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-sm flex-1">
+    <div className="flex flex-col sp-card p-5 flex-1">
       <div className="mb-3 flex items-center gap-2">
         <MessageSquareQuote size={18} className="text-[#2F5BEA]" />
         <h2 className="font-bold text-[#14213D]">Form Teacher's Remark</h2>

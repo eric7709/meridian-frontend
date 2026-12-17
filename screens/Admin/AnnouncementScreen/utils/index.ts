@@ -4,6 +4,9 @@ export const AUDIENCE_OPTIONS: { value: AnnouncementAudience; label: string }[] 
   { value: 'ALL', label: 'Everyone' },
   { value: 'TEACHER', label: 'Teachers' },
   { value: 'STUDENT', label: 'Students' },
+  { value: 'PREFECTS', label: 'Prefects only' },
+  { value: 'CLASS_CAPTAINS', label: 'Class captains only' },
+  { value: 'STUDENT_LEADERS', label: 'Class captains & prefects' },
 ];
 
 export const AUDIENCE_LABEL: Record<string, string> = {
@@ -11,6 +14,9 @@ export const AUDIENCE_LABEL: Record<string, string> = {
   TEACHER: 'Teachers',
   STUDENT: 'Students',
   SPECIFIC: 'Specific people',
+  PREFECTS: 'Prefects',
+  CLASS_CAPTAINS: 'Class captains',
+  STUDENT_LEADERS: 'Captains & prefects',
 };
 
 export const AUDIENCE_STYLE: Record<string, string> = {
@@ -18,6 +24,9 @@ export const AUDIENCE_STYLE: Record<string, string> = {
   TEACHER: 'bg-[#E8F5E9] text-[#2E7D32]',
   STUDENT: 'bg-[#FFF3E0] text-[#E65100]',
   SPECIFIC: 'bg-[#F3E8FF] text-[#7E22CE]',
+  PREFECTS: 'bg-[#FFF8E1] text-[#B26A00]',
+  CLASS_CAPTAINS: 'bg-[#E0F7FA] text-[#00838F]',
+  STUDENT_LEADERS: 'bg-[#FCE4EC] text-[#AD1457]',
 };
 
 export const formatEventDate = (value?: string) => {

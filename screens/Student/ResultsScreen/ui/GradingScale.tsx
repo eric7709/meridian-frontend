@@ -9,7 +9,7 @@ export default function GradingScale() {
   ];
 
   return (
-    <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-sm">
+    <div className="sp-card p-5">
       <h2 className="mb-4 font-bold text-[#14213D]">Grading scale</h2>
       
       {/* Reverted back to the 2-column grid */}

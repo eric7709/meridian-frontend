@@ -22,7 +22,7 @@ export default function SubjectRegistrationSummary({ compulsory, groups, selecte
   const percent = required === 0 ? 100 : Math.round((chosen.length / required) * 100);
 
   return (
-    <aside className="rounded-xl border border-[#E6E9F0] bg-white shadow-[0_2px_12px_rgba(20,33,61,0.04)]" style={{ position: 'sticky', top: 16 }}>
+    <aside className="sp-card" style={{ position: 'sticky', top: 16 }}>
       <div className="flex items-center gap-2 border-b border-[#F0F2F5] px-5 py-4">
         <ClipboardCheck size={16} className="text-[#2F5BEA]" />
         <h2 className="text-[14px] font-bold text-[#14213D]">{submitted ? 'Registered subjects' : 'Your registration'}</h2>

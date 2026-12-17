@@ -9,7 +9,7 @@ export default function SubjectChoiceGroupCard({ group, step, selectedIds, locke
   const count = group.subjects.filter((s) => selectedIds.includes(s.id)).length;
   const done = count === group.requiredSelections;
   return (
-    <section className="rounded-xl border border-[#E6E9F0] bg-white shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
+    <section className="sp-card">
       <div className="flex flex-wrap items-center gap-3 border-b border-[#F0F2F5] px-5 py-4">
         <span className={`flex h-8 w-8 items-center justify-center rounded-lg text-[13px] font-extrabold ${done ? 'bg-emerald-50 text-emerald-700' : 'bg-[#EEF2FF] text-[#2F5BEA]'}`}>{done ? <Check size={15} /> : step}</span>
         <div>

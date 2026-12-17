@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Pencil, ShieldCheck, UserRound, X } from 'lucide-react';
+import { ArrowUpRight, Pencil, Phone, ShieldCheck, UserRound, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiPath } from '@/features/common/utils';
 import StudentSearchSelect from '@/shared/ui/StudentSearchSelect';
@@ -12,10 +13,43 @@ import { getErrorMessage } from '@/shared/utils/apiError';
 
 type Captains = { captainId: number | null; assistantCaptainId: number | null };
 
-function StudentName({ id, fallback }: { id: number | null | undefined; fallback: string }) {
+/** One class leader: the name links to the student's details page and the phone number sits right under it. */
+function LeaderCard({ id, role, icon }: { id: number | null | undefined; role: string; icon: ReactNode }) {
   const student = useGetStudent(id ?? undefined);
-  if (!id) return <span className="text-[#8A94A6]">Not assigned</span>;
-  return <span>{student.data?.userFullName || fallback}</span>;
+  const data = student.data;
+  const phone = data?.phone?.trim();
+
+  return (
+    <div className="flex items-center gap-3 rounded-xl bg-[#F7F9FF] p-4">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E8EEFF] text-[#2F5BEA]">{icon}</span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-semibold text-[#8A94A6]">{role}</p>
+        {!id ? (
+          <p className="mt-1 text-sm font-bold text-[#8A94A6]">Not assigned</p>
+        ) : (
+          <>
+            <Link
+              href={`/admin/students/${id}`}
+              className="mt-1 inline-flex max-w-full items-center gap-1 text-sm font-bold text-[#14213D] transition hover:text-[#2F5BEA] hover:underline"
+            >
+              <span className="truncate">{data?.userFullName || (student.isLoading ? 'Loading…' : role)}</span>
+              <ArrowUpRight size={13} className="shrink-0" aria-hidden="true" />
+            </Link>
+            <p className="mt-1 flex items-center gap-1.5 text-[12px] text-[#5B6475]">
+              <Phone size={12} className="shrink-0 text-[#8A94A6]" aria-hidden="true" />
+              {student.isLoading ? (
+                <span className="text-[#8A94A6]">Loading…</span>
+              ) : phone ? (
+                <a href={`tel:${phone}`} className="font-medium hover:text-[#2F5BEA] hover:underline">{phone}</a>
+              ) : (
+                <span className="text-[#8A94A6]">No phone number</span>
+              )}
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export default function ClassCaptains({ classId }: { classId: number }) {
@@ -93,14 +127,8 @@ export default function ClassCaptains({ classId }: { classId: number }) {
         </div>
       ) : (
         <div className="grid gap-3 p-5 sm:grid-cols-2">
-          <div className="flex items-center gap-3 rounded-xl bg-[#F7F9FF] p-4">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E8EEFF] text-[#2F5BEA]"><ShieldCheck size={19} /></span>
-            <div className="min-w-0"><p className="text-[11px] font-semibold text-[#8A94A6]">Class captain</p><p className="mt-1 truncate text-sm font-bold text-[#14213D]"><StudentName id={saved.data?.captainId} fallback="Class captain" /></p></div>
-          </div>
-          <div className="flex items-center gap-3 rounded-xl bg-[#F7F9FF] p-4">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E8EEFF] text-[#2F5BEA]"><UserRound size={19} /></span>
-            <div className="min-w-0"><p className="text-[11px] font-semibold text-[#8A94A6]">Assistant class captain</p><p className="mt-1 truncate text-sm font-bold text-[#14213D]"><StudentName id={saved.data?.assistantCaptainId} fallback="Assistant class captain" /></p></div>
-          </div>
+          <LeaderCard id={saved.data?.captainId} role="Class captain" icon={<ShieldCheck size={19} />} />
+          <LeaderCard id={saved.data?.assistantCaptainId} role="Assistant class captain" icon={<UserRound size={19} />} />
         </div>
       )}
     </section>

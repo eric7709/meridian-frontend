@@ -25,7 +25,7 @@ export default function DashboardStats() {
       {stats.map((stat) => (
         <div
           key={stat.title}
-          className="relative overflow-hidden rounded-2xl border border-[#E6E9F0] bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(15,23,42,0.08)]"
+          className="relative overflow-hidden sp-card p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(15,23,42,0.08)]"
         >
           <div className="absolute left-0 top-0 h-full" style={{ width: 4, background: stat.accent }} />
           <div className="flex items-center gap-3">

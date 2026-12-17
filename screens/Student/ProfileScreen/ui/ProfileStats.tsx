@@ -42,7 +42,7 @@ export default function ProfileStats({ student, results, loading }: Props) {
   return (
     <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))' }}>
       {stats.map((s) => (
-        <div key={s.label} className="rounded-xl border border-[#E6E9F0] bg-white p-4 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
+        <div key={s.label} className="sp-card p-4">
           <div className="flex items-center justify-between">
             <p className="text-[12px] font-medium text-[#5B6475]">{s.label}</p>
             <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${s.tone}`}><s.icon size={15} /></span>

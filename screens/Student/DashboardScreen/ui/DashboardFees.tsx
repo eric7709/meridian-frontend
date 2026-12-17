@@ -17,7 +17,7 @@ export default function DashboardFees() {
   const cleared = hasFee && balance <= 0;
 
   return (
-    <div className="rounded-2xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
+    <div className="sp-card p-5">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="flex items-center justify-center rounded-lg bg-[#EEF2FF] text-[#2F5BEA]" style={{ width: 34, height: 34 }}><Wallet size={16} /></div>

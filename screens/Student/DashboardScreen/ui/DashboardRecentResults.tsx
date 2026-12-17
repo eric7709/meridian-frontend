@@ -22,7 +22,7 @@ export default function DashboardRecentResults() {
   const rows = term?.subjects ?? [];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#E6E9F0] bg-white shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
+    <div className="overflow-hidden sp-card">
       <div className="flex items-center justify-between border-b border-[#E6E9F0] px-5 py-4">
         <div className="flex items-center gap-3">
           <div className="flex items-center justify-center rounded-lg bg-[#EEF2FF] text-[#2F5BEA]" style={{ width: 34, height: 34 }}><BarChart3 size={16} /></div>

@@ -11,7 +11,7 @@ export default function DashboardSchedule() {
   const schedule = (data ?? []).filter((slot) => slot.dayOfWeek === today).sort((a, b) => (a.startTime ?? '').localeCompare(b.startTime ?? ''));
 
   return (
-    <div className="rounded-2xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
+    <div className="sp-card p-5">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-[14px] font-bold text-[#14213D]">Today&apos;s classes</h2>
         <span className="rounded-full bg-[#EEF2FF] px-2.5 py-1 text-[11px] font-semibold text-[#2F5BEA]">{new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(new Date())}</span>

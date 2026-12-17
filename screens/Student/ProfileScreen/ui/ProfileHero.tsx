@@ -46,7 +46,7 @@ export default function ProfileHero({ student }: { student: StudentResponse }) {
 
   return (
     <section
-      className="overflow-hidden rounded-2xl border border-[#E6E9F0] bg-white"
+      className="overflow-hidden sp-card"
       style={{ boxShadow: '0 8px 30px rgba(20,33,61,0.07)' }}
     >
       {/* Banner */}

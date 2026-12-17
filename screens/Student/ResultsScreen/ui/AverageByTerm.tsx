@@ -9,7 +9,7 @@ export default function AverageByTerm() {
   ];
 
   return (
-    <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-sm">
+    <div className="sp-card p-5">
       <div className="mb-5 flex items-center justify-between">
         <h2 className="font-bold text-[#14213D]">Average by term</h2>
         <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#E8F5E9] text-[#2E7D32]">

@@ -1,6 +1,6 @@
 export default function SubjectTermBreakdown() {
   return (
-    <div className="rounded-xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
+    <div className="sp-card p-5">
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-[14px] font-bold text-[#14213D]">First Term · 2026/27</h2>
       </div>

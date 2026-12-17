@@ -94,7 +94,7 @@ export default function FeesScreen() {
         </p>
       )}
       {!balance && !balanceQuery.isPending && (
-        <p className="rounded-xl border border-[#E6E9F0] bg-white p-4 text-xs text-[#8A94A6]">
+        <p className="sp-card p-4 text-xs text-[#8A94A6]">
           No fee balance is available for this selection. Pick the current term to see what you owe and to pay online.
         </p>
       )}

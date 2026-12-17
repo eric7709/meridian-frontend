@@ -6,7 +6,7 @@ import { useAnnouncementFeed } from '@/features/announcement/hooks/useAnnounceme
 export default function DashboardAnnouncements() {
   const { data, isPending, isError } = useAnnouncementFeed();
   return (
-    <div className="rounded-2xl border border-[#E6E9F0] bg-white p-5 shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
+    <div className="sp-card p-5">
       <div className="mb-4 flex items-center gap-2.5">
         <div className="flex items-center justify-center rounded-lg bg-[#FFF6E0] text-[#F59E0B]" style={{ width: 34, height: 34 }}><Megaphone size={16} /></div>
         <h2 className="text-[14px] font-bold text-[#14213D]">School announcements</h2>

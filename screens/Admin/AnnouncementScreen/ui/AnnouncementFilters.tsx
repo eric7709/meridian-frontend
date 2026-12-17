@@ -38,6 +38,9 @@ export default function AnnouncementFilters({
         <option value="ALL">Everyone</option>
         <option value="TEACHER">Teachers</option>
         <option value="STUDENT">Students</option>
+        <option value="PREFECTS">Prefects only</option>
+        <option value="CLASS_CAPTAINS">Class captains only</option>
+        <option value="STUDENT_LEADERS">Class captains &amp; prefects</option>
         <option value="SPECIFIC">Specific people</option>
       </select>
     </div>

@@ -5,7 +5,7 @@ import { Check, Search, X } from 'lucide-react';
 import { useSearchUsers } from '@/features/user/hooks/useSearchUsers';
 import { useAnnouncementGroups } from '@/features/announcement/hooks/useAnnouncementGroups';
 
-export type Group = 'ALL' | 'STUDENT' | 'TEACHER';
+export type Group = 'ALL' | 'STUDENT' | 'TEACHER' | 'PREFECTS' | 'CLASS_CAPTAINS' | 'STUDENT_LEADERS';
 
 export interface Person {
   id: number;
@@ -21,7 +21,7 @@ export interface PersonSet {
 }
 
 export interface Recipients {
-  /** Everyone / all students / all teachers, or null when picking people and sets. */
+  /** Everyone / all students / all teachers / prefects / class captains, or null when picking people and sets. */
   group: Group | null;
   people: Person[];
   sets: PersonSet[];
@@ -38,6 +38,9 @@ const GROUPS: { value: Group; label: string }[] = [
   { value: 'ALL', label: 'Everyone' },
   { value: 'STUDENT', label: 'All students' },
   { value: 'TEACHER', label: 'All teachers' },
+  { value: 'PREFECTS', label: 'Prefects only' },
+  { value: 'CLASS_CAPTAINS', label: 'Class captains only' },
+  { value: 'STUDENT_LEADERS', label: 'Class captains & prefects' },
 ];
 
 const ROLE_LABEL: Record<string, string> = {

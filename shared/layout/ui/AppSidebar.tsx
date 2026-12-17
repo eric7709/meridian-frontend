@@ -7,7 +7,7 @@ import { LogOut, HelpCircle, LayoutDashboard } from 'lucide-react';
 import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
 import { useBranchStore } from '@/features/branch/hooks/useBranchStore';
 import { Building2, ShieldCheck, ArrowRightLeft } from 'lucide-react';
-import { NAV_ITEMS } from '../utils/navItems';
+import { NAV_ITEMS, type NavItem } from '../utils/navItems';
 import { SCHOOL_NAME, SCHOOL_SHORT_NAME, PORTAL_LABEL, HELP_ROUTE } from '@/screens/AuthScreens/utils/authContent';
 import { Role } from '@/features';
 
@@ -18,6 +18,20 @@ interface AppSidebarProps {
 
 const ITEM_CLASS =
   'group relative flex min-h-[42px] items-center gap-3 rounded-lg px-3.5 text-[13px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]/50';
+
+/** Branch oversight comes first for a superadmin; Transfers sits with the people it moves. */
+function superAdminItems(items: NavItem[]): NavItem[] {
+  const rest = items.filter((item) => item.href !== '/admin/dashboard');
+  const afterStaff = rest.findIndex((item) => item.href === '/admin/staff') + 1;
+  return [
+    { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+    { label: 'Branches', href: '/superadmin/branches', icon: Building2 },
+    { label: 'Administrators', href: '/superadmin/administrators', icon: ShieldCheck },
+    ...rest.slice(0, afterStaff),
+    { label: 'Transfers', href: '/superadmin/transfers', icon: ArrowRightLeft },
+    ...rest.slice(afterStaff),
+  ];
+}
 
 export default function AppSidebar({ role, onNavigate }: AppSidebarProps) {
   const pathname = usePathname();
@@ -63,12 +77,7 @@ export default function AppSidebar({ role, onNavigate }: AppSidebarProps) {
         </div>
 
         <div className="space-y-0.5">
-          {[...(isSuper ? [
-            { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
-            { label: 'Branches', href: '/superadmin/branches', icon: Building2 },
-            { label: 'Administrators', href: '/superadmin/administrators', icon: ShieldCheck },
-            { label: 'Transfers', href: '/superadmin/transfers', icon: ArrowRightLeft },
-          ] : []), ...NAV_ITEMS[role].filter((item) => !isSuper || item.href !== '/admin/dashboard')].map((item) => {
+          {(isSuper ? superAdminItems(NAV_ITEMS[role]) : NAV_ITEMS[role]).map((item) => {
             const active = pathname === item.href;
             const Icon = item.icon;
 

@@ -5,7 +5,7 @@ type Subject = { id: number; name: string; code?: string | null };
 /** Step 1: every mandatory subject of the class. Nothing to choose; they are registered automatically. */
 export default function CompulsorySubjectList({ subjects }: { subjects: Subject[] }) {
   return (
-    <section className="rounded-xl border border-[#E6E9F0] bg-white shadow-[0_2px_12px_rgba(20,33,61,0.04)]">
+    <section className="sp-card">
       <div className="flex flex-wrap items-center gap-3 border-b border-[#F0F2F5] px-5 py-4">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-[13px] font-extrabold text-emerald-700">1</span>
         <div>

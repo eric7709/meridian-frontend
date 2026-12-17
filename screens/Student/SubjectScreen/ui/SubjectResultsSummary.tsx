@@ -7,7 +7,7 @@ export default function SubjectResultsSummary() {
   ];
 
   return (
-    <div className="grid grid-cols-1 divide-y divide-[#E6E9F0] rounded-xl border border-[#E6E9F0] bg-white shadow-sm md:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+    <div className="grid grid-cols-1 divide-y divide-[#E6E9F0] sp-card md:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
       {stats.map((stat, index) => (
         <div key={index} className="p-4">
           <p className="text-[11px] font-medium text-[#5B6475]">{stat.title}</p>
