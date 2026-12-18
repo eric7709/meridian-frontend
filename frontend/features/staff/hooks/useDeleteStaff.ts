@@ -1,0 +1,18 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import axiosInstance from "@/shared/utils/axiosInstance";
+import { apiPath, toQueryParams } from "@/features/common/utils";
+import { staffKeys } from "../utils";
+
+export const useDeleteStaff = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: number): Promise<unknown> => {
+      const { data } = await axiosInstance.delete<unknown>(apiPath(`/staff/${id}`), undefined);
+      return data;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: staffKeys.all });
+    },
+  });
+};

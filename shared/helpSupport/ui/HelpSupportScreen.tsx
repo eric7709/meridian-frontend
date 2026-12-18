@@ -1,7 +1,7 @@
 import HelpHeader from './HelpHeader';
 import HelpFAQ from './HelpFAQ';
 import HelpContact from './HelpContact';
-import { Role } from '@/features';
+import type { Role } from './HelpHeader';
 
 interface HelpSupportScreenProps {
   role: Role;

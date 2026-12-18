@@ -1,5 +1,5 @@
 import { isHeadPost } from '@/features/prefect/utils';
-import type { PrefectPost } from '@/features/prefect/types';
+import type { PrefectPostResponse as PrefectPost } from '@/features/prefect/types';
 
 export const PAGE_SIZE = 10;
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { DayOfWeek, TimetableSlot } from '@/features';
+import { DayOfWeek, TimetableSlotResponse } from '@/features';
 import { useMemo } from 'react';
 import { hhmm } from '@/features/timetableSlot/utils';
 
@@ -15,9 +15,9 @@ const DAY_LABELS: Record<DayOfWeek, string> = {
 };
 
 interface TimetableGridProps {
-  slots: TimetableSlot[];
+  slots: TimetableSlotResponse[];
   selectedClassName: string;
-  onEditSlot: (slot: TimetableSlot) => void;
+  onEditSlot: (slot: TimetableSlotResponse) => void;
   onEmptyCellClick: (day: DayOfWeek, timeRange: string) => void;
 }
 
@@ -34,7 +34,7 @@ export default function TimetableGrid({
   }, [slots]);
 
   const lookup = useMemo(() => {
-    const map = new Map<string, TimetableSlot>();
+    const map = new Map<string, TimetableSlotResponse>();
     slots.forEach((s) => {
       map.set(`${s.dayOfWeek}|${s.startTime}-${s.endTime}`, s);
     });

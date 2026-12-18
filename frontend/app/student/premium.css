@@ -1,0 +1,9 @@
+/* Student portal surfaces: hairline border, soft layered lift. */
+.student-portal .sp-card {
+  background: #fff;
+  border: 1px solid #e8ebf2;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 12px 32px -12px rgba(16, 24, 40, 0.14);
+}
+.student-portal .sp-card > table thead,
+.student-portal .sp-card thead { background: #fafbfd; }

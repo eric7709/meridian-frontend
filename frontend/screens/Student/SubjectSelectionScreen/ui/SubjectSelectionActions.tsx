@@ -1,0 +1,3 @@
+import { Send } from 'lucide-react';
+type Props={message:string;isPending:boolean;isValid:boolean;onSubmit:()=>void};
+export default function SubjectSelectionActions({message,isPending,isValid,onSubmit}:Props){return <>{message&&<p aria-live="polite" className="text-[13px] font-semibold text-[#2F5BEA]">{message}</p>}<div className="flex flex-col items-end gap-2"><p className="text-[11px] text-[#8A94A6]">After submission, your choices cannot be changed.</p><button type="button" onClick={onSubmit} disabled={!isValid||isPending} className="inline-flex items-center gap-2 rounded-lg bg-[#2F5BEA] px-5 py-2.5 text-[12px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"><Send size={14}/>{isPending?'Submitting...':'Submit subject choices'}</button></div></>}
